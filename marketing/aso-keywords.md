@@ -137,3 +137,14 @@ Indicateurs ASO à suivre (voir aussi `launch-plan.md`) : impressions ; vues de 
 
 - Revoir ce document : après les 2 premières semaines de bêta externe (retours qualitatifs), puis 30 jours après le lancement public (premières données des consoles), puis chaque trimestre.
 - Une seule variation de métadonnée à la fois pour pouvoir attribuer un effet.
+
+## 9. Addendum du 2026-12-01 : Google Play d'abord (Android)
+
+**Ce qui change** (détail et textes : `store-listing-android.md`, §5) :
+- Les limites Google (titre 30, courte 80, longue 4 000) sont **relues sur les pages officielles le 2026-12-01** (Create your store listing, Metadata policy, Best practice for your store listing) ; la ligne « Description longue : limite = connaissance de l'agent » du §1 est donc **vérifiée** ; la question « quels champs sont indexés » reste **non établie par Google** : les affirmations des éditeurs d'ASO tiers (titre le plus pesant, description longue indexée) sont des **hypothèses**, aucun chiffre de densité ni de volume n'est retenu.
+- Règles nouvelles ou précisées pour le placement : pas de mots d'offre (« Free », « No Ads ») dans le titre ; ne pas répéter la courte dans la longue ; pas de listes de mots-clés ; pas de mention promotionnelle (offre, remise, durée limitée) : **le placement du §6 reste valable** (le titre « Miff - Cercle de confiance » ne contient aucun de ces mots).
+- Le **tableau des placements** du §6 s'applique tel quel à Android ; la ligne « Mots-clés iOS » ne concerne pas Google Play (pas de champ de mots-clés caché).
+- **H4** (le mot « position ») : la **divulgation obligatoire** de Google place « localisation » dans la description ; l'hypothèse change de nature (le mot est imposé, pas choisi). Surveiller les avis (attente de carte en direct).
+- **Miff+** : la description Android cite maintenant l'abonnement (« Miff+, en option ») sans prix ; ne pas en faire un mot-clé.
+- **Anglais** : le titre « Miff - Trusted Circle » est conservé ; les 4 autres langues (es, it, pt, de) ont un **brouillon non relu** de titre et de description courte seulement, dont rien n'est établi sur la pertinence des mots (aucune mesure).
+- Les gratuits restent : saisie automatique avant publication, Play Console (statistiques d'acquisition, termes de recherche) après.

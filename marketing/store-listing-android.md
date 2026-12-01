@@ -1,60 +1,110 @@
-# Fiche Google Play (Android) : brouillon
+# Fiche Google Play (Android) : textes, captures, déclarations
 
-**Statut : brouillon de l'agent `aso-marketing` (2026-11-07), à valider par le PM puis à intégrer par `release-manager`. Aucune soumission, aucun compte, aucun achat : rien n'est publié.**
-Langue principale : français. Langue de repli : anglais.
+**Statut : proposition de l'agent `aso-marketing`, mise à jour le 2026-12-01, à valider par le PM. Rien n'est publié, rien n'est saisi dans la Play Console, aucun compte créé, aucun paiement.** Le PM saisit lui-même tout ce qui est ici (aucun agent ne se connecte à la console). Langue principale : français. Langue de repli : anglais.
 
-**À lire avant d'utiliser ce fichier**
-- Les déclarations déjà arrêtées dans `docs/release/` (notamment `google-play-data-safety.md`, `google-play-localisation-arriere-plan.md` et `update-photo-declarations.md`) **ne doivent jamais être contredites**. **Recoupé le 2026-11-07 par `release-manager`** avec ces fichiers, `docs/legal/*`, `web/src/landing.json`, `backend/data-model.md`, `docs/tickets/*.md` et le code Android de `main` (`8e87ebd`). Corrections faites dans ce fichier : la localisation en arrière-plan n'est **plus décrite comme facultative** (« Toujours » est obligatoire, décision du PM du 2026-11-01) ; la description reprend la phrase exigée par `google-play-localisation-arriere-plan.md` §5 (arrière-plan, app fermée, statut **et dernière position connue** vus du cercle) ; « petit mot » est retiré (la photo n'a **pas de texte** en v1 et porte **toujours son endroit**) ; la formule gratuite est de **3 lieux** (décision du PM du 2026-11-10 ; 2 depuis le 2026-11-01) ; l'exigence de test fermé de Google est vérifiée (section 5).
-- La section 0 de `store-listing-ios.md` (C1 à C15) vaut aussi pour Android, avec cette différence : **l'Android a le Feed, l'Update et les Réglages (dont la suppression de compte)** ; c'est l'iOS qui ne les a pas encore.
-- Notifications push et abonnement (Miff+) **non actifs** : aucune mention. Aucune marque tierce.
-- **Rien n'est « prêt à soumettre »** (`docs/qa/release-checklist.md` n'existe pas encore). Décisions et actions du PM : `docs/release/decisions-stores-avant-soumission.md`.
-- Règles de métadonnées Google Play vérifiées le 2026-11-07 (page officielle « Metadata policy ») : titre de 30 caractères au plus ; pas d'émojis ni de symboles répétés dans le titre ; pas de majuscules abusives ; pas de mots-clés répétés ou sans rapport ; pas de prix ni d'offre promotionnelle dans le titre ; pas de mention de classement (« n° 1 », « populaire ») ; pas de témoignages anonymes dans la description ; captures et vidéo fidèles à l'expérience réelle. Description courte : 80 caractères (page officielle des spécifications). Description longue : 4000 caractères (connaissance de l'agent, à revérifier dans la console).
+**Ce fichier remplace la version du 2026-11-07**, devenue fausse sur plusieurs points : Miff+ est maintenant réellement vendu (achat validé sur Android le 2026-12-01), les notifications « {Prénom} a donné des nouvelles » existent, la photo peut porter une description facultative (140 caractères), les apps existent en 6 langues, le compte développeur est exempté du test fermé de 12 testeurs. L'ancienne section « 12 testeurs / 14 jours » est supprimée (elle ne s'applique plus, voir §1.3). L'ancien texte reste dans l'historique Git.
+
+**Limites de ce travail (à connaître)**
+- Je n'avais **pas d'outil shell** : pas de `git fetch`, pas de branche, pas de commit. J'ai lu les fichiers du dossier de travail `.claude/worktrees/agent-acb9a1d27f7c0ad9c`, dont l'état affiché au démarrage était `148e6547` (fusion de la PR #329, 2026-11-28) ; **il peut être en retard sur `origin/main`**. Les fichiers sont **laissés non commités** : le PM ou l'agent appelant fait la branche `marketing/fiche-google-play` et la PR.
+- Comptes de caractères : mesurés par expression régulière sur des copies des textes (un caractère Unicode = 1, retours à la ligne comptés pour 1). **La Play Console fait foi** : recompter au collage.
+- Aucun volume de recherche n'est donné ni inventé. Les règles Google ci-dessous ont été **lues sur les pages officielles le 2026-12-01** (liens en §5.4). Les noms de menus de la Play Console sont **écrits de mémoire** et peuvent avoir changé : cherche le mot-clé en gras ou la barre de recherche de la console.
+- Aucun texte n'a été relu par un juriste, ni par un locuteur natif (traductions es/it/pt/de : « brouillon non relu »).
 
 ---
 
-## 1. Champs de la fiche : français
+## 1. Ce que la fiche peut affirmer (recoupé le 2026-12-01)
+
+### 1.1 Faits produits pris en compte
+
+| Sujet | Ce que la fiche dit | Source / état |
+|---|---|---|
+| Promesse | Savoir que ses proches vont bien, sans les déranger ; réassurance consentie | `positioning.md` ; `CLAUDE.md` |
+| Gratuit | **1 Miff à la fois, 3 lieux de confiance** | Décision du PM du 2026-11-10 ; `PlaceLimits.FREE_PLACES` ; `paywall_feature_places_limit` |
+| Miff+ | Lieux et Miffs illimités, **zones de danger** (créateur de la Miff) ; abonnement facultatif ; **aucun prix, aucun pourcentage d'économie, aucune durée d'essai dans la fiche** (voir §1.2) | `docs/specs/paywall-premium.md` ; consigne du PM |
+| Photo | Prise avec la caméra de Miff, **description facultative de 140 caractères**, publiée **avec son endroit**, visible 24 h ; copie possible par capture ou « Enregistrer cette photo » | `docs/tickets/description-update.md` ; chaînes `update_description_*` livrées ; `update-photo-declarations.md` |
+| Notifications | Facultatives (une notification quand un proche donne des nouvelles, rappels du téléphone) ; **ne pas écrire « alertes automatiques »** | Manifeste (`POST_NOTIFICATIONS`) ; fonction `notifierUpdate` déployée ; décision de la fiche : phrase sobre |
+| Localisation | « Toujours » + précise **obligatoire** ; dernière position connue + heure, **aucun historique sur les serveurs** ; seuls les membres qui partagent aussi la voient | `google-play-localisation-arriere-plan.md` §5 ; chaîne `permission_location_disclosure` (identique à la phrase de la fiche) |
+| Journal du temps (Profil) | **Non cité** dans la fiche (local au téléphone, inutile, mot « historique » à éviter) ; mais la ligne « Pour toi seul(e) » est dans la divulgation de l'app | `journal-local-temps-declarations.md` §3 et §5 |
+| Alerte « Je suis en danger » | **Absente de la fiche par défaut** : le drapeau `ALERT_DANGER` est **éteint** dans les builds de distribution (`build.gradle.kts`). Bloc prêt en annexe A, à n'utiliser que si le PM allume le drapeau | Annexe A |
+| Langues | français, anglais, espagnol, italien, portugais, allemand (textes légaux : FR + EN seulement) | Décisions du PM 2026-11-18 |
+| Compte supprimable dans l'app | Oui (Réglages) ; la suppression **ne résilie pas** l'abonnement (décision du PM du 2026-11-21 : pas de rappel) | `premium-achat-reel.md` §9.5 |
+
+### 1.2 Règles Google à tenir (lues le 2026-12-01)
+- Titre ≤ 30 caractères ; pas d'émojis ; pas de majuscules abusives ; **pas de mots d'offre dans le titre** (« Free », « No Ads » : page « Best practice for your store listing ») ; pas de classement, pas de prix ni d'offre promotionnelle (« 10% off », « free for limited time only ») ; pas de superlatif (« #1 », « Popular »).
+- Description : fidèle à l'app, **sans répéter la description courte**, sans listes de mots-clés, sans témoignage anonyme, sans comparaison avec d'autres apps ni « best ».
+- Captures et vidéo : reflètent l'expérience réelle.
+- **Conséquence retenue pour Miff+** : la description cite l'abonnement de façon factuelle (il est obligatoire de ne pas cacher qu'il existe), mais **sans prix, sans « presque 30 % d'économie », sans « essai gratuit »** : ces éléments sont affichés par Google Play lui-même (page de l'abonnement) et par l'écran d'offre de l'app. Variante avec mention de l'essai : question PM Q3.
+- « Aucune publicité » est autorisé dans la description (jamais dans le titre).
+
+### 1.3 Test fermé de 12 testeurs : ne s'applique pas
+Page Google « Test requirements for new personal developer accounts » (réponse 14151465, lue le 2026-11-07) : la règle vise les comptes personnels **créés après le 13 novembre 2023**. Constat du PM le 2026-12-01 (mémoire du projet) : compte créé vers le 27/04/2023, et l'onglet Production propose « Create new release » sans exiger de test. **Le PM a confirmé l'accès à la production.** La piste fermée « Miff Beta » (0.59.0) et la piste interne (0.61.2) existent déjà ; rien d'autre à faire pour ce point. (Je n'ai pas relu la page Google aujourd'hui.)
+
+---
+
+## 2. Textes en français (langue principale)
+
+### 2.1 Titre, description courte (comptes vérifiés)
 
 | Champ Play Console | Texte | Caractères |
 |---|---|---|
-| **Nom de l'app** | Miff - Cercle de confiance | 26 / 30 |
+| **Nom de l'application** | Miff - Cercle de confiance | 26 / 30 |
 | **Description courte** | Des nouvelles de tes proches, sans les déranger. Partage consenti et révocable. | 79 / 80 |
-| **Catégorie** | Style de vie (Lifestyle) | voir section 4 |
-| **Notes de version** (par langue, 500 caractères au plus : limite à revérifier) | voir ci-dessous | environ 350 |
 
-### Description longue (FR)
+**Variantes de titre** (une à la fois si le PM veut tester, voir §5.3) :
+
+| # | Titre | Caractères |
+|---|---|---|
+| T-FR-2 | Miff : cercle de confiance | 26 |
+| T-FR-3 | Miff - Nouvelles de proches | 27 |
+
+**Variantes de description courte** :
+
+| # | Texte | Caractères |
+|---|---|---|
+| S-FR-2 | Sache que tes proches vont bien, sans les déranger. Toi, tu gardes la main. | 75 |
+| S-FR-3 | Arrivée, départ : ton cercle a des nouvelles, sans message à écrire. | 68 |
+
+Avec S-FR-2, la première phrase de la description longue (« Miff, c'est savoir que tes proches vont bien, sans les déranger. ») répète presque la courte : Google déconseille de répéter la courte dans la longue. **Recommandation : garder la description courte principale (79) avec la description longue ci-dessous.**
+
+### 2.2 Description longue (FR) : 3 630 à 3 639 caractères sur 4 000
+
+La première puce de « TU GARDES LA MAIN » est **la phrase de divulgation exigée par Google** (`google-play-localisation-arriere-plan.md` §5), **mot pour mot** : ne pas la modifier sans prévenir `release-manager`.
 
 ```
 Miff, c'est savoir que tes proches vont bien, sans les déranger.
 
-Plus besoin de demander « tu es bien arrivé(e) ? » ni d'y répondre. Chacun vit sa journée, et ton cercle de confiance a des nouvelles quand il en a besoin.
+Plus besoin de demander « tu es bien arrivé(e) ? » ni d'y répondre : chacun vit sa journée, et ton cercle de confiance a des nouvelles quand il en a besoin.
 
 COMMENT ÇA MARCHE
 
 1. Crée ou rejoins une Miff
-Une Miff, c'est ton cercle de confiance : famille, amis, couple... On la crée et on partage son code secret, ou on rejoint celle d'un proche avec le code qu'il ou elle te donne.
+Une Miff, c'est ton cercle de confiance : famille, amis, couple... Tu la crées et tu partages son code secret, ou tu rejoins celle d'un proche avec le code qu'il ou elle te donne.
 
 2. Choisis des lieux de confiance
-La maison, l'école, le travail... Le créateur de la Miff définit les lieux, et chaque membre les retrouve dans l'app.
+La maison, l'école, le travail... Le créateur de la Miff définit les lieux, et les autres membres peuvent en demander un nouveau.
 
 3. Les nouvelles arrivent toutes seules
-Avec ton accord, ton téléphone repère quand tu arrives dans un lieu de confiance ou que tu en pars, même quand l'app est fermée. Ton cercle voit un statut tout simple, comme « À la maison », et ta dernière position connue avec l'heure, sans que tu aies rien à écrire.
+Avec ton accord, ton téléphone repère quand tu arrives dans un lieu de confiance ou que tu en pars, même quand l'app est fermée. Ton cercle voit un statut tout simple, comme « À la maison », sans que tu aies rien à écrire.
 
 4. Donne des nouvelles quand tu veux
-Une photo prise sur le moment avec la caméra de Miff, sans texte. Elle est publiée avec l'endroit où tu l'as prise et visible 24 heures.
+Une photo prise sur le moment avec la caméra de Miff, avec une courte description si tu le souhaites. Elle est publiée avec l'endroit où tu l'as prise et reste visible 24 heures.
 
 5. Un coup d'oeil, et c'est fait
-Tu ouvres Miff, tu vois où en sont tes proches, tu refermes. Si l'envie t'en prend, un bouton t'envoie vers ton application habituelle pour écrire un message ou appeler.
+Tu ouvres Miff, tu vois où en sont tes proches, tu refermes. Un bouton t'envoie, si tu en as envie, vers ton application habituelle pour écrire un message ou appeler.
 
 TU GARDES LA MAIN
 
 - Miff utilise la localisation de ton téléphone, y compris en arrière-plan et même quand l'app est fermée, pour repérer tes arrivées et tes départs des lieux de confiance et partager ton statut et ta dernière position connue avec les membres de ta Miff qui partagent aussi. Tu peux arrêter à tout moment.
 - Cette autorisation (« Toujours », avec la position précise) est nécessaire au fonctionnement de Miff : sans elle, l'app ne peut pas être utilisée normalement. Miff t'explique à quoi elle sert avant que ton téléphone te la demande.
-- Le partage avec chaque Miff est ton choix : il ne démarre qu'avec ton accord, et tu peux l'arrêter à tout moment, sans te justifier. Ton statut, ta photo et ta dernière position sont alors effacés.
-- Ce que voit ton cercle : ton statut, ta dernière position connue avec l'heure de sa mesure, et ta photo avec l'endroit où elle a été prise. Ce n'est pas un suivi en direct, et Miff ne garde aucun historique de tes trajets sur ses serveurs.
-- Seuls les membres de ta Miff qui partagent aussi leur position voient la tienne et ta photo. On ne rejoint une Miff qu'avec son code secret.
-- Les photos ne sont plus visibles après 24 heures dans Miff. Un proche peut toutefois en garder une copie : par capture d'écran, ou en touchant « Enregistrer cette photo », seulement s'il choisit de l'enregistrer.
-- Aucune publicité, aucune revente de données.
+- Le partage avec chaque Miff est ton choix : il ne démarre qu'avec ton accord, et tu peux l'arrêter sans te justifier. Ton statut, ta photo et ta dernière position sont alors effacés.
+- Ce que voit ton cercle : ton statut, ta dernière position connue avec l'heure de sa mesure et ta photo avec l'endroit où elle a été prise, mais seulement les membres de ta Miff qui partagent aussi leur position. Ce n'est pas un suivi en direct, et Miff ne garde aucun historique de tes trajets sur ses serveurs.
+- Une photo n'est plus visible dans Miff après 24 heures. Un proche peut toutefois en garder une copie (capture d'écran, ou « Enregistrer cette photo » s'il le choisit).
+- Les notifications sont facultatives. Aucune publicité, aucune revente de données.
 - Tu peux supprimer ton compte depuis l'app.
+
+MIFF+, EN OPTION
+
+Miff est gratuit : une Miff à la fois et 3 lieux de confiance. L'abonnement Miff+, proposé dans l'app, débloque des lieux et des Miffs en nombre illimité, ainsi que les zones de danger que le créateur d'une Miff définit autour de lieux à éviter. Il se gère et se résilie dans Google Play ; supprimer ton compte Miff ne le résilie pas.
 
 POUR QUI ?
 
@@ -62,18 +112,16 @@ En famille, entre amis, en couple : le cercle que tu choisis, avec l'accord de c
 
 BON À SAVOIR
 
-- Dans cette version, tu peux être dans une Miff à la fois, avec 3 lieux de confiance.
 - La détection des arrivées et des départs dépend de ton téléphone et de ses réglages d'économie d'énergie : elle peut être en retard ou ne pas se produire. Un statut en retard ne veut pas dire qu'il y a un problème.
 - Miff n'est pas un service d'urgence. En cas de danger ou de doute sérieux, appelle le 112.
-- Un compte ne fonctionne que sur un téléphone à la fois.
-- Disponible en français et en anglais.
+- Disponible en français, anglais, espagnol, italien, portugais et allemand.
 
 Une question, une idée ? Écris-nous depuis les Réglages de l'app.
 ```
 
-Différences avec la fiche iOS : « iPhone » devient « téléphone » ; la **première puce de « Tu gardes la main » reprend mot pour mot la phrase que Google exige dans la description de la fiche** (`google-play-localisation-arriere-plan.md` §5, vérifiée le 2026-11-07 sur la page Google « Use of location permissions in the background » : la divulgation doit se trouver dans l'app **et** dans la description de la fiche **et** sur le site, avec les mots « location » et « background » ou « when the app is closed », et la liste des fonctions concernées) ; mention des réglages d'économie d'énergie des fabricants, qui sont le risque de fiabilité le plus probable sur Android (appareil de test du PM : un téléphone avec surcouche constructeur). « Écris-nous depuis les Réglages » est exact sur Android (Réglages > Confidentialité > Nous contacter).
+Pourquoi ces choix : (1) la divulgation est dans la liste de puces, visible ; (2) « Miff+, en option » dit que l'abonnement existe sans prix ni durée d'essai ; (3) « supprimer ton compte ne le résilie pas » est **un fait** (décision du PM du 2026-11-21 : pas de rappel dans l'app) : le dire ici réduit le risque assumé de facturation involontaire (question Q4 : à confirmer) ; (4) la ligne « Un compte ne fonctionne que sur un téléphone à la fois » de la version précédente est **retirée** (l'application côté serveur n'est pas déployée : incohérence I6) ; (5) pas de mention des couleurs d'état du Feed, de l'alerte (drapeau éteint), ni du journal du temps.
 
-### Notes de version (FR)
+### 2.3 Notes de version (FR, 500 max, environ 430)
 
 ```
 Première version de Miff.
@@ -82,26 +130,29 @@ Première version de Miff.
 - Choisis des lieux de confiance.
 - Avec ton accord, tes arrivées et tes départs sont partagés avec ton cercle, sans rien faire.
 - Publie une photo du moment quand tu veux (visible 24 heures).
-- Disponible en français et en anglais.
+- Miff+, en option, pour des lieux et des Miffs illimités.
+- Disponible en 6 langues.
 
 Une idée, un souci ? Écris-nous depuis les Réglages.
 ```
 
 ---
 
-## 2. Champs de la fiche : anglais (langue de repli)
+## 3. Textes en anglais (langue de repli)
 
 | Champ | Texte | Caractères |
 |---|---|---|
 | **App name** | Miff - Trusted Circle | 21 / 30 |
-| **Short description** | News from loved ones, without bothering them. Consented, revocable sharing. | 75 / 80 |
+| **Short description** | News from loved ones, without bothering them. Sharing is your choice. | 69 / 80 |
 
-### Full description (EN)
+Variantes de titre : « Miff: Circle of Trust » (21) ; « Miff - News from loved ones » (27). Variantes de description courte : « Know your loved ones are okay, without bothering them. You stay in control. » (75) ; « Arrivals and departures shared with your circle, with no message to write. » (74). Note : l'ancienne courte EN (75 caractères, « Consented, revocable sharing. ») était exacte ; la nouvelle est plus courte et plus simple, au choix du PM.
+
+### Full description (EN) : 3 260 à 3 279 caractères sur 4 000
 
 ```
 Miff is how you know your loved ones are okay, without bothering them.
 
-No more asking "did you get there okay?" or having to answer. Everyone lives their day, and your circle of trust has news when it needs it.
+No more asking "did you get there okay?" or having to answer: everyone lives their day, and your circle of trust has news when it needs it.
 
 HOW IT WORKS
 
@@ -109,27 +160,30 @@ HOW IT WORKS
 A Miff is your circle of trust: family, friends, partner... You create one and share its secret code, or you join a loved one's Miff with the code they give you.
 
 2. Choose trusted places
-Home, school, work... The creator of the Miff sets the places, and every member finds them in the app.
+Home, school, work... The creator of the Miff sets the places, and the other members can ask for a new one.
 
 3. News arrives by itself
-With your agreement, your phone notices when you arrive at or leave a trusted place, even when the app is closed. Your circle sees a very simple status, like "At home", and your last known location with the time, with nothing for you to write.
+With your agreement, your phone notices when you arrive at or leave a trusted place, even when the app is closed. Your circle sees a very simple status, like "At home", with nothing for you to write.
 
 4. Share news whenever you like
-A photo taken on the spot with Miff's camera, with no text. It is published with the place where you took it and visible for 24 hours.
+A photo taken on the spot with Miff's camera, with a short description if you wish. It is published with the place where you took it and stays visible for 24 hours.
 
 5. One glance, and done
-You open Miff, you see how your loved ones are doing, you close it. If you feel like it, a button takes you to your usual app to write a message or call.
+You open Miff, you see how your loved ones are doing, you close it. A button takes you, if you feel like it, to your usual app to write or call.
 
 YOU STAY IN CONTROL
 
 - Miff uses your phone's location, including in the background and even when the app is closed, to detect your arrivals and departures at trusted places and to share your status and last known location with the members of your Miff who also share. You can stop at any time.
 - This permission ("Always", with precise location) is needed for Miff to work: without it, the app cannot be used normally. Miff explains what it is for before your phone asks for it.
-- Sharing with each Miff is your choice: it only starts with your agreement, and you can stop at any time, without having to explain yourself. Your status, your photo and your last known location are then erased.
-- What your circle sees: your status, your last known location with the time it was measured, and your photo with the place where it was taken. This is not live tracking, and Miff keeps no history of your trips on its servers.
-- Only the members of your Miff who also share their location see yours and your photo. A Miff can only be joined with its secret code.
-- Photos are no longer visible in Miff after 24 hours. A loved one can still keep a copy: by taking a screenshot, or by tapping "Save this photo", only if they choose to save it.
-- No ads, no data resale.
+- Sharing with each Miff is your choice: it only starts with your agreement, and you can stop without having to explain yourself. Your status, your photo and your last known location are then erased.
+- What your circle sees: your status, your last known location with the time it was measured, and your photo with the place where it was taken, but only the members of your Miff who also share their location. This is not live tracking, and Miff keeps no history of your trips on its servers.
+- A photo is no longer visible in Miff after 24 hours. A loved one can still keep a copy (screenshot, or "Save this photo" if they choose to).
+- Notifications are optional. No ads, no data resale.
 - You can delete your account from the app.
+
+MIFF+, AN OPTION
+
+Miff is free: one Miff at a time and 3 trusted places. The Miff+ subscription, offered in the app, unlocks unlimited places and Miffs, as well as danger zones, which the creator of a Miff sets around places to avoid. It is managed and cancelled in Google Play; deleting your Miff account does not cancel it.
 
 WHO IS IT FOR?
 
@@ -137,14 +191,14 @@ Families, friends, couples: the circle you choose, with everyone's agreement. Mi
 
 GOOD TO KNOW
 
-- In this version, you can be in one Miff at a time, with 3 trusted places.
 - Detection of arrivals and departures depends on your phone and its battery-saving settings: it can be late or may not happen. A late status does not mean something is wrong.
 - Miff is not an emergency service. In case of danger or serious doubt, call your local emergency number.
-- An account only works on one phone at a time.
-- Available in French and English.
+- Available in French, English, Spanish, Italian, Portuguese and German.
 
 A question, an idea? Write to us from the app's Settings.
 ```
+
+La phrase de divulgation (1re puce) est celle exigée par `google-play-localisation-arriere-plan.md` §5, mot pour mot.
 
 ### Release notes (EN)
 
@@ -155,101 +209,324 @@ First version of Miff.
 - Choose trusted places.
 - With your agreement, your arrivals and departures are shared with your circle, with nothing to do.
 - Publish a photo of the moment whenever you like (visible for 24 hours).
-- Available in French and English.
+- Miff+, optional, for unlimited places and Miffs.
+- Available in 6 languages.
 
 An idea, a problem? Write to us from Settings.
 ```
 
 ---
 
-## 3. Éléments graphiques et informations de gestion (À FOURNIR par le PM)
+## 4. es / it / pt / de : BROUILLON NON RELU (aucune relecture par un locuteur natif)
 
-| Élément | Exigence (page officielle Google Play du 2026-11-07) | État |
-|---|---|---|
-| Icône | 512 x 512 px, PNG 32 bits avec alpha, 1024 Ko au plus | À FOURNIR (l'icône Miff existe dans l'app ; export 512 à produire par le PM) |
-| Image de présentation (« feature graphic ») | 1024 x 500 px, JPEG ou PNG 24 bits sans alpha | À FOURNIR (brief dans `screenshots-brief.md`) |
-| Captures d'écran téléphone | Voir `screenshots-brief.md` | À FOURNIR |
-| Vidéo de présentation | Facultative ; lien YouTube public ou non répertorié, sans restriction d'âge, publicités désactivées | Facultative, à décider |
-| Adresse e-mail de contact | Obligatoire. Contact public provisoire acté : `tomessa.mfouka@gmail.com` (CLAUDE.md) | À confirmer |
-| Site web | **À FOURNIR.** Proposition : `https://miff-3d283.web.app/fr/` (adresse prévue par `web/site.config.json`), **non déployée** à ce jour, déploiement soumis à l'accord explicite du PM | À FOURNIR |
-| Téléphone | Ne pas inventer ; aucun numéro n'est acté | À FOURNIR ou laisser vide si la console l'accepte |
-| URL de la politique de confidentialité | **À FOURNIR.** Pages prévues : `/fr/confidentialite` et `/en/privacy` | À FOURNIR |
-| URL de suppression de compte (exigée par Google en plus du chemin dans l'app) | **À FOURNIR.** Pages prévues : `/fr/supprimer-mon-compte` et `/en/delete-account` | À FOURNIR |
-| Accès à l'app pour la revue (identifiants de démonstration) | **À FOURNIR** : **deux comptes** dans la même Miff, chacun avec sa position publiée, sans double authentification (`update-photo-declarations.md` §4 et §13) | À FOURNIR |
-| Statut « professionnel » (trader) et coordonnées publiques | **Non vérifié côté Google** : la page d'aide Google sur le statut de « trader » n'a pas pu être lue le 2026-11-07 (erreur 404 sur l'adresse tentée). Côté Apple, la règle est lue (voir `store-listing-ios.md` §4). À lire dans la Play Console au moment de la création de la fiche ; point de décision `decisions-stores-avant-soumission.md`, n° 5 | À décider |
+Seuls titre et description courte sont proposés (décision PM de traduction : tutoiement, pt-PT). Les descriptions longues se traduisent à partir de FR/EN **seulement si le PM valide la publication dans ces langues** (question Q6) ; sinon Google Play affiche la langue par défaut (français) ou l'anglais selon la configuration de la fiche. Les textes légaux n'existent qu'en FR et EN : l'URL de la politique reste unique.
 
-Textes alternatifs des images (140 caractères au plus) et légendes (moins de 20 % de l'image) : voir `screenshots-brief.md`.
+| Langue | Titre | Car. | Description courte | Car. |
+|---|---|---|---|---|
+| es | Miff - Círculo de confianza | 27 | Noticias de tus seres queridos, sin molestarlos. Compartes solo lo que eliges. | 78 |
+| it | Miff - Cerchia di fiducia | 25 | Notizie dai tuoi cari, senza disturbarli. Condividi solo ciò che scegli. | 72 |
+| pt (PT) | Miff - Círculo de confiança | 27 | Notícias dos teus entes queridos, sem os incomodar. Partilhas só o que escolhes. | 80 |
+| de | Miff - Vertrauenskreis | 21 | Neuigkeiten von deinen Liebsten, ohne zu stören. Du teilst nur, was du willst. | 78 |
+
+Le texte pt est à la limite exacte (80/80) : au moindre doute, le raccourcir. Ces traductions doivent être relues par une personne qui parle la langue avant publication ; **ne jamais écrire qu'elles l'ont été** tant que ce n'est pas le cas.
 
 ---
 
-## 4. Catégorie, étiquettes, public cible, classification
+## 5. Mots-clés et stratégie ASO (sans aucun volume inventé)
 
-### Catégorie (proposition)
+### 5.1 Ce qui est établi, ce qui ne l'est pas
+- **Établi par Google** : limites (titre 30, courte 80, longue 4 000, comptées à l'identique en caractères pleine et demi-chasse), interdiction du bourrage de mots-clés, des mots d'offre dans le titre, de la répétition de la courte dans la longue (liens §5.4).
+- **Non établi par Google** : quels champs sont indexés et avec quel poids. Une recherche web du 2026-12-01 ne remonte que des éditeurs d'outils d'ASO (non lus en entier, à prendre comme hypothèses) qui disent que le titre pèse le plus et que la description longue est indexée sur Google Play (contrairement à l'App Store) ; aucune ne donne de seuil chiffré de densité. **Je ne fais donc aucun calcul de densité et n'en déduis aucun volume.**
+- `aso-keywords.md` (hypothèses H1 à H8, termes écartés, méthode gratuite) reste valable ; une mise à jour du 2026-12-01 y est ajoutée.
 
-**Style de vie (Lifestyle)**. Alternative : Social. Même raisonnement que pour iOS (voir `store-listing-ios.md`, section 5) : on évite de se positionner en réseau social, qui attire des attentes que le produit ne remplit pas. C'est une hypothèse, non prouvée (`aso-keywords.md`, H5). Les « étiquettes » (tags) de la fiche sont à choisir dans la liste proposée par la Play Console ; je n'ai pas la liste exacte et ne l'invente pas.
+### 5.2 Stratégie retenue pour Google Play (justifiée)
+1. **Titre** : « Miff - Cercle de confiance » porte le nom et le concept (terme du produit, besoin de relation). Pas de « gratuit », « sans pub », ni de mot de suivi.
+2. **Description courte** : le bénéfice en langage de besoin (« des nouvelles de tes proches, sans les déranger »), pas d'outil (H1 de `aso-keywords.md`).
+3. **Description longue** : les termes pertinents y figurent **dans des phrases naturelles**, sans liste (Google : « avoid keyword lists and repeated words ») :
 
-### Public cible et contenu (déclaration « Public cible »)
+| Terme (FR / EN) | Où il apparaît |
+|---|---|
+| proches / loved ones | titre court, intro, étapes, « Pour qui ? » |
+| cercle de confiance / circle of trust | titre, intro, étape 1 |
+| lieux de confiance / trusted places | étape 2, Miff+ |
+| famille, amis, couple / family, friends, partner | étape 1, « Pour qui ? » |
+| arrivée, départ / arrive, leave | étape 3, divulgation, « Bon à savoir » |
+| donner des nouvelles / share news | étape 4 |
+| code secret / secret code | étape 1 |
+| localisation / location | **imposée** par la divulgation de Google (impossible de l'éviter) |
+4. **Termes écartés** (conformément à `positioning.md` et `aso-keywords.md`) : tracker, GPS en direct, traceur, surveillance, espionner, enfant / contrôle parental, sécurité, SOS, urgence, « meilleur », « n°1 », noms de marques tierces. Risque connu : la localisation obligatoire et le mot « localisation » dans la divulgation attireront des gens qui cherchent une carte en direct ; la phrase « Ce n'est pas un suivi en direct » les décourage honnêtement.
+5. **Zéro budget** : aucune publicité payante, aucun outil d'ASO payant.
 
-- **Proposition : ne pas cibler les enfants de moins de 13 ans** : choisir les tranches 13-15, 16-17 et 18 ans et plus (ou 16 ans et plus, au choix du PM). Les six tranches proposées par la console sont (page Google « Target audience », lue le 2026-11-07) : 5 ans et moins, 6-8, 9-12, 13-15, 16-17, 18 et plus. Raisons : (1) Miff ne vérifie pas l'âge et n'impose aucun âge minimum (risque J2 assumé par le PM, RGPD art. 8 : 15 ans en France) ; (2) **vérifié le 2026-11-07** : si une tranche d'enfants est cochée, la politique « Familles » s'applique (« if one of the target audiences for your app is children »), avec une obligation de déclarer toute collecte d'informations personnelles ou sensibles d'enfants, y compris par les SDK, et l'interdiction de demander la localisation pour les apps qui visent **uniquement** les enfants ; les apps mixtes (enfants et plus âgés) ont d'autres obligations (écran d'âge neutre pour les publicités, identifiants). Un produit de partage de position en arrière-plan n'a pas de raison de s'y exposer.
-- **Si la fiche ou l'imagerie plaît aux enfants** alors que la tranche déclarée les exclut, Google peut refuser l'app (« Google Play may reject it ») : retirer ces éléments, ou changer de tranche. La page précise aussi que, selon la loi locale, des utilisateurs jusqu'à 21 ans peuvent être considérés comme des enfants : la tranche choisie ne règle pas tout.
-- **Risque** : les parents d'un enfant de moins de 13 ans ne seront pas visés par la fiche. Le texte reste honnête (« avec l'accord de chacun »).
-- Ne pas utiliser d'images ou de personnages qui attirent les enfants.
-- **Cohérence** : mêmes réponses qu'Apple (`store-listing-ios.md` §6). Voir l'incohérence à connaître avec « Miff n'impose pas d'âge minimum » dans les CGU et la politique.
+### 5.3 Mesure et itération (gratuites, à faire par le PM)
+- Avant publication : **saisie automatique** de Google Play pour « proches », « cercle de confiance », « nouvelles proches », « famille » (noter date et langue) ; qualitatif seulement.
+- Après publication : Play Console > **Statistiques / Acquisition** : impressions, visites de la fiche, installations, termes de recherche (menus et seuils de disponibilité non vérifiés).
+- **Expériences de fiche** et **fiches personnalisées** : fonctions de la Play Console, non lues (la page « Best practice » ne les décrit pas) ; **à envisager seulement si le volume d'impressions le permet** (hypothèse H6 : il sera trop faible au début). Une seule variation à la fois.
 
-### Classification du contenu (questionnaire IARC)
+### 5.4 Sources (toutes lues le 2026-12-01)
+- Google Play Console Help, « Create your store listing » : https://support.google.com/googleplay/android-developer/answer/9859152 (limites 30 / 80 / 4 000 ; e-mail de contact obligatoire ; les coordonnées saisies sont **publiques** ; pas de limite de tags indiquée sur la page).
+- Google Play Console Help, « Metadata policy » : https://support.google.com/googleplay/android-developer/answer/9898842.
+- Google Play Console Help, « Best practice for your store listing » : https://support.google.com/googleplay/android-developer/answer/13393723.
+- Google Play Console Help, « Add preview assets » : https://support.google.com/googleplay/android-developer/answer/9866151 (exigences d'images ; aucune date de mise à jour affichée, pied de page « ©2026 Google »).
+- Recherche web du 2026-12-01 sur l'indexation (résultats d'éditeurs d'ASO tiers, non lus en entier, **hypothèses**) : requêtes sur l'indexation des champs de fiche Google Play.
 
-Réponses proposées (hypothèses à confirmer en remplissant le questionnaire réel) :
+---
+
+## 6. Catégorie, étiquettes, contact, site
+
+| Élément | Valeur proposée | Source / statut |
+|---|---|---|
+| Type et prix | **Application, gratuite** (achats intégrés : abonnement Miff+) | `checklist-android.md` étape 3 |
+| Catégorie | **Style de vie (Lifestyle)** ; alternative : Social (déconseillée : attentes de fil public, abonnés, messagerie) | Décision à valider (`decisions-stores-avant-soumission.md` §3) ; hypothèse H5, aucune donnée ne prouve qu'elle convertit mieux |
+| Étiquettes (tags) | À choisir dans la liste proposée par la console (**je n'en connais ni le nombre maximal ni les libellés exacts** : la page lue ne les donne pas) ; chercher des étiquettes proches de « famille », « mode de vie », « communication » ; **éviter** toute étiquette de suivi, de sécurité ou de parentalité | Question Q2 |
+| E-mail de contact | `tomessa.mfouka@gmail.com` | **Contact provisoire décidé par le PM (CLAUDE.md, 2026-10-24)**. **Devient public** sur la fiche. `decisions-stores-avant-soumission.md` §5 recommandait une adresse dédiée avant la bêta externe : non faite (question Q7) |
+| Site web | `https://miff-3d283.web.app/fr/` (adresse de `web/site.config.json`, en ligne depuis le 2026-11-13) | **Avant publication, la page d'accueil dit encore « Bientôt sur iPhone et Android »** (`web/src/pages.json`, `heroEyebrow`) : à corriger (incohérence I4) |
+| Téléphone | **Aucun** (aucun numéro acté ; ne rien inventer ; facultatif chez Google) | Q7 |
+| URL de la politique de confidentialité | `https://miff-3d283.web.app/fr/confidentialite` (EN : `https://miff-3d283.web.app/en/privacy`) | Pages **déployées** (version 1.3 du 2026-11-24/25) ; la console n'a **qu'un champ** : choisir une URL (voir Q8) |
+| URL de suppression de compte | `https://miff-3d283.web.app/fr/supprimer-mon-compte` (EN : `/en/delete-account`) | Pages déployées ; exigée dans « Sécurité des données » |
+| Conditions d'utilisation | `https://miff-3d283.web.app/fr/cgu` (EN : `/en/terms`) | Facultatif dans la fiche ; liées dans l'app |
+| Nom du développeur affiché | Celui du compte développeur (non connu de moi) | **Public** ; le PM le lit dans la console |
+| Coordonnées « trader » (DSA) | **Non vérifié côté Google** (page d'aide introuvable en 2026-11-07, non relue) ; avec un abonnement vendu, le statut « non-trader » devient moins plausible (`decisions-stores-avant-soumission.md` §5.4) : nom, adresse et e-mail provisoires pourraient s'afficher publiquement | Q7 : **risque assumé à confirmer** |
+
+---
+
+## 7. Captures d'écran, image de présentation, icône
+
+### 7.1 Exigences Google lues le 2026-12-01 (page « Add preview assets »)
+| Élément | Exigence |
+|---|---|
+| Captures téléphone | **2 à 8** ; 9:16, 16:9, ou les deux ; **chaque côté entre 320 et 3 840 px** ; PNG ou JPEG (sans alpha) ; **8 Mo** au plus ; **le côté le plus long ne dépasse pas 2,3 fois le plus court** |
+| Tablettes 7 et 10 pouces, Chromebook | Pas de spécification propre ; règle « grands écrans » : au moins 4 captures, 1 080 à 7 680 px (à confirmer : à faire **seulement** si `android-dev` déclare les grands écrans) |
+| Image de présentation | 1 024 x 500, JPEG ou PNG 24 bits **sans alpha** |
+| Icône | 512 x 512, PNG 32 bits avec alpha, 1 024 Ko max |
+| Texte alternatif | 140 caractères au plus ; ne pas commencer par « photo de » |
+| Vidéo promotionnelle | Facultative, YouTube public ou non répertorié, sans restriction d'âge, publicités désactivées ; seules les 30 premières secondes se lancent seules |
+
+**Correction par rapport à `screenshots-brief.md` (2026-11-07)** : le ratio maximal est de **2,3** (le brief disait 2). L'écran de l'OPPO Find X5 Lite (1 080 x 2 400, rapport 2,22) **passe donc sans cadrage**, à vérifier dans la console au dépôt. Le brief disait « 8 maximum par type d'appareil » : la page dit **2 à 8** pour le téléphone.
+
+### 7.2 Plan des 7 captures téléphone (ordre pensé pour les 3 premières visibles)
+Règles : **captures de l'app réelle** (sur l'OPPO ou un émulateur, thème clair, langue de l'app = langue de la légende), données fictives, pas de notification visible, **aucun écran orange ou rouge**, aucun prix, aucun enfant ; pour les légendes (moins de 20 % de l'image), séparer **un jeu FR et un jeu EN** (Google : captures avec texte = un jeu par langue). Les fichiers de `design/exports/` sont des **maquettes Figma** (repères visuels), **pas des captures réelles** : **aucune capture réelle n'existe encore dans le dépôt** et `design/exports/play-store/` **n'existe pas**.
+
+| # | Écran réel à montrer | Légende FR | Légende EN | Repère existant (maquette, pas une capture) |
+|---|---|---|---|---|
+| 1 | **Feed** : nom de la Miff, une ou deux cartes de proches avec statut et heure (état calme, bandeau « Tout va bien » tel qu'affiché) | Des nouvelles de tes proches | News from your loved ones | `design/exports/feed/claude/07-feed-tout-va-bien.png`, `01-entete-et-selecteur.png`, `06-cartes-membres.png` |
+| 2 | **Gros plan sur une carte** : statut automatique (« À la maison » ou libellé réel) avec l'heure | Les nouvelles arrivent toutes seules | News arrives by itself | `design/exports/feed/claude/06-cartes-membres.png` |
+| 3 | **Écran d'explication de la localisation**, avant l'invite du système (le texte réel : « Savoir que tu vas bien ! », lignes « Même quand l'app est fermée », « Ce que voient tes proches », « Pour toi seul(e) », « Tu gardes la main ») | Expliqué avant la demande | Explained before the request | `design/exports/lieux/claude/11-permission-android-toujours.png`, `13-permission-android-arriere-plan.png` |
+| 4 | **Créer ou rejoindre une Miff** (saisie du code secret) | Un code secret pour rejoindre ton cercle | A secret code to join your circle | `design/exports/miff/` ; `design/exports/lieux/claude/24-consentement-v3-creer-rejoindre.png` (consentement v3 : l'écran réel est en v4) |
+| 5 | **Nouveau lieu de confiance** (nom, périmètre sur la carte, adresse fictive) | Tes lieux de confiance | Your trusted places | `design/exports/lieux/claude/03-nouveau-lieu-rempli.png`, `20-carte-perimetre.png` |
+| 6 | **Donner des nouvelles** : aperçu de la photo, description facultative, ligne de visibilité (« 24 h », « où tu l'as prise »), bouton « Publier » | Une photo du moment, 24 h | A photo of the moment, 24 h | `design/exports/update/claude/03-viseur-et-apercu.png`, `05-publication.png` |
+| 7 | **Arrêter le partage** (écran de la Miff ou Réglages > Confidentialité) | Tu peux arrêter à tout moment | Stop whenever you like | non maquetté à l'origine (`design/exports/miff/README.md`) |
+| (8) | *Optionnel, **non recommandé** : écran de l'offre Miff+* | | | `design/exports/paywall/Paywall.png` : montre des prix et un essai, donc une « mention promotionnelle » ; les prix varient selon le pays ; si le PM le veut malgré tout, **prendre la vue sans prix** ou renoncer |
+
+**Textes alternatifs (140 max)** : reprendre ceux de `screenshots-brief.md` §4 (FR et EN) pour les captures 1 à 7 ; vérifier le compte dans la console. Pour la 6, préciser « avec description facultative ».
+
+**À préparer par le PM avant de capturer** : deux comptes de démonstration dans une même Miff (voir §8.8) ; photos de démonstration **dont la licence permet l'usage commercial** (banque de `design/exports/onboarding-photos/CREDITS.md`, licence **non vérifiée pour une fiche de store**) ou photos de toi et de proches **consentants**, sans enfant ; langue FR puis EN (Réglages > Langue) ; barre d'état propre.
+
+### 7.3 Image de présentation (1 024 x 500) : brief
+- Fond **bleu Miff `#043CD1`** (couleur de l'icône, `design/assets/logo/README.md`), pas de dégradé criard.
+- À gauche : le logo Miff (M blanc avec le cœur jaune-vert `#D1D828`) et la phrase **« Des nouvelles, sans déranger. »** (EN : **« News, without bothering anyone. »**), en blanc, une seule ligne ou deux courtes.
+- À droite : **une seule** capture réelle simplifiée du Feed (cartes calmes, données fictives), éléments importants près du centre (Google : « keep important elements near the center »).
+- **Interdits** : prix, « Gratuit », « Sans pub », « Essai », « n°1 », badge de récompense, visage d'enfant, carte avec point rouge. Export JPEG ou PNG **24 bits sans alpha**. Un fichier par langue si du texte y figure. Je ne génère pas l'image.
+
+### 7.4 Icône (512 x 512)
+**Elle existe déjà** : `design/assets/logo/android/play-store-icon-512.png` (copie dans `android/app/src/main/play/play-store-icon-512.png`) : carré bleu `#043CD1` plein cadre, grand « M » blanc dont la jambe droite est un « i » surmonté d'un cœur jaune-vert `#D1D828`. Le README du logo la décrit comme **RGB plein cadre (Google applique son masque)** : la page Google demande « PNG 32 bits avec alpha » ; **à vérifier au dépôt** (la console l'accepte en général ; sinon l'exporter avec canal alpha opaque). Aucun texte, aucune mention de store, aucun badge : conforme à la page « Metadata policy ».
+
+---
+
+## 8. Réponses prêtes à copier pour la Play Console
+
+Les libellés des menus peuvent différer. Les réponses **reprennent sans les contredire** les documents `docs/release/` ; chaque écart trouvé est numéroté « I… » en §11.
+
+### 8.1 « Contenu de l'application » : tableau récapitulatif
+
+| Déclaration | Réponse proposée |
+|---|---|
+| Politique de confidentialité | URL du §6 |
+| Annonces | **Non, l'app ne contient aucune annonce** (l'écran d'offre Miff+ n'est pas une publicité) |
+| Accès à l'application | **Accès restreint** : fournir les identifiants du §8.8 |
+| Classification du contenu | §8.2 |
+| Public cible et contenu | §8.3 |
+| Sécurité des données | §8.4 |
+| Autorisations de localisation en arrière-plan | §8.5 |
+| ID de publicité | **Non** (`AD_ID` retiré du manifeste, `docs/legal/README.md` §3 action 4) |
+| Fonctions financières | **Aucune** (un abonnement vendu dans l'app via Google Play n'est pas une « fonction financière » : à confirmer en lisant l'aide de la console) |
+| Application de santé / gouvernementale / d'actualités / contact et traçage COVID-19 | **Non** (ne pas cocher « santé » pour l'alerte : `alerte-danger-declarations-stores.md` §4) |
+| Autorisations d'un autre type (photo et vidéo, service au premier plan, alarmes exactes, intention plein écran) | **Aucune déclaration** : le manifeste n'en contient pas (`CAMERA` n'exige pas de déclaration spéciale, pas de `READ_MEDIA_*`, pas de `USE_FULL_SCREEN_INTENT`, pas de service au premier plan) |
+| Statut « trader » (DSA) | Q7 |
+
+### 8.2 Questionnaire de classification (IARC)
+Décision du PM du 2026-11-07 : **classification de contenu au minimum possible** (« PEGI 3 », ce que produit le questionnaire), **sans** que ce soit un ciblage des enfants (`decisions-stores-avant-soumission.md` §2). Le PM répond lui-même, honnêtement.
 
 | Rubrique | Réponse |
 |---|---|
-| Violence, sexualité, langage, substances, jeux d'argent | Aucun contenu |
-| Les utilisateurs peuvent interagir / échanger du contenu | **Oui** (une photo, sans texte, visible 24 h des membres d'une Miff, groupe privé fermé par un code ; ni commentaires, ni messagerie) |
-| Partage de la position avec d'autres utilisateurs | **Oui** (c'est le coeur du produit : la dernière position connue, et l'endroit de la photo, vus des membres qui partagent aussi ; le dire honnêtement) |
-| Achats numériques | Non au moment de la soumission (changer le jour où Miff+ est activé) |
-| Publicité | Non |
+| Catégorie du questionnaire | « Utilitaire / productivité / communication ou autre » ; si « Réseau social » est proposé, **lire sa définition** : Miff n'a ni fil public, ni abonnés, ni messagerie |
+| Violence, sexualité, langage grossier, drogues, jeux d'argent, peur | **Aucun** |
+| Les utilisateurs peuvent interagir ou échanger du contenu | **Oui** (photo et description facultative visibles 24 h des membres d'une Miff fermée par code ; **aucun filtrage, aucune modération** : ne jamais écrire « modéré ») |
+| Partage de la position avec d'autres utilisateurs | **Oui** (dernière position connue et endroit de la photo, entre membres qui partagent aussi) |
+| **Achats numériques** | **Oui** (abonnement Miff+) : **change par rapport à l'ancienne fiche** qui disait « Non » |
+| Accès libre à Internet / navigateur | Non (les liens légaux ouvrent le navigateur du système) |
+| Résultat attendu | « Tous publics » (PEGI 3 ou équivalent) avec « Les utilisateurs interagissent », « Partage de la position », « Achats intégrés ». **Hypothèse** : le calcul de la console fait foi |
 
-**Résultat probable** : « Tous publics » avec les mentions « Les utilisateurs interagissent » et « Partage de la position ». À confirmer. Ces mentions sont **normales et honnêtes** ; ne pas les contourner (une réponse inexacte au questionnaire est un motif de retrait).
+### 8.3 Public cible et contenu
+- **Décision du PM : aucune sur les tranches d'âge** (il a décidé seulement la classification de contenu minimale ; `decisions-stores-avant-soumission.md` §2, « Cela n'est PAS une décision sur le public cible »). **Recommandation maintenue (non décidée)** : cocher **13-15, 16-17 et 18+**, jamais 5 et moins, 6-8, 9-12 ; ne pas viser les enfants (la politique « Familles » s'appliquerait, et une app demandant la localisation en arrière-plan ne peut pas cibler les enfants : source relue par `release-manager` le 2026-11-07). **QUESTION PM Q1 : confirmer les tranches.**
+- « L'app attire-t-elle involontairement les enfants ? » : **Non**, à condition que ni la fiche ni les captures n'aient d'imagerie enfantine (aucun personnage, aucune couleur « jouet »).
+- Les CGU et la politique disent « pas d'âge minimum » (risque J2, **assumé** par le PM) : ne pas ajouter de phrase « classée 13+ » dans les textes légaux sans décision.
+- Politique « Familles » : **ne pas s'engager** (l'app n'est pas destinée aux enfants).
 
-### Déclarations de la console (renvois, sans les recopier)
+### 8.4 Sécurité des données
+**Source de vérité : `docs/release/google-play-data-safety.md`** (tableau §2, points O9 §3, pratiques de sécurité). Je ne le recopie pas ; **voici ce qu'il faut y reporter ou vérifier avant de remplir** (écarts relevés, non corrigés ici car hors périmètre marketing) :
 
-Ces déclarations sont du ressort de `release-manager` et doivent reprendre **exactement** les fichiers déjà arrêtés : section « Sécurité des données » (`docs/release/google-play-data-safety.md`), formulaire de localisation en arrière-plan avec vidéo (`docs/release/google-play-localisation-arriere-plan.md`), déclarations liées à la photo de mise à jour (`docs/release/update-photo-declarations.md`), ID de publicité = Non (`docs/legal/README.md` §3, action 4), publicités = Non, application financière / santé / gouvernementale = Non (à confirmer).
+1. **Achat** : la ligne « Informations financières > Historique d'achats » dit « À confirmer / aucun achat n'est branché ». **L'achat est maintenant réel** : le serveur garde un lien entre un identifiant d'achat aléatoire, le compte, le produit, l'état et l'échéance (`premium-achat-reel.md` §9.1 et §9.2), jamais de moyen de paiement. À remplir : **collecté oui**, partagé non (prestataire : Google Play), finalité « fonctionnalités », **facultatif** (l'app marche sans Miff+). Libellé exact de la catégorie : à lire dans la console (« Historique d'achats » ou autre).
+2. **Identifiant d'achat aléatoire** (`billingAccounts`) : le rattacher à la ligne « Identifiants » déjà déclarée (aucun identifiant publicitaire).
+3. **Jeton de notification** : la ligne dit « à rendre cohérent le jour de l'envoi réel » : **l'envoi est réel** (fonction `notifierUpdate` déployée) : la ligne s'applique donc.
+4. **Description facultative de la photo** : la ligne « Autre contenu généré par les utilisateurs » dit « ne vaut qu'une fois les clients livrés » : **Android l'a livrée** (chaînes `update_description_*`) : elle s'applique.
+5. **Journal de notifications côté serveur (30 jours)** : le drapeau `NOTIF_JOURNAL` est éteint dans les builds de distribution ; **s'il est allumé**, vérifier que la politique l'évoque (déjà publiée en 1.2/1.3) et qu'aucune catégorie nouvelle n'apparaît (le document dit non). S'il reste éteint, **retirer la phrase « Nos serveurs gardent aussi 30 jours… » du texte `notif_privacy_body`** (bloquant relevé dans `docs/release/README.md` : à faire avant le build de distribution).
+6. **Point O9** (les autres membres d'une Miff sont-ils un « partage » ?) : **inchangé** ; recommandation du document : en cas de doute, déclarer le partage avec d'autres utilisateurs.
+7. **Politique de confidentialité en ligne (1.3)** : la décision du PM du 2026-11-25/26 est de **ne pas** mettre à jour les textes légaux pour Miff+, le compteur local du paywall et le début du suivi **avant la vague unique finale** (risque assumé). Le formulaire de sécurité des données doit pourtant être **cohérent avec la politique** (motif de rejet le plus évitable : `google-play-data-safety.md` en-tête). **Question Q9 : la vague légale doit-elle être publiée avant l'envoi en production ?**
+
+### 8.5 Déclaration « localisation en arrière-plan »
+**Une seule fonctionnalité** déclarée (une seconde = refus). Textes à coller, **issus de `google-play-localisation-arriere-plan.md` §3 et §4** (inchangés), avec l'ajout du journal local recommandé par `journal-local-temps-declarations.md` §3 (**défaut du document, non décidé par le PM** : à confirmer, voir Q10) :
+
+**Libellé de la fonctionnalité unique (EN)**
+> Detecting arrivals and departures at trusted places to update the user's circle
+
+**Description de la fonctionnalité (EN)**
+> Miff is a reassurance app for a person's circle of trust (family, friends, partner). With the user's explicit consent, Miff detects when the user arrives at or leaves a "trusted place" chosen by the circle's creator (home, school, work) and automatically updates the status shown to the circle, together with the user's last known location, without the user having to open the app. Background location is required because arrivals and departures happen while the app is closed; with foreground-only access the feature would not work.
+
+**Justification (EN)**
+> The core purpose of Miff is that people can know their loved ones are okay without disturbing them. The user chooses trusted places (for example "Home", "School"); the phone's operating system monitors these zones (Android geofencing) and wakes Miff when the user enters or leaves one, even if the app is closed. Miff then writes a status and the user's last known location (latitude, longitude, time of the measurement; no history) for the circle's members who also share theirs. The benefit is the sense of safety of the user's circle. Foreground-only access cannot detect an arrival or departure that happens while the phone is in a pocket and the app is closed. Users are told in the app before the system prompt (see the in-app disclosure), consent separately for each Miff, can stop sharing at any time (which erases their status and last known location), and can delete their account in the app. Location is never used for advertising or analytics, never sold and never sent to Google Analytics or Crashlytics.
+>
+> The same arrival and departure events are also used, on the device only, to show the user a private summary of how their own time is spread between the circle's places. This summary is stored locally for at most 35 days, contains no coordinates or place names, is excluded from backups, is never transmitted to our servers or to anyone, and can be erased by the user at any time. It requires no additional permission.
+
+**Divulgation dans l'app** (déjà livrée, vérifiée dans `android/app/src/main/res/values-fr/strings.xml`, clé `permission_location_disclosure`) : « Miff collecte la localisation de ton téléphone, y compris en arrière-plan, même quand l'app est fermée ou que tu ne l'utilises pas, pour repérer quand tu arrives dans un lieu de confiance ou que tu le quittes et pour que ta Miff voie ton statut et ta dernière position connue. » ; la ligne « Pour toi seul(e) » (journal local) est aussi dans l'écran (`permission_location_local_*`). **Cohérente** avec la 1re puce de la description (divulgation exigée dans la fiche).
+
+**Politique « stalkerware » (O8) : risque assumé par le PM le 2026-11-04.** Ne pas l'effacer : la fiche n'emploie aucun mot de surveillance, insiste sur le consentement et la réciprocité, et dit « Miff n'est pas fait pour suivre quelqu'un à son insu ». Aucune notification permanente n'est prévue (géofencing sans service au premier plan, vérifié dans le manifeste).
+
+#### Script de la vidéo de démonstration (30 s au plus, app Android réelle, sur l'OPPO)
+
+Exigences (page Google lue le 2026-11-04 par `release-manager`) : 30 s au plus, **fonction lancée depuis l'arrière-plan**, divulgation visible, invite système ; lien YouTube « non répertoriée » (préféré) ou Drive en MP4. **Ne filmer ni l'alerte ni le journal du temps ni Miff+** (une seule fonctionnalité).
+
+**Avant de filmer (préparation)**
+1. App installée depuis la piste interne (jamais l'APK de débogage), **langue anglaise** (Réglages > Langue), compte de démonstration A **sans** Miff ou avec une Miff vide, et un second téléphone ou compte B connecté dans la même Miff pour montrer le statut côté proche.
+2. Retirer les permissions : Réglages du téléphone > Applications > Miff > Autorisations > Position > « Ne pas autoriser » (pour voir la divulgation et l'invite). Désinstaller et réinstaller est le plus sûr.
+3. Un lieu « Home » (lieu fictif, ou le lieu du PM) créé **par le créateur de la Miff**.
+4. Position fictive : Options pour les développeurs > « Sélectionner l'application de position fictive » (une application de test de position, choisie par le PM) **ou** un émulateur Android Studio. La détection de zone peut prendre du temps ; si le montage est nécessaire, **le dire** dans le champ de texte de la console (« video edited to skip the wait »), jamais le cacher.
+
+| Seconde | Ce qu'on voit | Sous-titre EN (incrusté) |
+|---|---|---|
+| 0 à 6 | Ouverture de l'app, **écran d'explication de la localisation** : la phrase de divulgation (« Miff collects your phone's location data, including in the background, even when the app is closed… ») lisible pendant 4 s, puis lignes « Even when the app is closed », « What your loved ones see », « You stay in control » | "In-app disclosure shown before the system prompt" |
+| 6 à 12 | Toucher « Always allow » ; **invite système** de position ; puis (Android 11+) écran des réglages de l'app : « Allow all the time » + « Use precise location » | "System permission prompt" |
+| 12 à 15 | Retour dans l'app, arrivée sur l'écran de la Miff | "Back in the app" |
+| 15 à 24 | **Bouton Accueil : l'app est fermée** (écran d'accueil du téléphone visible 2 s) ; la position fictive entre dans le lieu « Home » ; on rouvre **le téléphone de B** (ou le Feed) : la carte du compte A passe à « À la maison » / "At home" | "App closed: arrival at a trusted place is detected, the circle's status updates" |
+| 24 à 30 | Écran de la Miff : « Arrêter le partage » (confirmation visible, sans valider si le temps manque) | "The user can stop sharing at any time" |
+
+**Après** : mettre en ligne en « non répertoriée », vérifier le lien dans une fenêtre privée, coller dans le formulaire.
+
+### 8.6 Déclaration des abonnements
+Aucun formulaire « abonnements » séparé n'est attendu pour la fiche ; la configuration se fait dans **Monétiser avec Play > Produits > Abonnements** (faite par le PM le 2026-11-28 : produit `miff_plus`, forfaits annuel 59,88 EUR et mensuel 6,99 EUR, offre d'essai de 7 jours sur l'annuel ; Apple : 59,99 EUR, écart assumé, sans effet sur la fiche qui n'affiche aucun prix). À vérifier avant la production :
+1. **Produit actif** et **notifications en temps réel** (RTDN) enregistrées (`projects/miff-3d283/topics/play-rtdn`, message de test validé le 2026-11-28) ; compte `billing-sync` invité.
+2. **Paramètres `billingConfig/options.acceptTest=false` avant toute ouverture publique** (coupe-circuit des achats de test, `docs/dev/deploiement-functions.md` §12.11 bis).
+3. **Le bundle promu en production doit avoir l'achat allumé** (`premium_purchase = true` dans le workflow `android-release`, artefact `miff-release-aab-ACHAT-ALLUME`) : avec l'achat éteint, l'app montre « Miff+ arrive bientôt » alors que le produit existe, et la description annoncerait un abonnement inutilisable. La checklist dit de **ne pas promouvoir** ce bundle sans décision du PM : **décision à prendre (Q11)**.
+4. L'écran d'offre doit montrer prix, durée, renouvellement, essai et résiliation (exigences de la politique d'abonnements de Google, lues dans le ticket `premium-achat-reel.md` §4.3). **Risque assumé par le PM le 2026-11-25** : la ligne de prix a été retirée près du bouton d'essai (le prix reste dans la phrase sous les cartes et dans la fenêtre du store).
+5. L'offre s'ouvre aussi **toute seule toutes les 10 ouvertures** pour une personne sans Miff+ (décision du PM, règle active) : c'est un risque assumé de revue (décision du PM du 2026-11-25, ticket `docs/tickets/paywall-periodique.md`), pas une annonce.
+6. Lien de gestion de l'abonnement (« Gérer mon abonnement ») : présent.
+
+### 8.7 Annonces
+**Non.** Aucune annonce, aucun SDK publicitaire, `AD_ID` retiré. Dans la description : « Aucune publicité, aucune revente de données » (exact d'après la politique art. 5 et 11).
+
+### 8.8 Accès à l'application pour la revue (**aucun mot de passe dans le dépôt**)
+**Ce que le PM doit préparer** (je ne crée aucun compte) :
+1. **Deux comptes de test** (A et B) **créés par le PM**, dans la **même Miff de démonstration** (« Famille Alberta » ou autre nom fictif) ; **e-mail + mot de passe** (pas de connexion Google ni de double authentification) ; mots de passe **saisis uniquement dans le champ « Accès à l'application » de la Play Console**, jamais dans le dépôt, un message ni une capture.
+2. Profils complets (la création de profil exige un **numéro de téléphone** : mettre des numéros **fictifs ou ceux du PM**, jamais celui d'un tiers ; **ne pas** composer les numéros d'urgence), onboarding terminé, **consentement de localisation accepté** sur A et B, localisation « Toujours » accordée sur le téléphone utilisé pour la revue.
+3. Un **statut** et une **photo** déjà publiés pour B (**la photo n'est lisible que 24 h** et une position de plus de 24 h est masquée : **republier juste avant l'envoi en revue**, et prévenir qu'elles peuvent avoir expiré).
+4. **Un seul téléphone par compte pendant la revue** : l'app est conçue pour un appareil par compte (l'application côté serveur n'était pas déployée au 2026-11-21, incohérence I6) ; ne pas connecter A sur plusieurs appareils.
+5. Aucun vrai proche dans cette Miff : si l'alerte « Je suis en danger » est un jour allumée, elle partirait à **tous les membres** (`alerte-danger-declarations-stores.md` §6.3).
+6. Texte à coller dans « Instructions » (EN) :
+
+> Sign in with the e-mail/password provided (account A). The app is for reassurance within a private circle ("a Miff"), joined with a secret code; account B is the other member of the same demo Miff. The app requires the "Allow all the time" location permission (explained on screen before the system prompt); it detects arrivals and departures at trusted places. To see a status change without moving, use a mock-location app, or open account B's card in the Feed: status and photo are already published (they expire after 24 h; contact us if they have expired). The optional subscription "Miff+" is offered on the screen reached by adding a second Miff or a 4th place; purchases are handled by Google Play. Miff is not an emergency service. Test phone numbers in the demo Miff are fictitious.
+
+### 8.9 Notes de version
+Voir §2.3 et §3. Pays : question Q12.
 
 ---
 
-## 5. Contraintes de calendrier propres à Google Play (voir `launch-plan.md`)
+## 9. Checklist PM, dans l'ordre (noms de menus **de mémoire**, ils peuvent différer ; en cas de doute, ne clique pas sur « Envoyer pour examen » et demande)
 
-**Vérifié le 2026-11-07 sur la page d'aide officielle de Google** (`support.google.com/googleplay/android-developer/answer/14151465`, lue directement) : « Google Play requires personal developer accounts created after November 13, 2023, to test their apps. » ; « At least 12 testers must be opted in to your closed test when you apply for production access » ; ils doivent être inscrits « continuously for the preceding 14 days » ; un testeur qui s'inscrit, teste moins de 14 jours puis se désinscrit **ne compte pas**.
+**A. Avant d'ouvrir la console (hors console)**
+1. Trancher les questions **Q1 à Q12** du §10 (au moins Q1, Q3, Q9, Q11).
+2. Corriger la **page d'accueil du site** (« Bientôt sur iPhone et Android », lien vers la fiche une fois publiée) ; décider de la **vague légale** (Q9) ; remplacer éventuellement l'e-mail public (Q7).
+3. Régler le **bloquant du journal de notifications** (README `docs/release/`) et les **drapeaux** `NOTIF_JOURNAL` et `ALERT_DANGER` pour le build de distribution (rappel décidé le 2026-11-26) ; produire le **bundle de production** avec `premium_purchase = true` (Q11) ; mettre `acceptTest=false`.
+4. Faire les **captures** (§7.2), l'**image de présentation** (§7.3), la **vidéo de localisation** (§8.5), les **comptes de test** (§8.8).
 
-**Ce que la page ne dit pas** (donc non vérifié) : (a) si la règle vaut **pour chaque nouvelle app** d'un compte ou seulement pour la première (la page parle d'« son app » au singulier) ; (b) le sort des comptes « organisation » (la page n'en parle pas ; des sources tierces disent qu'ils en sont exemptés, non vérifié chez Google). **Ce que je ne sais pas non plus** : la date de création et le type (personnel ou organisation) du compte Google Play du PM, créé pour Ghostrun. Le PM le lit dans la Play Console (détails du compte ; l'intitulé exact du menu n'est pas vérifié) ; **tant qu'il ne l'a pas fait, il faut planifier comme si la règle s'appliquait à Miff** (au moins 14 jours entre le premier testeur inscrit et la demande de production, avec 12 vraies personnes). Les services de « testeurs à louer » ne sont pas une option (voir `launch-plan.md`).
+**B. Play Console > ton app**
+5. **Présence sur le Store > Fiche Play Store principale** (ou « Fiche principale du Store ») : coller §2 (FR par défaut) : nom, description courte, description longue ; ajouter les **images** (icône 512, image de présentation, 2 à 8 captures), **catégorie** et **étiquettes** (§6), **e-mail**, **site**, éventuellement téléphone (laisser vide).
+6. **Fiche > Gérer les traductions** (ou « Ajouter une langue ») : ajouter **anglais** (§3) ; ajouter es/it/pt/de **seulement** si Q6 est « oui » et si une personne a relu.
+7. **Politique > Contenu de l'application** (menu de la console, parfois « Politique et programmes ») : remplir dans l'ordre §8.1 : politique de confidentialité, annonces, **accès à l'application** (§8.8), **classification** (§8.2), **public cible** (§8.3), **sécurité des données** (§8.4 après lecture de `google-play-data-safety.md`), **autorisations de localisation en arrière-plan** (§8.5 avec la vidéo), ID de publicité, fonctions financières, autres déclarations.
+8. **Monétiser avec Play > Produits > Abonnements** : vérifier `miff_plus` actif (§8.6).
+9. **Test et publication > Production > Créer une release** : importer le bundle de production, **notes de version** (§2.3, §3), **pays et régions** (Q12), puis « Examiner la release ».
+10. **Avant « Envoyer pour examen »** : porte « prêt à soumettre » (`docs/qa/release-checklist.md` : **à créer**, absent aujourd'hui), reconfirmation de l'écran d'avis (`decisions-stores-avant-soumission.md` §11, la fenêtre d'avis est absente des builds de diffusion par défaut), règles Google relues le jour même. **Cette dernière action engage la publication : rien ne la fait à ta place.**
+11. **Après l'envoi** : lire le message de refus éventuel (délais de revue non garantis), répondre aux avis, surveiller les statistiques (§5.3).
 
 ---
 
-## 6. Checklist avant soumission (côté marketing)
+## 10. Questions ouvertes pour le PM (aucune n'est devinée)
 
-- [ ] Section 0 de `store-listing-ios.md` recoupée pour Android (C1 à C15) le jour de la soumission.
-- [ ] La description contient toujours la phrase de divulgation de la localisation en arrière-plan (première puce de « Tu gardes la main »), identique à celle de l'app et du site.
-- [ ] Description courte et titre recomptés dans la console.
-- [ ] Icône 512, image de présentation 1024 x 500, 4 captures au moins en 1080 px (voir `screenshots-brief.md`).
-- [ ] URL de politique et de suppression de compte en ligne.
-- [ ] Public cible et IARC décidés.
-- [ ] Type et date de création du compte Google Play lus dans la console ; test fermé de 14 jours (12 testeurs) planifié si la règle s'applique.
-- [ ] Aucune mention de Miff+, d'essai, de prix, de « Économisez 30 % » ni de « presque 30 % d'économie » (décidé le 2026-11-07), de notifications.
-- [ ] Nom « Miff » : vérification d'antériorité (risque J18) ; une app « MIFF » existe dans l'App Store (festival du film de Moscou), aucune vérification faite côté Google Play (`decisions-stores-avant-soumission.md`, n° 9).
+| # | Question | Mon défaut (si tu ne réponds pas, je n'avance pas dessus) |
+|---|---|---|
+| Q1 | **Public cible Google** : quelles tranches cocher ? (classification de contenu minimale déjà décidée) | Recommandation : 13-15, 16-17, 18+ ; non décidé |
+| Q2 | Catégorie « Style de vie » confirmée ? Étiquettes à choisir dans la console | Style de vie ; aucune étiquette de suivi ou de sécurité |
+| Q3 | La description peut-elle citer **Miff+ et les zones de danger** (et jamais le prix) ? Veux-tu citer « essai gratuit » (la politique Google interdit les mentions promotionnelles dans le titre, l'icône et le nom du développeur ; je n'ai pas lu d'interdiction pour la description, mais je recommande de ne pas le citer) ? | Miff+ cité sans prix ni essai ; zones de danger citées avec leur nom réel (le mot « danger » est le nom de la fonction dans l'app) |
+| Q4 | Garder la phrase « supprimer ton compte ne résilie pas l'abonnement » ? (fait réel ; décision de ne pas avertir dans l'app) | Gardée (mitigation honnête du risque assumé) |
+| Q5 | Alerte « Je suis en danger » : tu allumes le drapeau dans le build de production ? Si oui, utiliser l'annexe A et revoir les déclarations (`alerte-danger-declarations-stores.md`) | Éteint : annexe A non utilisée |
+| Q6 | Publier la fiche en **es / it / pt / de** ? (titres et courtes fournis en brouillon non relu ; longues à traduire ; relecture par une personne qui parle la langue) | Non : FR + EN seulement |
+| Q7 | **Contact public** : garder l'e-mail personnel provisoire ? Statut « trader » (DSA) : adresse postale et téléphone publics ? Nom du développeur affiché ? | Aucun changement sans ta décision ; **les données du CLAUDE.md deviennent publiques** |
+| Q8 | **URL de politique** : FR ou EN dans le champ unique ? (relecteurs en anglais) | FR ; vérifier que la page FR renvoie à l'EN |
+| Q9 | **Vague légale** (Miff+, compteur du paywall, journal) à publier **avant** la production ? (la politique en ligne 1.3 ne couvre pas l'achat) | Je ne décide pas ; écart signalé en §8.4 point 7 |
+| Q10 | Ajouter la phrase du **journal local** à la justification de localisation en arrière-plan (défaut de `journal-local-temps-declarations.md`, non décidé) ? | Ajoutée dans §8.5 car la divulgation de l'app contient déjà la ligne « Pour toi seul(e) » (cohérence) |
+| Q11 | Quel **bundle** part en production : achat allumé (`ACHAT-ALLUME`), alerte et journal allumés ou non ? | Achat allumé (sinon « Miff+ arrive bientôt » alors que le produit existe) ; autres drapeaux à décider |
+| Q12 | **Pays** de distribution et déploiement progressif ? | France d'abord (textes légaux en droit français) ; palier progressif si la console le propose |
+| Q13 | Vidéo marketing facultative ? | Non pour la v1 |
+| Q14 | **Nom** « Miff » : recherches d'antériorité (INPI, TMview, recherche Google Play) toujours **non faites** (risque J18) ; ok avec le titre « Miff - Cercle de confiance » ? | À faire par toi avant la publication |
 
+---
 
-## Annexe A. Mention de l'alerte « Je suis en danger » (préparée le 2026-11-19, **NON PUBLIÉE**)
+## 11. Incohérences relevées entre les documents (non corrigées, hors fichiers marketing)
 
-**Statut : préparation seulement. Rien n'est soumis ni collé dans une console.** Ce bloc ne doit entrer dans la fiche **que le jour où l'alerte est livrée** (fonction `notifierAlerte` déployée, clients Android publiés, textes légaux 1.1 en ligne) : avant, la fiche dirait une chose fausse. À relire par le PM et par `aso-marketing` avant de le coller. Décision du PM du 2026-11-18 : **mention sobre, avec « Miff n'est pas un service d'urgence », jamais en titre, jamais dans le sous-titre ni la description courte, jamais en capture principale** (une capture secondaire au plus). Source des règles : `docs/release/alerte-danger-declarations-stores.md` §8.
+| # | Incohérence | Où | Conséquence |
+|---|---|---|---|
+| I1 | `CLAUDE.md` écrit « gratuit = 1 lieu de confiance » ; la décision du 2026-11-10 est **3 lieux** (code `FREE_PLACES = 3`) | `CLAUDE.md` (Concept produit) | La fiche dit 3 ; mettre `CLAUDE.md` à jour |
+| I2 | `google-play-localisation-arriere-plan.md` §2 dit qu'**aucune** permission de localisation n'est dans le manifeste (« arrivent avec LOC-2 ») ; **elles y sont** (lignes 24 à 26 du manifeste) ; le doc cite aussi le consentement v3 alors que la version en vigueur est **`2026-11-v04`** (`consentement-localisation-v4.md`) | `docs/release/google-play-localisation-arriere-plan.md` | Texte de justification inchangé ; à rafraîchir par `release-manager` |
+| I3 | `google-play-data-safety.md` : lignes « Historique d'achats », « Jeton de notification », « Description facultative » **conditionnelles à des livraisons désormais faites** ; pas de ligne pour l'**identifiant d'achat aléatoire** | `docs/release/google-play-data-safety.md` | Voir §8.4 |
+| I4 | La page d'accueil du site dit « Bientôt sur iPhone et Android » alors que la fiche renverra vers elle | `web/src/pages.json`, `landing.json` | À corriger avant la mise en ligne de la fiche |
+| I5 | `decisions-stores-avant-soumission.md` §16 recommande de **ne rien mentionner de Miff+** et d'envisager de retirer l'écran « bientôt » : **dépassé** (achat réel validé, offre périodique active) ; idem `positioning.md` lignes 105 et 106, `store-listing-*.md` précédents, `launch-plan.md` §1 | plusieurs | Fiche Android et addenda ci-joints mis à jour ; `decisions-stores…` à rafraîchir |
+| I6 | La fiche précédente (et les CGU ?) disent « Un compte ne fonctionne que sur un téléphone à la fois » ; la **clé `deviceId` obligatoire (SESS-1 temps 2) n'était pas déployée** (état du 2026-11-21 : `deviceIdRequired() = false`) | `session-appareil-unique.md`, mémoire de déploiements | **Retiré de la description Android** ; à confirmer par `backend-data` avant de le réaffirmer |
+| I7 | `screenshots-brief.md` : « grand côté < 2 x petit côté » et « 8 maximum par type d'appareil » ; la page Google lue aujourd'hui dit **2,3** et **2 à 8** | `marketing/screenshots-brief.md` | Corrigé dans l'addenda du brief |
+| I8 | `store-listing-android.md` (ancienne §5) et `launch-plan.md` : test fermé de 12 testeurs / 14 jours **planifié par prudence** ; **non requis** pour ce compte | `launch-plan.md`, `checklist-android.md` §1 et §7 | Retiré / addenda |
+| I9 | Les captures du dépôt (`design/exports/*`) sont des **maquettes Figma**, pas des captures réelles ; le dossier `design/exports/play-store/` annoncé **n'existe pas** dans le dossier de travail | `design/exports/` | Le PM doit produire de vraies captures (§7.2) ; si le dossier existe chez lui, le fournir |
+| I10 | La checklist `checklist-android.md` demande le nom « Miff » à la création de l'app ; la fiche propose « Miff - Cercle de confiance » | `checklist-android.md` §3 | Compatible : le nom de la fiche se modifie ensuite |
+| I11 | `docs/qa/release-checklist.md` (porte « prêt à soumettre ») **n'existe toujours pas** | `docs/release/README.md` | Bloquant de process, pas de contenu |
+| I12 | Les textes légaux existent en FR + EN, l'app en 6 langues ; liens légaux es/it/pt/de ouvrent la version anglaise (décision PM 2026-11-18) | `docs/release/README.md` | La fiche es/it/pt/de, si publiée, mène à une politique en anglais : à assumer |
 
-**Phrase de description (FR), à placer en fin de description longue, sans mise en avant** :
+---
+
+## 12. Ce que le PM doit préparer (récapitulatif)
+1. **Captures réelles** (7), FR et EN, avec données fictives (§7.2) ; image de présentation 1 024 x 500 (§7.3).
+2. **Vidéo de démonstration** de la localisation en arrière-plan (30 s) + lien YouTube non répertorié (§8.5).
+3. **Deux comptes de test** dans une Miff de démonstration, statut et photo republiés juste avant la revue (§8.8) ; mots de passe saisis seulement dans la console.
+4. Réponses aux questions Q1 à Q14 (§10), dont la **vague légale**, le **bundle** et les **drapeaux**.
+5. Corrections de la **page d'accueil** (§6) et décision sur le contact public.
+
+---
+
+## Annexe A. Mention de l'alerte « Je suis en danger » (préparée le 2026-11-19, **NON PUBLIÉE ; à n'utiliser que si le drapeau `ALERT_DANGER` est allumé dans le build de production**)
+
+Les règles de cette annexe (décision du PM du 2026-11-18) : mention sobre, avec « Miff n'est pas un service d'urgence », **jamais en titre, jamais dans la description courte, jamais en capture principale** (une capture secondaire au plus, accompagnée de la phrase). Source : `docs/release/alerte-danger-declarations-stores.md` §8. À placer **en fin de description longue**, avant la dernière ligne « Une question… » ; **retirer alors la puce « Miff n'est pas un service d'urgence… » de « BON À SAVOIR »** (la phrase la répète) et **recompter** (le total reste très inférieur à 4 000 : environ 3 800 en FR).
+
+**FR** :
 > Quand tu en as besoin, un geste volontaire (un maintien de 5 secondes) prévient les proches de ta Miff : c'est l'alerte « Je suis en danger », gratuite. Miff n'est pas un service d'urgence : il prévient tes proches, pas les secours. En cas de danger immédiat, appelle d'abord le 112.
 
-**Description sentence (EN)**:
+**EN** :
 > When you need it, a deliberate gesture (a 5-second hold) lets the people of your Miff know: the "I'm in danger" alert, free of charge. Miff is not an emergency service: it lets your loved ones know, not the emergency services. If you are in immediate danger, call 112 first.
 
-**Nouveautés (FR)** : « Nouveau : l'alerte « Je suis en danger », un geste volontaire pour prévenir les proches de ta Miff. Miff n'est pas un service d'urgence. »
-**What's new (EN)**: "New: the "I'm in danger" alert, a deliberate gesture to let the people of your Miff know. Miff is not an emergency service."
+**Nouveautés** : FR « Nouveau : l'alerte « Je suis en danger », un geste volontaire pour prévenir les proches de ta Miff. Miff n'est pas un service d'urgence. » ; EN "New: the "I'm in danger" alert, a deliberate gesture to let the people of your Miff know. Miff is not an emergency service."
 
-**Interdits** (Google *Misleading Claims*, Apple 2.3 et 5.1.5) : « sécurité garantie », « sauve des vies », « alerte les secours », « SOS », « bouton d'urgence », « appelle les secours pour toi », toute promesse de livraison, de lecture ou de délai, « en direct ». Aucune capture ne montre l'alerte en vedette ; si une capture secondaire la montre, elle montre aussi la phrase « Miff n'est pas un service d'urgence ».
-
-**Journal du temps (Profil)** : ne pas le citer dans la fiche (inutile, et le mot « historique » y est à éviter). Les formules « Miff ne garde aucun historique de tes trajets » ont été précisées « sur ses serveurs » le 2026-11-19 (voir `docs/release/journal-local-temps-declarations.md` §5).
+**Interdits** : « sécurité garantie », « sauve des vies », « alerte les secours », « SOS », « bouton d'urgence », toute promesse de livraison ou de délai, « en direct ». Si l'alerte est allumée, revoir aussi la classification, la sécurité des données (`alerte-danger-declarations-stores.md` §4) et l'accès à l'app (§8.8 point 5).

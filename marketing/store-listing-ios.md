@@ -1,5 +1,14 @@
 # Fiche App Store (iOS) : brouillon
 
+> **BROUILLON PÉRIMÉ (bandeau du 2026-12-01). Priorité du PM : Google Play d'abord ; cette fiche sera reprise après.** Elle date du 2026-11-07 et **ne doit pas être utilisée telle quelle**. Ce qui est **faux ou dépassé** aujourd'hui, à corriger au moment de la reprise (le modèle à jour est `store-listing-android.md`) :
+> - « Miff+ non actif / aucune mention, aucun achat intégré » : l'abonnement est vendu (achat iPhone validé en TestFlight le 2026-12-01 ; produits App Store Connect `com.tomessa.miff.plus.annual` et `.monthly` créés, prix annuel 59,99 EUR chez Apple, **aucun prix dans la fiche**) ; déclarer les achats intégrés, ajouter les informations d'abonnement exigées par Apple (3.1.2) ; la capture de revue des abonnements est à remplacer par l'offre complète.
+> - « Pas de notification » : la notification facultative « {Prénom} a donné des nouvelles » existe ; la clé APNs et les déclarations App Privacy associées sont à vérifier.
+> - « Photo sans texte » : la photo peut porter une **description facultative de 140 caractères** (livrée sur Android ; iOS à constater).
+> - « Un compte ne fonctionne que sur un téléphone à la fois » : application serveur non constatée (incohérence I6 de `store-listing-android.md`).
+> - Section 0 (C1 à C15) : l'état iOS du 2026-11-07 (pas de Feed, d'Update ni de Réglages) est **sans doute dépassé** ; le PM a validé l'achat sur iPhone : **à revérifier dans le code iOS** avant toute reprise.
+> - Le **nom iOS** peut rester « Miff - Cercle de confiance » ; texte promotionnel (170 caractères), sous-titre (30) et mots-clés (100) sont à recompter ; limites Apple **non revérifiées** le 2026-12-01.
+> - Restent valables et à reprendre : la classification d'âge (décision PM du 2026-11-07 : minimum 4+, sans rehaussement), les risques 5.1.2(i) et UGC assumés, les notes de revue d'`alerte-danger-declarations-stores.md` §6.1, l'annexe A (alerte, **non publiée**).
+
 **Statut : brouillon de l'agent `aso-marketing` (2026-11-07), à valider par le PM puis à intégrer par `release-manager`. Aucune soumission, aucun compte, aucun achat : rien n'est publié.**
 Langue principale : français. Langue de repli : anglais (le PM a décidé FR + EN au départ, anglais en repli).
 
