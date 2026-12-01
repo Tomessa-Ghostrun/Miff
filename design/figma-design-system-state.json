@@ -150,5 +150,34 @@
     "docs": ["design/screens/miff-creation.md", "design/screens/miff-rejoindre.md", "design/screens/miff-ecran-miff.md", "design/screens/miff-dialogues.md", "design/screens/miff-points-a-valider.md"],
     "mcpCallsUsedThisSession": "environ 12 appels (lectures + création des composants) ; le total de la journée n'est pas connu : la session interrompue a pu en consommer",
     "knownGotchas": ["Le message d'erreur du quota cite le plan Starter, pas les 200 appels/jour du CLAUDE.md : le quota réel semble plus bas ; économiser les appels."]
+  },
+  "premFin": {
+    "ticket": "PREM-FIN (docs/tickets/prem-fin.md, §12)",
+    "date": "2026-12-01",
+    "fiche": "design/screens/prem-fin.md",
+    "exports": "design/exports/prem-fin/ (README.md : captures de sections, pas de cadre par cadre)",
+    "page": "Tout est sur la page « Composants » (4:15), sous les composants, à partir de y = 1450 (composants) et y = 2700 (écrans). Page dédiée IMPOSSIBLE : le plan Starter refuse createPage (« only comes with 3 pages »).",
+    "componentsCreated": {
+      "titre": "53:4 (texte « PREM-FIN — composants »)",
+      "PremFinCard": { "componentSetId": "53:32", "variants": { "Tone=Info (préavis, sans croix)": "53:5", "Tone=Standby (veille, croix, deux liens)": "53:17" }, "textLayers": ["Title", "Detail (masqué en Info)", "Body", "Label (Info) / Link1, Link2 (Standby)"], "buttonInstance": "ButtonPrimary (instance de Button/Primary 6:4)" },
+      "BannerStandby": "53:33 (Title, Body, Hint, ButtonSecondary)",
+      "Tag": { "componentSetId": "53:43", "variants": { "Kind=Member (En veille)": "53:39", "Kind=Creator (En veille · Miff+ nécessaire)": "53:41" } },
+      "ChoiceRow": { "componentSetId": "53:82", "variants": { "Radio/Off": "53:44", "Radio/On": "53:50", "Radio/Disabled": "53:57", "Check/Off": "53:63", "Check/On": "53:69", "Check/Disabled": "53:76" }, "textLayers": ["Name", "Meta", "Note (masquée par défaut)"] },
+      "reused": ["Header 51:5", "Button Primary 6:4 / Secondary 6:7", "Notice Tone=Offline 51:62", "Tabbar 12:11"]
+    },
+    "sections": {
+      "01 — Carte de préavis (Feed)": { "id": "57:7", "frames": { "01a FR sans choix": "57:8", "01b FR choix déjà fait": "57:48", "01c EN": "57:88" } },
+      "02 — Feuille de premier affichage": { "id": "57:131", "frames": { "02a FR": "57:132", "02b FR paiement pas encore passé": "57:172", "02c EN": "57:211" } },
+      "03 — Carte veille du Feed (créateur)": { "id": "58:91", "frames": { "03a FR": "58:92", "03b EN": "58:135", "03c FR Miff rejointe en excédent": "58:178", "03d FR paiement pas encore passé": "58:221" } },
+      "03bis — Mes Miffs": { "id": "58:268", "frames": { "03e FR veille": "58:269", "03f EN veille": "58:307", "01d FR préavis": "58:345" } },
+      "04 — Ce que tu gardes (FR)": { "id": "59:236", "frames": { "04a pas 1": "59:238", "04b pas 2": "59:276", "04c pas 3": "59:335", "04d pas 3 hors connexion": "59:358" } },
+      "04 — What you keep (EN)": { "id": "59:237", "frames": { "04e step 1": "59:385", "04f step 2": "59:423", "04g step 3": "59:482" } },
+      "05 — Bandeau membres et étiquettes": { "id": "60:379", "frames": { "05a Miff membre FR": "60:381", "05b EN": "60:433", "05c Feed membre FR": "60:485", "05d Miff conservée, un lieu en veille FR": "60:526" }, "visualCheck": "NON FAIT (quota MCP atteint juste après la création)" },
+      "05bis — Étiquettes côté créateur": { "id": "60:380", "frames": { "05e FR": "60:574", "05f EN": "60:627" }, "visualCheck": "NON FAIT (quota MCP atteint)" }
+    },
+    "notDrawn": ["06 La veille est terminée (fiche seulement)", "07 Section de l'écran Abonnement (fiche seulement)"],
+    "knownIssues": ["Captures 02 et 03bis prises AVANT deux retouches (bas de la feuille 02 ; étiquette « En veille » retirée de la ligne « Les copains » du cadre 01d) : à ré-exporter.", "Cadres 05a à 05f jamais vus à l'écran : contrôle visuel à faire.", "Le logo est un texte « Miff » provisoire ; la barre d'onglets est l'actif aplati existant (12:11)."],
+    "mcpCallsUsed": "environ 25 appels (dont 4 erreurs de script et 3 refus du quota). Le quota réel de la session s'est arrêté après ~20 appels réussis, très en dessous des 200 par jour annoncés.",
+    "knownGotchas": ["figma.skipInvisibleInstanceChildren = false est nécessaire pour retrouver un calque masqué (visible=false) dans une instance.", "Un calque texte dont on change les caractères prend le contenu comme nom tant qu'on ne l'a pas renommé : toujours nommer explicitement (T(..., {name})).", "Un script qui échoue annule ses créations (rien d'orphelin constaté)."]
   }
 }
