@@ -1,5 +1,7 @@
 # Maquettes PREM-FIN (fin d'abonnement Miff+), rendues depuis Figma (2026-12-01)
 
+> **OBSOLÈTE (2026-12-01)** : maquettes de l'ancien PREM-FIN (veille, choix en 3 pas), remplacé par PREM-FIN v2 (`design/screens/prem-fin-v2.md`, exports futurs dans `design/exports/prem-fin-v2/`). Archivées, à ne pas implémenter.
+
 Source : fichier de travail « Miff - Claude » (`RbX84qKbxppvAy5iypLYP2`), page « Composants », sections créées sous les composants. Fiche complète : `design/screens/prem-fin.md`. Identifiants de nœuds : `design/figma-design-system-state.json`, bloc `premFin`.
 
 **Ce sont des captures de SECTIONS (plusieurs cadres côte à côte, avec leur légende), pas un export cadre par cadre** : le quota d'appels du MCP Figma (plan Starter) s'est arrêté avant l'export individuel. Pour un export par cadre, ouvrir les identifiants listés ci-dessous dans Figma (clic droit sur le cadre, « Copy/Paste as PNG » ou Export 2x).

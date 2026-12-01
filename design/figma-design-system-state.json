@@ -151,8 +151,17 @@
     "mcpCallsUsedThisSession": "environ 12 appels (lectures + création des composants) ; le total de la journée n'est pas connu : la session interrompue a pu en consommer",
     "knownGotchas": ["Le message d'erreur du quota cite le plan Starter, pas les 200 appels/jour du CLAUDE.md : le quota réel semble plus bas ; économiser les appels."]
   },
+  "premFinV2": {
+    "date": "2026-12-01",
+    "tickets": ["docs/tickets/prem-fin-v2.md (§12)", "docs/tickets/reglages-banniere-miff-plus.md (§11, M1 à M7)"],
+    "fiches": ["design/screens/prem-fin-v2.md", "design/screens/reglages-banniere.md"],
+    "statut": "AUCUN écran dessiné : quota d'appels du MCP Figma (plan Starter) épuisé, refus constaté le 2026-12-01 sur la reprise (1 appel use_figma refusé). Les fiches contiennent la liste exacte de ce qui reste à dessiner (§10 de prem-fin-v2.md, §9 de reglages-banniere.md).",
+    "obsolete": "Le bloc « premFin » ci-dessous (v1 : veille, choix en 3 pas, bandeau membres) est archivé. Les sections Figma correspondantes (57:7, 57:131, 58:91, 58:268, 59:236, 59:237, 60:379, 60:380) n'ont pas pu être renommées « OBSOLÈTE » (quota).",
+    "composantsAReutiliser": { "banniere": "PremFinCard Tone=Standby 53:17 (masquer Detail, Body, ButtonPrimary, Link2)", "lignes": "ChoiceRow Radio/Off 53:44 avec le calque Control masqué", "autres": ["Header 51:5", "Button 6:4", "Notice Offline 51:62", "Tabbar 12:11"] },
+    "exportsAttendus": ["design/exports/prem-fin-v2/", "design/exports/reglages-banniere/"]
+  },
   "premFin": {
-    "ticket": "PREM-FIN (docs/tickets/prem-fin.md, §12)",
+    "ticket": "PREM-FIN v1, OBSOLÈTE (docs/tickets/prem-fin.md, §12)",
     "date": "2026-12-01",
     "fiche": "design/screens/prem-fin.md",
     "exports": "design/exports/prem-fin/ (README.md : captures de sections, pas de cadre par cadre)",

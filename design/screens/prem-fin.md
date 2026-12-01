@@ -1,5 +1,7 @@
 # PREM-FIN : fin d'abonnement Miff+ (préavis, veille de 30 jours, choix de ce qu'on garde)
 
+> **OBSOLÈTE (2026-12-01)** : remplacée par `prem-fin-v2.md` (ticket `docs/tickets/prem-fin-v2.md` : bannière fermable, écran « Ce qui sera supprimé », sans veille ni choix). Archivée telle quelle, à ne pas implémenter. Seuls restent réutilisés : `PremFinCard Tone=Standby` (`53:17`) et `ChoiceRow` (`53:44`).
+
 **Ticket** : `docs/tickets/prem-fin.md` (§1, §4, §5, §7, §8, §12). **Date** : 2026-12-01. **Auteur** : agent `design-system`, à partir d'AUCUNE maquette du PM (conception confiée).
 **Figma** : fichier de travail « Miff - Claude » (`RbX84qKbxppvAy5iypLYP2`), page « Composants », cadres de 320 de large. Identifiants de tous les nœuds : `design/figma-design-system-state.json`, bloc `premFin`. Captures : `design/exports/prem-fin/` (voir son `README.md` pour les limites).
 
