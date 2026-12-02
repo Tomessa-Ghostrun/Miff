@@ -19,11 +19,9 @@ import com.tomessa.miff.BuildConfig
 import com.tomessa.miff.data.premfin.PremFinLoad
 import com.tomessa.miff.data.premfin.PremFinState
 import com.tomessa.miff.domain.billing.MiffPlusProducts
-import com.tomessa.miff.domain.place.PaywallReason
 import com.tomessa.miff.domain.premfin.PremFinPhase
 import com.tomessa.miff.ui.auth.LegalLinks
 import com.tomessa.miff.ui.navigation.popBackStackIfSafe
-import com.tomessa.miff.ui.place.PlacePaywallRoute
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
@@ -48,6 +46,8 @@ internal fun premFinBannerPhase(
 internal fun NavGraphBuilder.premFinRoute(
     container: AppContainer,
     navController: NavController,
+    /** "Reprendre Miff+": opens the existing offer. Given by the host, which already names the offer route (the entries of the offer are listed in PaywallSingleComponentTest). */
+    onResume: () -> Unit,
 ) {
     composable<PremFinRoute> {
         val context = LocalContext.current
@@ -75,13 +75,7 @@ internal fun NavGraphBuilder.premFinRoute(
                                 BuildConfig.APPLICATION_ID,
                             )?.let { LegalLinks.open(context, it) }
                     },
-                    // The existing offer; the same entry as "Reprendre Miff+" of the Abonnement screen.
-                    onResume = {
-                        navController.navigate(PlacePaywallRoute.of(PaywallReason.SUBSCRIPTION)) {
-                            launchSingleTop =
-                                true
-                        }
-                    },
+                    onResume = onResume,
                     onRetry = { scope.launch { controller.refresh(opening = false) } },
                 ),
         )
