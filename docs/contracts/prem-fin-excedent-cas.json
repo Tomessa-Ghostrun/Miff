@@ -159,6 +159,112 @@
       "memberships": [{ "miffId": "A", "created": true, "joinedAt": "2025-01-10T00:00:00Z" }],
       "places": { "A": [{ "id": "z1", "type": "risk", "createdAt": "2025-01-11T00:00:00Z" }] },
       "expected": { "keepMiffId": "A", "keepPlaceIds": [], "deleteCreatedMiffIds": [], "leaveJoinedMiffIds": [], "deletePlaceIds": ["z1"] }
+    },
+    {
+      "id": "C17",
+      "description": "Identifiants à casse mixte et chiffres, même date d'entrée : l'ordre est la COMPARAISON BINAIRE des identifiants (chiffres < majuscules < minuscules) : « A1 » < « B1 » < « a2 » < « b » ; la Miff « A1 » reste, les autres sont supprimées de l'identifiant le plus grand au plus petit",
+      "memberships": [
+        { "miffId": "b", "created": true, "joinedAt": "2025-01-10T00:00:00Z" },
+        { "miffId": "B1", "created": true, "joinedAt": "2025-01-10T00:00:00Z" },
+        { "miffId": "a2", "created": true, "joinedAt": "2025-01-10T00:00:00Z" },
+        { "miffId": "A1", "created": true, "joinedAt": "2025-01-10T00:00:00Z" }
+      ],
+      "places": {},
+      "expected": { "keepMiffId": "A1", "keepPlaceIds": [], "deleteCreatedMiffIds": ["b", "a2", "B1"], "leaveJoinedMiffIds": [], "deletePlaceIds": [] }
+    },
+    {
+      "id": "C18",
+      "description": "Quatre Miffs créées avec la même date d'entrée : la plus petite reste, les trois autres sont supprimées de l'identifiant le plus grand au plus petit (égalité d'ordre de suppression à 3 Miffs ou plus)",
+      "memberships": [
+        { "miffId": "X3", "created": true, "joinedAt": "2025-02-01T00:00:00Z" },
+        { "miffId": "X1", "created": true, "joinedAt": "2025-02-01T00:00:00Z" },
+        { "miffId": "X4", "created": true, "joinedAt": "2025-02-01T00:00:00Z" },
+        { "miffId": "X2", "created": true, "joinedAt": "2025-02-01T00:00:00Z" }
+      ],
+      "places": {},
+      "expected": { "keepMiffId": "X1", "keepPlaceIds": [], "deleteCreatedMiffIds": ["X4", "X3", "X2"], "leaveJoinedMiffIds": [], "deletePlaceIds": [] }
+    },
+    {
+      "id": "C19",
+      "description": "Même date d'entrée entre une Miff créée (« Z ») et une Miff rejointe (« A ») : l'identifiant croissant l'emporte, la rejointe « A » reste, la créée « Z » est supprimée",
+      "memberships": [{ "miffId": "Z", "created": true, "joinedAt": "2025-03-01T00:00:00Z" }, { "miffId": "A", "created": false, "joinedAt": "2025-03-01T00:00:00Z" }],
+      "places": { "Z": [{ "id": "p1", "type": "trusted", "createdAt": "2025-03-02T00:00:00Z" }] },
+      "expected": { "keepMiffId": "A", "keepPlaceIds": [], "deleteCreatedMiffIds": ["Z"], "leaveJoinedMiffIds": [], "deletePlaceIds": [] }
+    },
+    {
+      "id": "C20",
+      "description": "Même date d'entrée entre une Miff créée (« A ») et une Miff rejointe (« Z ») : la créée « A » reste (identifiant croissant), la personne quitte la rejointe « Z »",
+      "memberships": [{ "miffId": "Z", "created": false, "joinedAt": "2025-03-01T00:00:00Z" }, { "miffId": "A", "created": true, "joinedAt": "2025-03-01T00:00:00Z" }],
+      "places": { "A": [{ "id": "p1", "type": "trusted", "createdAt": "2025-03-02T00:00:00Z" }] },
+      "expected": { "keepMiffId": "A", "keepPlaceIds": ["p1"], "deleteCreatedMiffIds": [], "leaveJoinedMiffIds": ["Z"], "deletePlaceIds": [] }
+    },
+    {
+      "id": "C21",
+      "description": "Lieu sans date de création (`createdAt` null ou absent) : date INCONNUE = traité comme le plus RÉCENT (jamais gardé avant un lieu daté) ; ici le lieu sans date est supprimé",
+      "memberships": [{ "miffId": "A", "created": true, "joinedAt": "2025-01-10T00:00:00Z" }],
+      "places": {
+        "A": [
+          { "id": "p2", "type": "trusted", "createdAt": null },
+          { "id": "p1", "type": "trusted", "createdAt": "2025-01-11T00:00:00Z" },
+          { "id": "p4", "type": "trusted", "createdAt": "2025-03-01T00:00:00Z" },
+          { "id": "p3", "type": "trusted", "createdAt": "2025-02-01T00:00:00Z" }
+        ]
+      },
+      "expected": { "keepMiffId": "A", "keepPlaceIds": ["p1", "p3", "p4"], "deleteCreatedMiffIds": [], "leaveJoinedMiffIds": [], "deletePlaceIds": ["p2"] }
+    },
+    {
+      "id": "C22",
+      "description": "Plusieurs lieux sans date : ils passent après les lieux datés, départagés entre eux par l'identifiant croissant ; suppression du plus « récent » au plus « ancien » (donc l'identifiant le plus grand des lieux sans date d'abord)",
+      "memberships": [{ "miffId": "A", "created": true, "joinedAt": "2025-01-10T00:00:00Z" }],
+      "places": {
+        "A": [
+          { "id": "n2", "type": "trusted", "createdAt": null },
+          { "id": "d1", "type": "trusted", "createdAt": "2025-01-11T00:00:00Z" },
+          { "id": "n1", "type": "trusted" },
+          { "id": "d2", "type": "trusted", "createdAt": "2025-01-12T00:00:00Z" },
+          { "id": "d3", "type": "trusted", "createdAt": "2025-01-13T00:00:00Z" }
+        ]
+      },
+      "expected": { "keepMiffId": "A", "keepPlaceIds": ["d1", "d2", "d3"], "deleteCreatedMiffIds": [], "leaveJoinedMiffIds": [], "deletePlaceIds": ["n2", "n1"] }
+    },
+    {
+      "id": "C23",
+      "description": "Miff gardée créée SANS aucun lieu (liste vide), avec une Miff rejointe et une Miff créée en trop : aucun lieu gardé, aucun lieu à supprimer ; les lieux de la Miff supprimée disparaissent avec elle",
+      "memberships": [
+        { "miffId": "A", "created": true, "joinedAt": "2025-01-10T00:00:00Z" },
+        { "miffId": "J", "created": false, "joinedAt": "2025-02-10T00:00:00Z" },
+        { "miffId": "C", "created": true, "joinedAt": "2025-03-10T00:00:00Z" }
+      ],
+      "places": { "A": [], "C": [{ "id": "c1", "type": "trusted", "createdAt": "2025-03-11T00:00:00Z" }] },
+      "expected": { "keepMiffId": "A", "keepPlaceIds": [], "deleteCreatedMiffIds": ["C"], "leaveJoinedMiffIds": ["J"], "deletePlaceIds": [] }
+    },
+    {
+      "id": "C24",
+      "description": "Précision des dates : la comparaison se fait à la MILLISECONDE ; deux dates d'entrée qui diffèrent d'une milliseconde sont ordonnées par la date (la plus ancienne reste, même avec un identifiant plus grand)",
+      "memberships": [{ "miffId": "A", "created": true, "joinedAt": "2025-01-10T00:00:00.002Z" }, { "miffId": "B", "created": true, "joinedAt": "2025-01-10T00:00:00.001Z" }],
+      "places": {},
+      "expected": { "keepMiffId": "B", "keepPlaceIds": [], "deleteCreatedMiffIds": ["A"], "leaveJoinedMiffIds": [], "deletePlaceIds": [] }
+    },
+    {
+      "id": "C25",
+      "description": "Précision des dates : les nanosecondes / microsecondes sont IGNORÉES (troncature à la milliseconde) ; deux dates d'entrée égales à la milliseconde sont départagées par l'identifiant croissant, même si l'autre est plus ancienne de quelques nanosecondes",
+      "memberships": [{ "miffId": "A", "created": true, "joinedAt": "2025-01-10T00:00:00.000900000Z" }, { "miffId": "B", "created": true, "joinedAt": "2025-01-10T00:00:00.000100000Z" }],
+      "places": {},
+      "expected": { "keepMiffId": "A", "keepPlaceIds": [], "deleteCreatedMiffIds": ["B"], "leaveJoinedMiffIds": [], "deletePlaceIds": [] }
+    },
+    {
+      "id": "C26",
+      "description": "Précision des dates des lieux : même règle (millisecondes) ; deux lieux égaux à la milliseconde sont départagés par l'identifiant croissant ; un lieu plus récent d'une milliseconde passe après",
+      "memberships": [{ "miffId": "A", "created": true, "joinedAt": "2025-01-10T00:00:00Z" }],
+      "places": {
+        "A": [
+          { "id": "q4", "type": "trusted", "createdAt": "2025-02-01T00:00:00.001Z" },
+          { "id": "q3", "type": "trusted", "createdAt": "2025-02-01T00:00:00.000999999Z" },
+          { "id": "q2", "type": "trusted", "createdAt": "2025-02-01T00:00:00.000000001Z" },
+          { "id": "q1", "type": "trusted", "createdAt": "2025-02-01T00:00:00.000Z" }
+        ]
+      },
+      "expected": { "keepMiffId": "A", "keepPlaceIds": ["q1", "q2", "q3"], "deleteCreatedMiffIds": [], "leaveJoinedMiffIds": [], "deletePlaceIds": ["q4"] }
     }
   ]
 }

@@ -355,7 +355,8 @@ test('M8 : chemins Firestore touchés par les fonctions = liste fermée ; écrit
       for (const e of ecritures) assert.ok(['.set(', '.update(', '.delete(', '.batch('].includes(e), `${f} : écriture inattendue ${e}`);
       assert.ok(ecritures.includes('.delete(') && ecritures.includes('.set(') && ecritures.includes('.batch('));
       assert.equal((code(texte).match(/\btx\.set\(/g) ?? []).length, 1, 'une seule création dans Firestore : la pierre tombale');
-      assert.match(code(texte), /tx\.set\(refTombe, \{ deletedAt: ts\(maintenant\) \}\);/);
+      assert.match(code(texte), /tx\.set\(refTombe, \{ deletedAt: ts\(maintenant\), nettoye: false \}\);/);
+      assert.match(code(texte), /refTombe\.update\(\{ nettoye: true \}\);/);
     }
     // Ces fichiers n'ont que des `.set(`/`.update(` qui ne sont PAS Firestore (Map.set, empreinte .update, en-tête de réponse HTTP) : prouvé par l'absence de tout accès à Firestore.
     else if (['achatApple.ts', 'achatRegles.ts', 'jetonsGoogle.ts', 'recevoirNotificationsApple.ts'].includes(nomDe(f))) {

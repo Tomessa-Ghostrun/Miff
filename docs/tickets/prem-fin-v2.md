@@ -294,6 +294,8 @@ Aucun texte ne doit prétendre avoir été relu par un juriste.
 | **R5** | Retard ou échec de la fonction planifiée (suppression retardée, jamais avancée) | Idempotence, reprise le lendemain, signal « retard > 2 jours » ; quota Cloud Scheduler à vérifier |
 | **R6** | Application ancienne sans bannière | Gate : pas d'achat public avant la publication des clients |
 | **R7** | Textes légaux non relus | Décision du 2026-10-23, risque assumé |
+| **R8** | Un accès resté `active` avec une date passée, **jamais confirmé par le store** (notification perdue, état inconnu), n'est **jamais purgé** (§9, point 11) | Échec « sûr » : rien n'est supprimé à tort ; **risque assumé** (revue de la PR #336, M9) ; la synchronisation à l'ouverture de l'app corrige l'état |
+| **R9** | À l'allumage, les **comptes de test** (achats de test des stores, accès manuels) dont la fin date de 7 à 21 jours voient leurs Miffs en trop supprimées | Interrupteur `purgeExcedents` éteint par défaut, exécution à blanc d'abord, avertissement au §13.5 de `deploiement-functions.md` (revue I3) |
 
 ---
 

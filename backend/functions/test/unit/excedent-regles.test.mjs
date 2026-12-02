@@ -16,9 +16,12 @@ const plus = (jours, base = T) => new Date(base.getTime() + jours * JOUR);
 
 // --- FB1 : cas de test communs ---------------------------------------------------------------------------------------------------------------
 
+// `createdAt` absent ou null = date inconnue (traitee comme la plus recente). Les dates sont comparees a la MILLISECONDE (un `Date` JavaScript tronque les nanosecondes).
 test('FB1 - le fichier de cas communs a au moins 12 cas, des identifiants uniques et la forme attendue', () => {
   assert.equal(cas.version, 1);
-  assert.ok(cas.cases.length >= 12, `${cas.cases.length} cas`);
+  assert.ok(cas.cases.length >= 26, `${cas.cases.length} cas`);
+  // Les 16 premiers cas sont publies depuis le debut : leur format et leur contenu ne changent pas (les apps en dependent) ; on ne fait qu'ajouter des cas.
+  assert.deepEqual(cas.cases.slice(0, 16).map((c) => c.id), Array.from({ length: 16 }, (_, i) => `C${String(i + 1).padStart(2, '0')}`));
   const ids = cas.cases.map((c) => c.id);
   assert.equal(new Set(ids).size, ids.length);
   for (const c of cas.cases) {
@@ -32,7 +35,7 @@ for (const c of cas.cases) {
     const appartenances = c.memberships.map((m) => ({ miffId: m.miffId, creee: m.created, depuis: new Date(m.joinedAt) }));
     // Lieux de la Miff gardee seulement : le calcul demande ceux de la Miff qu'il garde (les apps et le serveur les lisent apres avoir designe la Miff gardee).
     const sansLieux = R.calculerExcedent(appartenances, []);
-    const lieux = (c.places[sansLieux.keep.miffId] ?? []).map((l) => ({ id: l.id, type: l.type, creeLe: new Date(l.createdAt) }));
+    const lieux = (c.places[sansLieux.keep.miffId] ?? []).map((l) => ({ id: l.id, type: l.type, creeLe: l.createdAt == null ? null : new Date(l.createdAt) }));
     const e = R.calculerExcedent(appartenances, lieux);
     assert.deepEqual(
       { keepMiffId: e.keep.miffId, keepPlaceIds: e.keep.placeIds, deleteCreatedMiffIds: e.creeesASupprimer, leaveJoinedMiffIds: e.rejointesAQuitter, deletePlaceIds: e.lieuxASupprimer },
@@ -46,7 +49,7 @@ test('FB1 - le calcul ne depend pas de l\'ordre des entrees (melange des apparte
   for (const c of cas.cases) {
     const apps = c.memberships.map((m) => ({ miffId: m.miffId, creee: m.created, depuis: new Date(m.joinedAt) }));
     const base = R.calculerExcedent(apps, []);
-    const lieux = (c.places[base.keep.miffId] ?? []).map((l) => ({ id: l.id, type: l.type, creeLe: new Date(l.createdAt) }));
+    const lieux = (c.places[base.keep.miffId] ?? []).map((l) => ({ id: l.id, type: l.type, creeLe: l.createdAt == null ? null : new Date(l.createdAt) }));
     const a = R.calculerExcedent(apps, lieux);
     const b = R.calculerExcedent([...apps].reverse(), [...lieux].reverse());
     assert.deepEqual(b, a, c.id);
@@ -133,4 +136,34 @@ test('constantes : formule gratuite 1 Miff et 3 lieux, N = 10 Miffs, 45 s, 7 jou
   assert.equal(R.FREE_PLACES, 3);
   assert.equal(R.MAX_MIFFS_PAR_EXECUTION, 10);
   assert.equal(R.BUDGET_TEMPS_MS, 45_000);
+});
+
+// --- M5 : derive entre la liste des sous-collections supprimees et les regles -------------------------------------------------------------------------------------
+
+test('M5 - SOUS_COLLECTIONS_MIFF (ce que le serveur supprime avec une Miff) = les sous-collections declarees sous miffs/{miffId} dans firestore.rules : une sous-collection ajoutee aux regles sans l\'ajouter ici fait echouer ce test', () => {
+  const { SOUS_COLLECTIONS_MIFF } = require('../../lib/excedentChemins.js');
+  const regles = readFileSync(fileURLToPath(new URL('../../../firestore.rules', import.meta.url)), 'utf8').replace(/\/\/[^\n]*/g, '');
+  const debut = regles.indexOf('match /miffs/{miffId} {');
+  assert.ok(debut > 0, 'bloc miffs introuvable');
+  let profondeur = 0;
+  let fin = -1;
+  for (let i = regles.indexOf('} {', debut) + 2; i < regles.length; i++) {
+    if (regles[i] === '{') profondeur += 1;
+    else if (regles[i] === '}') {
+      profondeur -= 1;
+      if (profondeur === 0) {
+        fin = i;
+        break;
+      }
+    }
+  }
+  const bloc = regles.slice(debut, fin);
+  const sousCollections = [...new Set([...bloc.matchAll(/match \/([A-Za-z]+)\/\{?[A-Za-z]*\}?/g)].map((m) => m[1]))].filter((n) => n !== 'miffs');
+  assert.deepEqual([...SOUS_COLLECTIONS_MIFF].sort(), sousCollections.sort());
+});
+
+test('fenetre de 14 jours, delai de 7 jours, lieux lus bornes', () => {
+  assert.equal(R.FENETRE_JOURS, 14);
+  assert.equal(R.PURGE_DELAY_DAYS, 7);
+  assert.ok(R.MAX_ACCES_PAR_EXECUTION >= 100);
 });

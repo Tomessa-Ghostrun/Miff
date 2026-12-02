@@ -17,8 +17,11 @@ export const BUDGET_TEMPS_MS = 45_000;
 export const MAX_APPARTENANCES = 100;
 export const MAX_LIEUX_LUS = 200;
 export const MAX_ACCES_PAR_EXECUTION = 300;
-/** Un abonnement termine depuis plus de 120 jours n'est plus examine (fin + delai + reports eventuels ; une suspension de paiement longue repousse la fin confirmee, voir phaseAcces). */
-export const FENETRE_JOURS = 120;
+/**
+ * Fenetre d'examen : seuls les abonnements dont la fin (max de l'echeance et de la derniere ecriture) est dans [maintenant - delai - 14 jours, maintenant - delai] sont examines.
+ * 14 jours = une alerte danger en cours (7 jours au plus) + un arriere de plusieurs jours ; au-dela, un compte non traite n'est plus examine (documente).
+ */
+export const FENETRE_JOURS = 14;
 
 // --- Formes d'identifiants (un `/` dans un identifiant changerait le document vise : injection de chemin) --------------------------------------------------------------------
 export const miffIdValide = (v: unknown): v is string => typeof v === "string" && /^[A-Za-z0-9]{20}$/.test(v);

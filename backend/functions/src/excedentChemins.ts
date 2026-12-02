@@ -17,6 +17,8 @@ export type SousCollectionMiff = (typeof SOUS_COLLECTIONS_MIFF)[number];
 
 /** Collection des acces Miff+ (lecture seule ici : le serveur de la fin d'abonnement n'ecrit JAMAIS `entitlements`). */
 export const COLLECTION_ACCES = "entitlements";
+/** Pierres tombales des Miffs supprimees (creees par les clients : `{ deletedAt }` ; par le serveur de la fin d'abonnement : `{ deletedAt, nettoye }`). */
+export const COLLECTION_PIERRES_TOMBALES = "miffsDeleted";
 
 export const cheminMiff = (miffId: string): string => `miffs/${miffSur(miffId)}`;
 export const cheminCompteurDemandes = (miffId: string): string => `miffs/${miffSur(miffId)}/meta/placeRequests`;

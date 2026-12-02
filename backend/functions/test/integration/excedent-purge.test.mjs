@@ -207,6 +207,7 @@ test('FB4 - Miff creee en exces (15 membres) : tous ses documents sont supprimes
   assert.ok(!(await existe(`miffs/${exces}`)));
   assert.ok(!(await existe(`joinCodes/${code(2)}`)), 'code supprime');
   assert.ok(await existe(`miffsDeleted/${exces}`), 'pierre tombale');
+  assert.deepEqual((await db.doc(`miffsDeleted/${exces}`).get()).data().nettoye, true, 'nettoyage termine, marqueur a true');
   // Index d'appartenance CONSERVES (le message d'acces perdu des membres en depend) : 14 membres + le createur.
   for (const m of membres) assert.ok(await existe(`users/${m.uid}/memberships/free`), `index de ${m.uid} conserve`);
   assert.ok(await existe(`users/alice/memberships/${exces}`), 'index du createur conserve');
@@ -228,7 +229,7 @@ test('FB4 - REPRISE apres interruption a chaque etape : decision prise (Miff et 
     await semerMiff({ n: 1, owner: { uid: 'alice', joinedAt: jours(-200) } });
     const exces = await semerMiff({ n: 2, owner: { uid: 'alice', joinedAt: jours(-100) }, membres: [{ uid: 'm1', joinedAt: jours(-90) }, { uid: 'm2', joinedAt: jours(-90) }], lieux: [lieu('p1', 5)] });
     // Etat laisse par une execution interrompue.
-    await db.doc(`miffsDeleted/${exces}`).set({ deletedAt: ts(T0) });
+    await db.doc(`miffsDeleted/${exces}`).set({ deletedAt: ts(T0), nettoye: false });
     await db.doc(`joinCodes/${code(2)}`).delete();
     await db.doc(`miffs/${exces}`).delete();
     if (etape !== 'decision') for (const u of ['alice', 'm1', 'm2']) await db.doc(`miffs/${exces}/status/${u}`).delete();
@@ -238,18 +239,97 @@ test('FB4 - REPRISE apres interruption a chaque etape : decision prise (Miff et 
     }
     const bilan = await purger();
     assert.deepEqual(await compter(exces), {}, `reprise depuis « ${etape} » : tout est nettoye`);
+    assert.equal((await db.doc(`miffsDeleted/${exces}`).get()).get('nettoye'), true, 'pierre tombale marquee nettoyee');
     assert.equal(bilan.erreurs, 0);
     assert.ok(await existe(`users/m1/memberships/${exces}`), 'index conserve');
   }
 });
 
-test('FB4 - jamais un nettoyage sans decision : une Miff dont le document a disparu SANS pierre tombale n\'est pas nettoyee', async () => {
+test('FB4 - jamais un nettoyage sans decision : une Miff dont le document a disparu SANS pierre tombale n\'est pas nettoyee ; une pierre tombale de CLIENT (sans marqueur) ou deja marquee n\'est jamais reprise', async () => {
   await termine('alice', 10);
   await semerMiff({ n: 1, owner: { uid: 'alice', joinedAt: jours(-200) } });
   const exces = await semerMiff({ n: 2, owner: { uid: 'alice', joinedAt: jours(-100) } });
   await db.doc(`miffs/${exces}`).delete();
   await purger();
   assert.ok((await compter(exces)).members >= 1, 'rien n\'est nettoye sans pierre tombale');
+  // Pierre tombale d'un client (`deletedAt` seul) : pas de marqueur, pas de reprise (les sous-documents d'une Miff supprimee par un client restent le probleme de son app).
+  await db.doc(`miffsDeleted/${exces}`).set({ deletedAt: ts(T0) });
+  await purger();
+  assert.ok((await compter(exces)).members >= 1, 'pierre tombale de client : jamais reprise');
+  // Deja marquee nettoyee : jamais reprise non plus.
+  await db.doc(`miffsDeleted/${exces}`).set({ deletedAt: ts(T0), nettoye: true });
+  await purger();
+  assert.ok((await compter(exces)).members >= 1);
+});
+
+test('FB4 (revue I2) - la reprise ne depend d\'aucune fiche de membre ni d\'aucun compte examine : un nettoyage a finir est repris meme si TOUTES les fiches ont deja disparu, meme sans abonnement dans la fenetre', async () => {
+  const exces = miffId(5);
+  await db.doc(`miffsDeleted/${exces}`).set({ deletedAt: ts(jours(-3)), nettoye: false });
+  await db.doc(`miffs/${exces}/places/p1`).set({ name: 'x', type: 'trusted' });
+  await db.doc(`miffs/${exces}/meta/placeRequests`).set({ pending: 0 });
+  const bilan = await purger();
+  assert.equal(bilan.erreurs, 0);
+  assert.deepEqual(await compter(exces), {});
+  assert.equal((await db.doc(`miffsDeleted/${exces}`).get()).get('nettoye'), true);
+  // A blanc : jamais de nettoyage.
+  const autre = miffId(6);
+  await db.doc(`miffsDeleted/${autre}`).set({ deletedAt: ts(T0), nettoye: false });
+  await db.doc(`miffs/${autre}/places/p1`).set({ name: 'x', type: 'trusted' });
+  await P.purgerExcedents(deps(), { actif: false });
+  assert.deepEqual(await compter(autre), { places: 1 });
+});
+
+test('M1 (revue) - une date d\'entree (joinedAt de la fiche de membre) absente : on ne devine rien, RIEN n\'est supprime pour ce compte', async () => {
+  const ids = await compteAvecExces({ extra: 2 });
+  await db.doc(`miffs/${ids[1]}/members/alice`).update({ joinedAt: require('firebase-admin/firestore').FieldValue.delete() });
+  const bilan = await purger();
+  assert.equal(bilan.miffs, 0);
+  assert.ok(bilan.annules >= 1);
+  for (const id of ids) assert.ok(await existe(`miffs/${id}`));
+});
+
+test('M2 (revue) - l\'alerte active est trouvee meme parmi plus de 100 alertes terminees ; M4 - un code qui designe une AUTRE Miff n\'est jamais supprime', async () => {
+  await termine('alice', 10);
+  await semerMiff({ n: 1, owner: { uid: 'alice', joinedAt: jours(-200) } });
+  const exces = await semerMiff({ n: 2, owner: { uid: 'alice', joinedAt: jours(-100) } });
+  for (let i = 0; i < 120; i++) await db.doc(`miffs/${exces}/alerts/u${i}`).set({ status: 'ended', startedAt: ts(jours(-9)), expiresAt: ts(jours(-2)), endedAt: ts(jours(-8)) });
+  await db.doc(`miffs/${exces}/alerts/zz`).set({ status: 'active', startedAt: ts(jours(-1)), expiresAt: ts(jours(5)), endedAt: null });
+  assert.equal((await purger()).miffs, 0, 'alerte active non expiree : report');
+  assert.ok(await existe(`miffs/${exces}`));
+  await db.doc(`miffs/${exces}/alerts/zz`).update({ status: 'ended' });
+  // Le code de la Miff designe une autre Miff (donnee incoherente) : il n'est pas supprime.
+  await db.doc(`joinCodes/${code(2)}`).set({ miffId: miffId(77), miffName: 'Autre', createdAt: ts(T0) });
+  assert.equal((await purger()).miffs, 1);
+  assert.ok(!(await existe(`miffs/${exces}`)));
+  assert.ok(await existe(`joinCodes/${code(2)}`), 'le code d\'une autre Miff reste');
+});
+
+test('I1 (revue) - pagination : plus de 100 acces dans la fenetre sont tous examines, l\'eligible en fin de liste est traite ; le plafond ou le budget de temps interrompt ET est journalise (excedent.arriere)', async () => {
+  for (let i = 0; i < 130; i++) await db.doc(`entitlements/u${String(i).padStart(3, '0')}`).set({ active: false, expiresAt: ts(jours(-9 - (i % 3))), source: 'google_play', updatedAt: ts(jours(-9 - (i % 3))), state: 'expired' });
+  const [, b] = await compteAvecExces({ uid: 'zzz' });
+  const bilan = await purger();
+  assert.equal(bilan.acces, 131, 'tous les acces de la fenetre examines (deux champs, sans doublon)');
+  assert.equal(bilan.interrompu, false);
+  assert.equal(bilan.miffs, 1);
+  assert.ok(!(await existe(`miffs/${b}`)));
+  // Budget de temps : interruption signalee dans le journal.
+  await viderEmulateur();
+  for (let i = 0; i < 5; i++) await db.doc(`entitlements/v${i}`).set({ active: false, expiresAt: ts(jours(-9)), source: 'google_play', updatedAt: ts(jours(-9)), state: 'expired' });
+  const lignes = [];
+  const err = process.stderr.write.bind(process.stderr);
+  const out = process.stdout.write.bind(process.stdout);
+  process.stderr.write = (c) => (lignes.push(String(c)), true);
+  process.stdout.write = (c) => (lignes.push(String(c)), true);
+  let appels = 0;
+  let interrompu;
+  try {
+    interrompu = await P.purgerExcedents({ db, maintenant: () => maintenant, chrono: () => (appels++ < 4 ? 0 : 50_000), delaiJours: 7 }, { actif: true });
+  } finally {
+    process.stderr.write = err;
+    process.stdout.write = out;
+  }
+  assert.equal(interrompu.interrompu, true);
+  assert.ok(lignes.join('').includes('excedent.arriere'), 'interruption journalisee');
 });
 
 // --- FB5 : lieux ---------------------------------------------------------------------------------------------------------------------------
@@ -469,11 +549,22 @@ test('FB11 - journaux : codes fixes, aucun identifiant de compte, de Miff, de li
   for (const interdit of ['alice', 'boss', 'Miff 1', 'Miff 2', miffId(1), miffId(2), code(2), 'm0a']) assert.ok(!tout.includes(interdit), `journal : « ${interdit} » ne doit jamais apparaitre`);
 });
 
-test('fenetre : un abonnement termine depuis plus de 120 jours n\'est plus examine ; l\'examen est ordonne du plus ancien au plus recent', async () => {
-  await termine('vieux', 130);
-  await semerMiff({ n: 1, owner: { uid: 'vieux', joinedAt: jours(-400) } });
-  const b = await semerMiff({ n: 2, owner: { uid: 'vieux', joinedAt: jours(-350) } });
+test('fenetre (revue I1) : un abonnement dont la fin est dans [maintenant - 7 j - 14 j, maintenant - 7 j] est examine ; plus ancien, il ne l\'est plus ; une suspension de paiement longue est rattrapee par la date de derniere ecriture', async () => {
+  await termine('recent', 20);
+  const r2 = await semerMiff({ n: 2, owner: { uid: 'recent', joinedAt: jours(-350) } });
+  await semerMiff({ n: 1, owner: { uid: 'recent', joinedAt: jours(-400) } });
+  await termine('vieux', 40);
+  await semerMiff({ n: 3, owner: { uid: 'vieux', joinedAt: jours(-400) } });
+  const v2 = await semerMiff({ n: 4, owner: { uid: 'vieux', joinedAt: jours(-350) } });
   const bilan = await purger();
-  assert.equal(bilan.acces, 0);
-  assert.ok(await existe(`miffs/${b}`));
+  assert.equal(bilan.acces, 1, 'seul l\'acces recent est examine');
+  assert.ok(!(await existe(`miffs/${r2}`)));
+  assert.ok(await existe(`miffs/${v2}`), 'au-dela de la fenetre : plus examine (documente)');
+  // Suspension longue : echeance tres ancienne mais etat expire ecrit il y a 10 jours : examine par updatedAt.
+  await viderEmulateur();
+  await termine('hold', 80, { updatedAt: ts(jours(-10)) });
+  await semerMiff({ n: 5, owner: { uid: 'hold', joinedAt: jours(-400) } });
+  const h2 = await semerMiff({ n: 6, owner: { uid: 'hold', joinedAt: jours(-350) } });
+  assert.equal((await purger()).miffs, 1);
+  assert.ok(!(await existe(`miffs/${h2}`)));
 });

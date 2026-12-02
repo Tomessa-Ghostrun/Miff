@@ -11,8 +11,8 @@
 //  - une alerte « Je suis en danger » non expiree dans la Miff (ou de la personne dans la Miff a quitter) REPORTE au lendemain : jamais effacee par une suppression automatique ;
 //  - jamais une Miff dont le compte n'est pas le createur, jamais la Miff gardee, jamais un lieu garde, jamais la fiche d'une autre personne ;
 //  - les INDEX D'APPARTENANCE des membres sont CONSERVES (leur app les nettoie au lancement et affiche le message d'acces perdu : data-model.md §8 « Nettoyage au lancement ») ;
-//  - une Miff creee en exces : la decision (pierre tombale, code et document de la Miff supprimes) est UNE transaction ; le nettoyage des sous-collections suit, REPRENABLE sans
-//    document d'etat : une appartenance dont la Miff a disparu mais dont la fiche du createur existe encore (elle est supprimee en dernier) designe un nettoyage a finir ;
+//  - une Miff creee en exces : la decision (pierre tombale `{ deletedAt, nettoye: false }`, code et document de la Miff supprimes) est UNE transaction ; le nettoyage des
+//    sous-collections suit et marque la pierre tombale `nettoye: true` ; la REPRISE (interruption) interroge `miffsDeleted where nettoye == false`, sans dependre d'aucune fiche ;
 //  - travail borne : au plus N Miffs et environ 45 s par execution ; le reste est repris le lendemain (jamais avance) ; interrupteur `billingConfig/options.purgeExcedents` : tant
 //    qu'il n'est pas `true`, la fonction CALCULE et journalise sans rien supprimer (a blanc).
 import { type DocumentReference, type DocumentSnapshot, type Firestore, Timestamp, type Query, type QuerySnapshot, type Transaction } from "firebase-admin/firestore";
@@ -30,6 +30,7 @@ import {
   cheminPhoto,
   cheminPierreTombale,
   cheminPosition,
+  COLLECTION_PIERRES_TOMBALES,
   cheminStatut,
   COLLECTION_ACCES,
   SOUS_COLLECTIONS_MIFF,
@@ -109,6 +110,9 @@ interface Budget {
 type Issue = "ok" | "reporte" | "annule";
 
 const PAGE = 200;
+const PAGE_ACCES = 100;
+const MAX_PAGES_ACCES = 10;
+const MAX_NETTOYAGES = 50;
 const MAX_PAGES_SUPPRESSION = 50;
 const MAX_LIEUX_SUPPRIMES = 400;
 
@@ -158,8 +162,8 @@ export interface Lecture {
   excedent: Excedent;
   /** Miffs encore valides de la personne : creee ou non, code d'invitation. */
   miffs: Map<string, { creee: boolean; code: string | null }>;
-  /** Miffs disparues dont la fiche de la personne existe encore : nettoyage interrompu a finir. */
-  orphelines: string[];
+  /** `false` : une date d'entree (`joinedAt` de la fiche de membre) est absente ou illisible : la Miff gardee ne peut pas etre determinee avec certitude, on ne fait RIEN pour ce compte. */
+  fiable: boolean;
 }
 
 /** Appartenances de la personne (index lus, jamais ecrits), Miffs, fiches de membre, lieux de la Miff gardee : tout depuis les donnees du serveur, jamais d'une entree d'un client. */
@@ -179,21 +183,21 @@ export async function lireExcedent(tx: Transaction, deps: DepsPurge, bilan: Bila
   const membres = await lireDocs(tx, bilan, ...ids.map((id) => db.doc(cheminMembre(id, uid))));
   const infos = new Map<string, { creee: boolean; code: string | null }>();
   const appartenances: Appartenance[] = [];
-  const orphelines: string[] = [];
+  let fiable = true;
   ids.forEach((id, i) => {
     const miff = miffs[i] as DocumentSnapshot;
     const membre = membres[i] as DocumentSnapshot;
-    if (!miff.exists) {
-      if (membre.exists && membre.get("role") === "owner") orphelines.push(id);
-      return;
-    }
-    // Un index orphelin (membre retire) n'est pas une appartenance : il est ignore.
-    if (!membre.exists) return;
+    // Une Miff disparue, ou un index orphelin (membre retire), n'est pas une appartenance : ignore.
+    if (!miff.exists || !membre.exists) return;
     const creee = miff.get("ownerUid") === uid;
     const code: unknown = miff.get("joinCode");
     infos.set(id, { creee, code: codeValide(code) ? code : null });
-    appartenances.push({ miffId: id, creee, depuis: dateDe(membre.get("joinedAt")) ?? depuisIndex.get(id) ?? maintenant });
+    // Date d'entree : celle de la FICHE de membre, jamais une valeur de remplacement (une date inventee pourrait designer la mauvaise Miff gardee, donc en supprimer une bonne).
+    const depuis = dateDe(membre.get("joinedAt"));
+    if (depuis === null) fiable = false;
+    else appartenances.push({ miffId: id, creee, depuis });
   });
+  if (!fiable) return { excedent: calculerExcedent([], []), miffs: infos, fiable: false };
 
   let excedent = calculerExcedent(appartenances, []);
   if (excedent.keep.miffId !== null && infos.get(excedent.keep.miffId)?.creee === true) {
@@ -201,7 +205,7 @@ export async function lireExcedent(tx: Transaction, deps: DepsPurge, bilan: Bila
     const liste: Lieu[] = lieux.docs.map((d) => ({ id: d.id, type: d.get("type"), creeLe: dateDe(d.get("createdAt")) }));
     excedent = calculerExcedent(appartenances, liste);
   }
-  return { excedent, miffs: infos, orphelines };
+  return { excedent, miffs: infos, fiable: true };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------
@@ -224,31 +228,44 @@ export async function purgerExcedents(deps: DepsPurge, options: OptionsPurge = {
     actif = config.exists && config.get("purgeExcedents") === true;
   }
 
-  // Acces dont la fin tombe dans la fenetre : echeance entre (maintenant - 120 jours) et (maintenant - delai). `fin` >= echeance, donc rien d'eligible n'est exclu. Plage sur UN
-  // seul champ : index automatique, aucun index compose.
+  // 1. NETTOYAGES A FINIR (decision deja prise un autre jour, Miff deja supprimee) : pierres tombales posees par le serveur et pas encore marquees `nettoye`. Ils ne comptent pas dans
+  // les N Miffs. Requete d'egalite sur un seul champ (index automatique) ; les pierres tombales des clients n'ont pas ce champ et ne sont jamais retournees.
+  if (actif) await reprendreNettoyages(deps, budget, b, bilan);
+
+  // 2. ACCES dont la fin tombe dans la FENETRE : `fin` = max(echeance, derniere ecriture) est dans [maintenant - delai - 14 j, maintenant - delai]. `fin` est l'un des deux champs : on
+  // parcourt donc `expiresAt` PUIS `updatedAt` sur cette plage (un seul champ chacun : index automatiques, aucun index compose), par pages, jusqu'a la fin de la plage, au plafond
+  // d'acces ou au budget de temps (jamais une requete unique plafonnee : le surplus est repris le lendemain, et SIGNALE).
   const delai = delaiDe(deps);
-  const acces = await deps.db
-    .collection(COLLECTION_ACCES)
-    .where("expiresAt", ">=", ts(new Date(maintenant.getTime() - FENETRE_JOURS * JOUR_MS)))
-    .where("expiresAt", "<=", ts(new Date(maintenant.getTime() - delai * JOUR_MS)))
-    .orderBy("expiresAt")
-    .limit(MAX_ACCES_PAR_EXECUTION)
-    .get();
-  b.lectures += Math.max(1, acces.size);
-  for (const d of acces.docs) {
-    if (budget.horsTemps()) {
-      bilan.interrompu = true;
-      break;
-    }
-    if (!uidValide(d.id)) continue;
-    bilan.acces += 1;
-    if (!supprimableMaintenant(phaseAcces(lireAcces(d), maintenant, delai), maintenant)) continue;
-    try {
-      await traiterCompte(deps, d.id, actif, budget, b, bilan);
-    } catch {
-      // Aucun detail dans le journal (il pourrait contenir un chemin, donc un identifiant) ; le lendemain reprend.
-      bilan.erreurs += 1;
-      journaliser("warn", "excedent.erreur", { resultat: "erreur" });
+  const finFenetre = ts(new Date(maintenant.getTime() - delai * JOUR_MS));
+  const debutFenetre = ts(new Date(maintenant.getTime() - (delai + FENETRE_JOURS) * JOUR_MS));
+  const vus = new Map<string, true>();
+  for (const champ of ["expiresAt", "updatedAt"] as const) {
+    let apres: DocumentSnapshot | null = null;
+    pages: for (let page = 0; page < MAX_PAGES_ACCES; page++) {
+      let requete = deps.db.collection(COLLECTION_ACCES).where(champ, ">=", debutFenetre).where(champ, "<=", finFenetre).orderBy(champ).limit(PAGE_ACCES);
+      if (apres !== null) requete = requete.startAfter(apres);
+      const lot = await requete.get();
+      b.lectures += Math.max(1, lot.size);
+      if (lot.empty) break;
+      for (const d of lot.docs) {
+        if (budget.horsTemps() || vus.size >= MAX_ACCES_PAR_EXECUTION) {
+          bilan.interrompu = true;
+          break pages;
+        }
+        if (vus.has(d.id) || !uidValide(d.id)) continue;
+        vus.set(d.id, true);
+        bilan.acces += 1;
+        if (!supprimableMaintenant(phaseAcces(lireAcces(d), maintenant, delai), maintenant)) continue;
+        try {
+          await traiterCompte(deps, d.id, actif, budget, b, bilan);
+        } catch {
+          // Aucun detail dans le journal (il pourrait contenir un chemin, donc un identifiant) ; le lendemain reprend.
+          bilan.erreurs += 1;
+          journaliser("warn", "excedent.erreur", { resultat: "erreur" });
+        }
+      }
+      apres = lot.docs[lot.docs.length - 1] ?? null;
+      if (lot.size < PAGE_ACCES) break;
     }
   }
 
@@ -265,7 +282,8 @@ export async function purgerExcedents(deps: DepsPurge, options: OptionsPurge = {
     dureeMs: deps.chrono() - debut,
   });
   if (!actif && bilan.aBlanc > 0) journaliser("info", "excedent.a_blanc", { resultat: "ok", motif: "desactive", nombre: bilan.aBlanc });
-  if (bilan.arriere > 0) journaliser("warn", "excedent.arriere", { resultat: "refuse", motif: "arriere", nombre: bilan.arriere });
+  // Signal « arriere » : des suppressions eligibles non traitees (budget de Miffs), OU la boucle s'est arretee avant la fin (budget de temps, plafond d'acces).
+  if (bilan.arriere > 0 || bilan.interrompu) journaliser("warn", "excedent.arriere", { resultat: "refuse", motif: "arriere", nombre: bilan.arriere, examines: bilan.acces });
   return bilan;
 }
 
@@ -276,12 +294,10 @@ async function traiterCompte(deps: DepsPurge, uid: string, actif: boolean, budge
   const maintenant = deps.maintenant();
   // Calcul en lecture seule (aucune ecriture) : ce qui est en exces, d'apres les donnees du serveur.
   const lecture = await deps.db.runTransaction((tx) => lireExcedent(tx, deps, b, uid, maintenant), { readOnly: true });
-  if (actif) {
-    // Nettoyages interrompus un autre jour (decision deja prise, Miff deja supprimee) : finis d'abord, ils ne comptent pas dans les N Miffs.
-    for (const id of lecture.orphelines) {
-      if (budget.horsTemps()) return void (bilan.interrompu = true);
-      await nettoyerMiff(deps.db, id, uid, b);
-    }
+  // Une date d'entree manquante ou illisible : on ne devine rien, on ne fait RIEN pour ce compte (le journal compte l'annulation).
+  if (!lecture.fiable) {
+    bilan.annules += 1;
+    return;
   }
   const e = lecture.excedent;
   if (!aUnExcedent(e)) return;
@@ -350,60 +366,75 @@ export async function supprimerMiffCreee(deps: DepsPurge, uid: string, miffId: s
     const [sMiff] = await lireDocs(tx, b, refMiff);
     if (!(sMiff as DocumentSnapshot).exists || (sMiff as DocumentSnapshot).get("ownerUid") !== uid) return "annule";
     // Une alerte « Je suis en danger » en cours n'est jamais effacee par une suppression automatique : report au lendemain.
-    const alertes = await lireRequete(tx, b, db.collection(cheminCollectionMiff(miffId, "alerts")).limit(100));
+    const alertes = await lireRequete(tx, b, db.collection(cheminCollectionMiff(miffId, "alerts")).where("status", "==", "active"));
     if (alertes.docs.some((a) => alerteEnCours({ status: a.get("status"), expiresAt: dateDe(a.get("expiresAt")) }, maintenant))) return "reporte";
     const code = lecture.miffs.get(miffId)?.code ?? null;
     const refCode = code === null ? null : db.doc(cheminCode(code));
     const sCode = refCode === null ? null : ((await lireDocs(tx, b, refCode))[0] as DocumentSnapshot);
     // --- ecritures : le point de non-retour (la Miff n'existe plus, son identifiant ne servira plus jamais, son code ne rouvre plus rien) ---
-    tx.set(refTombe, { deletedAt: ts(maintenant) });
-    if (refCode !== null && sCode?.exists) tx.delete(refCode);
+    // `nettoye: false` : marqueur de reprise POSE PAR LE SERVEUR dans la pierre tombale elle-meme (les pierres tombales des clients n'ont que `deletedAt`).
+    tx.set(refTombe, { deletedAt: ts(maintenant), nettoye: false });
+    const codeDeCetteMiff = refCode !== null && sCode !== null && sCode.exists && sCode.get("miffId") === miffId;
+    if (refCode !== null && codeDeCetteMiff) tx.delete(refCode);
     tx.delete(refMiff);
-    b.ecritures += 2 + (refCode !== null && sCode?.exists ? 1 : 0);
+    b.ecritures += 2 + (codeDeCetteMiff ? 1 : 0);
     return "ok";
   });
   if (decision !== "ok") return decision;
-  await nettoyerMiff(db, miffId, uid, b);
+  await nettoyerMiff(db, miffId, b);
   return "ok";
 }
 
 /**
- * Nettoyage d'une Miff dont la suppression est DECIDEE (pierre tombale posee, document supprime) : sous-collections par pages, `members` en dernier, et dans `members` la fiche du
- * createur TOUT A LA FIN (elle marque « nettoyage a finir » pour la reprise). Aucun index d'appartenance n'est touche. Idempotent ; ne fait rien sans pierre tombale.
+ * Nettoyage d'une Miff dont la suppression est DECIDEE (pierre tombale posee par le serveur, document supprime) : sous-collections par pages, `members` en dernier, puis la pierre
+ * tombale est marquee `nettoye: true`. Aucun index d'appartenance n'est touche. Idempotent ; ne fait RIEN sans pierre tombale ni si le document de la Miff existe encore.
+ * La reprise ne depend d'aucune fiche de membre : elle s'appuie sur `miffsDeleted where nettoye == false` (reprendreNettoyages).
  */
-export async function nettoyerMiff(db: Firestore, miffId: string, ownerUid: string, b: Bilan): Promise<boolean> {
-  const [sMiff, sTombe] = await db.getAll(db.doc(cheminMiff(miffId)), db.doc(cheminPierreTombale(miffId)));
+export async function nettoyerMiff(db: Firestore, miffId: string, b: Bilan): Promise<boolean> {
+  const refTombe = db.doc(cheminPierreTombale(miffId));
+  const [sMiff, sTombe] = await db.getAll(db.doc(cheminMiff(miffId)), refTombe);
   b.lectures += 2;
   if ((sMiff as DocumentSnapshot).exists || !(sTombe as DocumentSnapshot).exists) return false;
-  for (const nom of SOUS_COLLECTIONS_MIFF.filter((x) => x !== "members")) await supprimerCollection(db, cheminCollectionMiff(miffId, nom), b, null);
-  await supprimerCollection(db, cheminCollectionMiff(miffId, "members"), b, ownerUid);
-  await db.doc(cheminMembre(miffId, ownerUid)).delete();
+  for (const nom of SOUS_COLLECTIONS_MIFF) await supprimerCollection(db, cheminCollectionMiff(miffId, nom), b);
+  await refTombe.update({ nettoye: true });
   b.ecritures += 1;
   return true;
 }
 
-/** Supprime une collection par pages ; `sauf` = identifiant de document laisse en place (supprime a part). */
-async function supprimerCollection(db: Firestore, chemin: string, b: Bilan, sauf: string | null): Promise<void> {
-  let apres: DocumentSnapshot | null = null;
+/** Reprend les nettoyages decides un autre jour et non termines (interruption, delai depasse). Ils ne comptent pas dans les N Miffs. */
+async function reprendreNettoyages(deps: DepsPurge, budget: Budget, b: Bilan, bilan: BilanPurge): Promise<void> {
+  try {
+    const restes = await deps.db.collection(COLLECTION_PIERRES_TOMBALES).where("nettoye", "==", false).limit(MAX_NETTOYAGES).get();
+    b.lectures += Math.max(1, restes.size);
+    for (const d of restes.docs) {
+      if (budget.horsTemps()) {
+        bilan.interrompu = true;
+        return;
+      }
+      if (!miffIdValide(d.id)) continue;
+      try {
+        await nettoyerMiff(deps.db, d.id, b);
+      } catch {
+        bilan.erreurs += 1;
+        journaliser("warn", "excedent.erreur", { resultat: "erreur" });
+      }
+    }
+  } catch {
+    bilan.erreurs += 1;
+    journaliser("warn", "excedent.erreur", { resultat: "erreur" });
+  }
+}
+
+/** Supprime une collection par pages. */
+async function supprimerCollection(db: Firestore, chemin: string, b: Bilan): Promise<void> {
   for (let page = 0; page < MAX_PAGES_SUPPRESSION; page++) {
-    let requete = db.collection(chemin).limit(PAGE);
-    if (apres !== null) requete = requete.startAfter(apres);
-    const lot = await requete.get();
+    const lot = await db.collection(chemin).limit(PAGE).get();
     b.lectures += Math.max(1, lot.size);
     if (lot.empty) return;
     const ecriture = db.batch();
-    let n = 0;
-    for (const d of lot.docs) {
-      if (d.id === sauf) continue;
-      ecriture.delete(d.ref);
-      n += 1;
-    }
-    if (n > 0) {
-      await ecriture.commit();
-      b.ecritures += n;
-    }
-    if (sauf === null) apres = null;
-    else apres = lot.docs[lot.docs.length - 1] ?? null;
+    for (const d of lot.docs) ecriture.delete(d.ref);
+    await ecriture.commit();
+    b.ecritures += lot.size;
     if (lot.size < PAGE) return;
   }
 }
