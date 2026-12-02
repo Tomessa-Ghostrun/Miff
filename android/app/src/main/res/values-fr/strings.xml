@@ -1480,7 +1480,7 @@
     <string name="prem_fin_miffs_title">Miffs concernées</string>
     <string name="prem_fin_kept_created">Créée par toi</string>
     <string name="prem_fin_kept_joined">Rejointe</string>
-    <plurals name="prem_fin_row_created" tools:ignore="ImpliedQuantity">
+    <plurals name="prem_fin_row_created">
         <item quantity="one">Créée par toi : supprimée, son autre membre n\'y aura plus accès</item>
         <item quantity="many">Créée par toi : supprimée, ses %1$d autres membres n\'y auront plus accès</item>
         <item quantity="other">Créée par toi : supprimée, ses %1$d autres membres n\'y auront plus accès</item>

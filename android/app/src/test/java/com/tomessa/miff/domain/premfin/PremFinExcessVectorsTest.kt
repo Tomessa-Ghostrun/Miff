@@ -58,11 +58,8 @@ class PremFinExcessVectorsTest {
                     id = p.getValue("id").jsonPrimitive.content,
                     // Anything but `trusted` (a danger zone, an unknown type) is never kept.
                     trusted = p.getValue("type").jsonPrimitive.content == "trusted",
-                    createdAtMillis =
-                        p
-                            .getValue("createdAt")
-                            .jsonPrimitive.content
-                            .millis(),
+                    // A place with no date (absent or null) is the NEWEST: it is never kept before a dated place (rule 3 of the shared file).
+                    createdAtMillis = p["createdAt"]?.jsonPrimitive?.contentOrNull?.millis() ?: Long.MAX_VALUE,
                 )
             }
         }
@@ -73,6 +70,8 @@ class PremFinExcessVectorsTest {
     fun theFileExistsAndHasAtLeastTwelveCases() {
         assertTrue("the shared file is not found from ${File(".").absolutePath}", file.exists())
         assertTrue("at least 12 cases are required (criterion FB1), found ${cases.size}", cases.size >= 12)
+        // Every case of the file is run (26 at the time of writing: C01 to C26); the file only grows.
+        assertTrue("the file lost cases: ${cases.size}", cases.size >= 26)
         val ids =
             cases.map {
                 it.jsonObject
