@@ -1366,6 +1366,42 @@
     <string name="settings_subscription_resume">Miff+ wieder aufnehmen</string>
     <string name="settings_subscription_unreadable">Wir konnten dein Abonnement gerade nicht abrufen. Versuch es in einem Moment noch einmal.</string>
     <string name="settings_subscription_refresh_failed">Wir konnten dein Abonnement gerade nicht aktualisieren. Versuch es in einem Moment noch einmal.</string>
+
+    <!-- PREM-FIN (docs/tickets/prem-fin-v2.md): Übersetzung nicht von einer Muttersprachlerin oder einem Muttersprachler geprüft. -->
+    <string name="prem_fin_banner_date">Nach dem %1$s behält deine kostenlose Version %2$d Miff und %3$d vertraute Orte</string>
+    <string name="prem_fin_banner_payment">Wenn deine Zahlung nicht durchgeht, behält deine kostenlose Version nur %1$d Miff und %2$d vertraute Orte</string>
+    <string name="prem_fin_banner_ended">Ab dem %1$s behält deine kostenlose Version nur %2$d Miff und %3$d vertraute Orte</string>
+    <string name="prem_fin_banner_ended_nodate">Deine kostenlose Version behält nur %1$d Miff und %2$d vertraute Orte</string>
+    <string name="prem_fin_banner_action">Ansehen, was sich ändert</string>
+    <string name="prem_fin_banner_close">Schließen</string>
+    <string name="prem_fin_screen_title">Was gelöscht wird</string>
+    <string name="prem_fin_intro_date">Deine kostenlose Version umfasst %2$d Miff und %3$d vertraute Orte. Nach dem %1$s wird alles, was darüber hinausgeht, gelöscht, beginnend mit dem Neuesten.</string>
+    <string name="prem_fin_intro_payment">Deine kostenlose Version umfasst %1$d Miff und %2$d vertraute Orte. Wenn dein Abonnement endet, wird alles, was darüber hinausgeht, gelöscht, beginnend mit dem Neuesten. Nichts ändert sich, wenn deine Zahlung beglichen ist.</string>
+    <string name="prem_fin_intro_ended">Dein Miff+-Abonnement ist beendet. Ab dem %1$s wird alles, was über die kostenlose Version hinausgeht, gelöscht, beginnend mit dem Neuesten. Wenn du Miff+ vorher wieder aufnimmst, wird nichts gelöscht.</string>
+    <string name="prem_fin_intro_ended_nodate">Dein Miff+-Abonnement ist beendet. Was über die kostenlose Version hinausgeht, wird in Kürze gelöscht, beginnend mit dem Neuesten. Wenn du Miff+ vorher wieder aufnimmst, wird nichts gelöscht.</string>
+    <string name="prem_fin_keep_title">Was du behältst</string>
+    <string name="prem_fin_miffs_title">Betroffene Miffs</string>
+    <string name="prem_fin_kept_created">Von dir erstellt</string>
+    <string name="prem_fin_kept_joined">Beigetreten</string>
+    <plurals name="prem_fin_row_created">
+        <item quantity="one">Von dir erstellt: wird gelöscht, das andere Mitglied hat dann keinen Zugriff mehr</item>
+        <item quantity="other">Von dir erstellt: wird gelöscht, die anderen %1$d Mitglieder haben dann keinen Zugriff mehr</item>
+    </plurals>
+    <string name="prem_fin_row_created_alone">Von dir erstellt: wird gelöscht</string>
+    <string name="prem_fin_row_joined">Beigetreten: du verlässt sie, für die anderen wird nichts gelöscht</string>
+    <plurals name="prem_fin_row_places">
+        <item quantity="one">%1$d vertrauter Ort</item>
+        <item quantity="other">%1$d vertraute Orte</item>
+    </plurals>
+    <string name="prem_fin_places_title">Betroffene vertraute Orte</string>
+    <string name="prem_fin_danger_row">Gefahrenzone: gehört zu Miff+</string>
+    <string name="prem_fin_cta_stay">Bei Miff+ bleiben</string>
+    <string name="prem_fin_cta_stay_hint">Das öffnet die Seite deines Abonnements: Dort kannst du die Verlängerung wieder aktivieren.</string>
+    <string name="prem_fin_cta_payment">Meine Zahlung aktualisieren</string>
+    <string name="prem_fin_manual_note">Dieser Zugang wurde vom Miff-Team gewährt.</string>
+    <string name="prem_fin_empty">Es wird nichts gelöscht: Was du hast, passt in die kostenlose Version.</string>
+    <string name="prem_fin_cached">Zuletzt bekannte Informationen</string>
+    <string name="prem_fin_unavailable">Wir können diese Liste gerade nicht lesen. Versuch es in einem Moment noch einmal.</string>
     <string name="settings_subscription_other_store">Dein Abonnement wurde im App Store abgeschlossen: Du kannst es in den Einstellungen deiner Apple-ID verwalten.</string>
     <string name="settings_subscription_test_note">Testkauf: keine echte Zahlung.</string>
 </resources>

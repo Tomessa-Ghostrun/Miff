@@ -92,6 +92,11 @@ fun ProfileTabScreen(
      * It carries its own air below it (inside its animated block), so that nothing jumps when it comes or goes.
      */
     countdownContent: @Composable () -> Unit = {},
+    /**
+     * PREM-FIN: the banner of the end of the subscription (docs/tickets/prem-fin-v2.md), JUST UNDER the countdown (which stays the first block, rule CD-21) and above "Mes Miffs"; without a
+     * countdown it is the first block. Null = none is due (no space is taken).
+     */
+    premFinBanner: (@Composable () -> Unit)? = null,
 ) {
     RecentsPrivacy()
     val scroll = rememberScrollState()
@@ -138,6 +143,9 @@ fun ProfileTabScreen(
         // COUNTDOWN-A: the countdown, then "Mes Miffs": one block with no spacing of its own (the countdown brings its air with it, only while it is shown).
         Column {
             countdownContent()
+            if (premFinBanner != null) {
+                Box(Modifier.padding(bottom = Spacing.l)) { premFinBanner() }
+            }
             MiffCarouselSection(miffs, carousel, onOpenMiff)
         }
         // TIME-2: under the carousel of Miffs, above the places of the Miff the carousel is on (it follows that Miff).

@@ -54723,6 +54723,1356 @@
           }
         }
       }
+    },
+    "prem_fin_banner_date": {
+      "extractionState": "manual",
+      "comment": "Arguments : 1 = date au format long du système, 2 = nombre de Miffs de la formule gratuite, 3 = nombre de lieux de confiance (constantes de l'app, jamais écrites dans la traduction). Bannière du Feed et du Profil, fin d'abonnement annulé (PREM-FIN, docs/tickets/prem-fin-v2.md).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach dem %1$@ behält deine kostenlose Version %2$lld Miff und %3$lld vertraute Orte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After %1$@, your free plan keeps %2$lld Miff and %3$lld trusted places"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Después del %1$@, tu plan gratuito conserva %2$lld Miff y %3$lld lugares de confianza"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Après le %1$@, ta formule gratuite garde %2$lld Miff et %3$lld lieux de confiance"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dopo il giorno %1$@, il tuo piano gratuito mantiene %2$lld Miff e %3$lld luoghi di fiducia"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depois de %1$@, o teu plano gratuito mantém %2$lld Miff e %3$lld locais de confiança"
+          }
+        }
+      }
+    },
+    "prem_fin_banner_payment": {
+      "extractionState": "manual",
+      "comment": "Arguments : 1 = nombre de Miffs, 2 = nombre de lieux de confiance de la formule gratuite. Bannière pendant une suspension de paiement.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn deine Zahlung nicht durchgeht, behält deine kostenlose Version nur %1$lld Miff und %2$lld vertraute Orte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If your payment doesn't go through, your free plan will keep only %1$lld Miff and %2$lld trusted places"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si tu pago no se completa, tu plan gratuito solo conservará %1$lld Miff y %2$lld lugares de confianza"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si ton paiement ne passe pas, ta formule gratuite ne gardera que %1$lld Miff et %2$lld lieux de confiance"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se il pagamento non va a buon fine, il tuo piano gratuito manterrà solo %1$lld Miff e %2$lld luoghi di fiducia"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se o teu pagamento não for concluído, o teu plano gratuito só manterá %1$lld Miff e %2$lld locais de confiança"
+          }
+        }
+      }
+    },
+    "prem_fin_banner_ended": {
+      "extractionState": "manual",
+      "comment": "Arguments : 1 = date de suppression (format long du système), 2 = nombre de Miffs, 3 = nombre de lieux de confiance. Bannière après la fin confirmée.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ab dem %1$@ behält deine kostenlose Version nur %2$lld Miff und %3$lld vertraute Orte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From %1$@ on, your free plan keeps only %2$lld Miff and %3$lld trusted places"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A partir del %1$@, tu plan gratuito solo conserva %2$lld Miff y %3$lld lugares de confianza"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À partir du %1$@, ta formule gratuite ne garde que %2$lld Miff et %3$lld lieux de confiance"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A partire dal giorno %1$@, il tuo piano gratuito mantiene solo %2$lld Miff e %3$lld luoghi di fiducia"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A partir de %1$@, o teu plano gratuito só mantém %2$lld Miff e %3$lld locais de confiança"
+          }
+        }
+      }
+    },
+    "prem_fin_banner_ended_nodate": {
+      "extractionState": "manual",
+      "comment": "Arguments : 1 = nombre de Miffs, 2 = nombre de lieux de confiance. Même bannière sans date (date passée ou inconnue : jamais une date passée).",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine kostenlose Version behält nur %1$lld Miff und %2$lld vertraute Orte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your free plan keeps only %1$lld Miff and %2$lld trusted places"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu plan gratuito solo conserva %1$lld Miff y %2$lld lugares de confianza"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta formule gratuite ne garde que %1$lld Miff et %2$lld lieux de confiance"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo piano gratuito mantiene solo %1$lld Miff e %2$lld luoghi di fiducia"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu plano gratuito só mantém %1$lld Miff e %2$lld locais de confiança"
+          }
+        }
+      }
+    },
+    "prem_fin_banner_action": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ansehen, was sich ändert"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See what changes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver qué cambia"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir ce qui change"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vedi cosa cambia"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver o que muda"
+          }
+        }
+      }
+    },
+    "prem_fin_banner_close": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schließen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiudi"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fechar"
+          }
+        }
+      }
+    },
+    "prem_fin_screen_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was gelöscht wird"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What will be deleted"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que se eliminará"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qui sera supprimé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cosa verrà eliminato"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que será eliminado"
+          }
+        }
+      }
+    },
+    "prem_fin_intro_date": {
+      "extractionState": "manual",
+      "comment": "Arguments : 1 = date, 2 = nombre de Miffs, 3 = nombre de lieux de confiance. Introduction de l'écran « Ce qui sera supprimé », phase annulé.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine kostenlose Version umfasst %2$lld Miff und %3$lld vertraute Orte. Nach dem %1$@ wird alles, was darüber hinausgeht, gelöscht, beginnend mit dem Neuesten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The free plan includes %2$lld Miff and %3$lld trusted places. After %1$@, whatever goes beyond that will be deleted, starting with the most recent."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu plan gratuito incluye %2$lld Miff y %3$lld lugares de confianza. Después del %1$@, lo que exceda se eliminará, empezando por lo más reciente."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta formule gratuite comprend %2$lld Miff et %3$lld lieux de confiance. Après le %1$@, ce qui dépasse sera supprimé, en commençant par les plus récents."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo piano gratuito comprende %2$lld Miff e %3$lld luoghi di fiducia. Dopo il giorno %1$@, ciò che supera questi limiti verrà eliminato, a partire dagli elementi più recenti."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu plano gratuito inclui %2$lld Miff e %3$lld locais de confiança. Depois de %1$@, o que ultrapassar será eliminado, começando pelo mais recente."
+          }
+        }
+      }
+    },
+    "prem_fin_intro_payment": {
+      "extractionState": "manual",
+      "comment": "Arguments : 1 = nombre de Miffs, 2 = nombre de lieux de confiance. Introduction, phase paiement.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine kostenlose Version umfasst %1$lld Miff und %2$lld vertraute Orte. Wenn dein Abonnement endet, wird alles, was darüber hinausgeht, gelöscht, beginnend mit dem Neuesten. Nichts ändert sich, wenn deine Zahlung beglichen ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The free plan includes %1$lld Miff and %2$lld trusted places. If your subscription stops, whatever goes beyond that will be deleted, starting with the most recent. Nothing changes if your payment is settled."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu plan gratuito incluye %1$lld Miff y %2$lld lugares de confianza. Si tu suscripción se detiene, lo que exceda se eliminará, empezando por lo más reciente. No cambia nada si tu pago se regulariza."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta formule gratuite comprend %1$lld Miff et %2$lld lieux de confiance. Si ton abonnement s'arrête, ce qui dépasse sera supprimé, en commençant par les plus récents. Rien ne change si ton paiement est réglé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo piano gratuito comprende %1$lld Miff e %2$lld luoghi di fiducia. Se il tuo abbonamento si interrompe, ciò che supera questi limiti verrà eliminato, a partire dagli elementi più recenti. Non cambia nulla se il pagamento viene regolarizzato."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O teu plano gratuito inclui %1$lld Miff e %2$lld locais de confiança. Se a tua subscrição parar, o que ultrapassar será eliminado, começando pelo mais recente. Nada muda se o teu pagamento for regularizado."
+          }
+        }
+      }
+    },
+    "prem_fin_intro_ended": {
+      "extractionState": "manual",
+      "comment": "Argument : la date de suppression (format long du système). Introduction, phase terminé.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Miff+-Abonnement ist beendet. Ab dem %1$@ wird alles, was über die kostenlose Version hinausgeht, gelöscht, beginnend mit dem Neuesten. Wenn du Miff+ vorher wieder aufnimmst, wird nichts gelöscht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Miff+ subscription has ended. From %1$@ on, whatever goes beyond the free plan will be deleted, starting with the most recent. If you resume Miff+ before then, nothing is deleted."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu suscripción de Miff+ ha terminado. A partir del %1$@, lo que exceda del plan gratuito se eliminará, empezando por lo más reciente. Si retomas Miff+ antes, no se elimina nada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton abonnement Miff+ est terminé. À partir du %1$@, ce qui dépasse la formule gratuite sera supprimé, en commençant par les plus récents. Si tu reprends Miff+ avant, rien n'est supprimé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo abbonamento Miff+ è terminato. A partire dal giorno %1$@, ciò che supera il piano gratuito verrà eliminato, a partire dagli elementi più recenti. Se riprendi Miff+ prima, non viene eliminato nulla."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tua subscrição Miff+ terminou. A partir de %1$@, o que ultrapassar o plano gratuito será eliminado, começando pelo mais recente. Se retomares a Miff+ antes, nada é eliminado."
+          }
+        }
+      }
+    },
+    "prem_fin_intro_ended_nodate": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Miff+-Abonnement ist beendet. Was über die kostenlose Version hinausgeht, wird in Kürze gelöscht, beginnend mit dem Neuesten. Wenn du Miff+ vorher wieder aufnimmst, wird nichts gelöscht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Miff+ subscription has ended. Whatever goes beyond the free plan will be deleted soon, starting with the most recent. If you resume Miff+ before then, nothing is deleted."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu suscripción de Miff+ ha terminado. Lo que exceda del plan gratuito se eliminará próximamente, empezando por lo más reciente. Si retomas Miff+ antes, no se elimina nada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton abonnement Miff+ est terminé. Ce qui dépasse la formule gratuite sera supprimé prochainement, en commençant par les plus récents. Si tu reprends Miff+ avant, rien n'est supprimé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo abbonamento Miff+ è terminato. Ciò che supera il piano gratuito verrà eliminato a breve, a partire dagli elementi più recenti. Se riprendi Miff+ prima, non viene eliminato nulla."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tua subscrição Miff+ terminou. O que ultrapassar o plano gratuito será eliminado em breve, começando pelo mais recente. Se retomares a Miff+ antes, nada é eliminado."
+          }
+        }
+      }
+    },
+    "prem_fin_keep_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was du behältst"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you keep"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que conservas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce que tu gardes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cosa mantieni"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que manténs"
+          }
+        }
+      }
+    },
+    "prem_fin_miffs_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Betroffene Miffs"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miffs affected"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miffs afectadas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miffs concernées"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miff coinvolte"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miffs afetadas"
+          }
+        }
+      }
+    },
+    "prem_fin_kept_created": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von dir erstellt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Created by you"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creada por ti"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créée par toi"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creata da te"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criada por ti"
+          }
+        }
+      }
+    },
+    "prem_fin_kept_joined": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beigetreten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joined"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te uniste a ella"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rejointe"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne fai parte"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entraste nela"
+          }
+        }
+      }
+    },
+    "prem_fin_row_created_alone": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von dir erstellt: wird gelöscht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Created by you: deleted"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creada por ti: se elimina"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créée par toi : supprimée"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creata da te: viene eliminata"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criada por ti: eliminada"
+          }
+        }
+      }
+    },
+    "prem_fin_row_joined": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beigetreten: du verlässt sie, für die anderen wird nichts gelöscht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joined: you'll leave it, nothing is deleted for the others"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te uniste a ella: saldrás de ella, no se elimina nada para los demás"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rejointe : tu la quitteras, rien n'est supprimé pour les autres"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne fai parte: la lascerai, non viene eliminato nulla per gli altri"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entraste nela: vais sair, nada é eliminado para os outros"
+          }
+        }
+      }
+    },
+    "prem_fin_places_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Betroffene vertraute Orte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trusted places affected"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lugares de confianza afectados"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lieux de confiance concernés"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luoghi di fiducia coinvolti"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locais de confiança afetados"
+          }
+        }
+      }
+    },
+    "prem_fin_danger_row": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gefahrenzone: gehört zu Miff+"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Danger zone: part of Miff+"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zona de peligro: forma parte de Miff+"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zone de danger : fait partie de Miff+"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zona di pericolo: fa parte di Miff+"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zona de perigo: faz parte da Miff+"
+          }
+        }
+      }
+    },
+    "prem_fin_cta_stay": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei Miff+ bleiben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stay on Miff+"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguir con Miff+"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rester sur Miff+"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resta su Miff+"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ficar na Miff+"
+          }
+        }
+      }
+    },
+    "prem_fin_cta_stay_hint": {
+      "extractionState": "manual",
+      "comment": "Sous le bouton « Rester sur Miff+ » ; ouvre la page de gestion de l'abonnement du store.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das öffnet die Seite deines Abonnements: Dort kannst du die Verlängerung wieder aktivieren."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This opens your subscription page, where you can turn renewal back on."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se abre la página de tu suscripción: ahí podrás reactivar la renovación."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cela ouvre la page de ton abonnement : tu pourras y réactiver le renouvellement."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si apre la pagina del tuo abbonamento: lì potrai riattivare il rinnovo."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre a página da tua subscrição: aí podes reativar a renovação."
+          }
+        }
+      }
+    },
+    "prem_fin_cta_payment": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meine Zahlung aktualisieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update my payment"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizar mi pago"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre à jour mon paiement"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiorna il mio pagamento"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualizar o meu pagamento"
+          }
+        }
+      }
+    },
+    "prem_fin_manual_note": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Zugang wurde vom Miff-Team gewährt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This access was granted by the Miff team."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este acceso lo concedió el equipo de Miff."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet accès a été accordé par l'équipe Miff."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo accesso è stato concesso dal team di Miff."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este acesso foi concedido pela equipa da Miff."
+          }
+        }
+      }
+    },
+    "prem_fin_empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es wird nichts gelöscht: Was du hast, passt in die kostenlose Version."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing will be deleted: what you have fits in the free plan."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se eliminará nada: lo que tienes cabe en el plan gratuito."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien ne sera supprimé : ce que tu as rentre dans la formule gratuite."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non verrà eliminato nulla: ciò che hai rientra nel piano gratuito."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada será eliminado: o que tens cabe no plano gratuito."
+          }
+        }
+      }
+    },
+    "prem_fin_cached": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuletzt bekannte Informationen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last known information"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Última información conocida"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dernières informations connues"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ultime informazioni note"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Últimas informações conhecidas"
+          }
+        }
+      }
+    },
+    "prem_fin_unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wir können diese Liste gerade nicht lesen. Versuch es in einem Moment noch einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We can't read this list right now. Please try again in a moment."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No podemos leer esta lista por ahora. Inténtalo de nuevo en un momento."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de lire cette liste pour le moment. Réessaie dans un instant."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al momento non riusciamo a leggere questo elenco. Riprova tra un momento."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De momento não conseguimos ler esta lista. Tenta novamente daqui a pouco."
+          }
+        }
+      }
+    },
+    "prem_fin_row_created": {
+      "extractionState": "manual",
+      "comment": "Pluriel sur le nombre d'AUTRES membres qui n'auront plus accès à la Miff créée par la personne (le singulier ne cite pas le nombre).",
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Von dir erstellt: wird gelöscht, das andere Mitglied hat dann keinen Zugriff mehr"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Von dir erstellt: wird gelöscht, die anderen %1$lld Mitglieder haben dann keinen Zugriff mehr"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Created by you: deleted, its other member will no longer have access"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Created by you: deleted, its %1$lld other members will no longer have access"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Creada por ti: se elimina, su otro miembro dejará de tener acceso"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Creada por ti: se elimina, sus otros %1$lld miembros dejarán de tener acceso"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Creada por ti: se elimina, sus otros %1$lld miembros dejarán de tener acceso"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Créée par toi : supprimée, son autre membre n'y aura plus accès"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Créée par toi : supprimée, ses %1$lld autres membres n'y auront plus accès"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Créée par toi : supprimée, ses %1$lld autres membres n'y auront plus accès"
+                }
+              }
+            }
+          }
+        },
+        "it": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Creata da te: viene eliminata, l'altro membro non avrà più accesso"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Creata da te: viene eliminata, gli altri %1$lld membri non avranno più accesso"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Creata da te: viene eliminata, gli altri %1$lld membri non avranno più accesso"
+                }
+              }
+            }
+          }
+        },
+        "pt": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Criada por ti: eliminada, o outro membro deixará de ter acesso"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Criada por ti: eliminada, os outros %1$lld membros deixarão de ter acesso"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Criada por ti: eliminada, os outros %1$lld membros deixarão de ter acesso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "prem_fin_row_places": {
+      "extractionState": "manual",
+      "comment": "Pluriel : nombre de lieux de confiance d'une Miff créée par la personne (jamais montré pour une Miff rejointe).",
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld vertrauter Ort"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld vertraute Orte"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld trusted place"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld trusted places"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld lugar de confianza"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld lugares de confianza"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld lugares de confianza"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld lieu de confiance"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld lieux de confiance"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld lieux de confiance"
+                }
+              }
+            }
+          }
+        },
+        "it": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld luogo di fiducia"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld luoghi di fiducia"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld luoghi di fiducia"
+                }
+              }
+            }
+          }
+        },
+        "pt": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld local de confiança"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld locais de confiança"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%1$lld locais de confiança"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "version": "1.0"

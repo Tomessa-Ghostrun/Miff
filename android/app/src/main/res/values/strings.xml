@@ -1481,6 +1481,42 @@
     <string name="settings_subscription_resume">Get Miff+ again</string>
     <string name="settings_subscription_unreadable">We couldn\'t read your subscription right now. Please try again in a moment.</string>
     <string name="settings_subscription_refresh_failed">We couldn\'t refresh your subscription right now. Please try again in a moment.</string>
+
+    <!-- PREM-FIN (docs/tickets/prem-fin-v2.md): banner for the end of a subscription and the screen "What will be deleted". %1$s = date in the long format of the system; the numbers of the free plan (Miffs, places) are parameters. -->
+    <string name="prem_fin_banner_date">After %1$s, your free plan keeps %2$d Miff and %3$d trusted places</string>
+    <string name="prem_fin_banner_payment">If your payment doesn\'t go through, your free plan will keep only %1$d Miff and %2$d trusted places</string>
+    <string name="prem_fin_banner_ended">From %1$s on, your free plan keeps only %2$d Miff and %3$d trusted places</string>
+    <string name="prem_fin_banner_ended_nodate">Your free plan keeps only %1$d Miff and %2$d trusted places</string>
+    <string name="prem_fin_banner_action">See what changes</string>
+    <string name="prem_fin_banner_close">Close</string>
+    <string name="prem_fin_screen_title">What will be deleted</string>
+    <string name="prem_fin_intro_date">The free plan includes %2$d Miff and %3$d trusted places. After %1$s, whatever goes beyond that will be deleted, starting with the most recent.</string>
+    <string name="prem_fin_intro_payment">The free plan includes %1$d Miff and %2$d trusted places. If your subscription stops, whatever goes beyond that will be deleted, starting with the most recent. Nothing changes if your payment is settled.</string>
+    <string name="prem_fin_intro_ended">Your Miff+ subscription has ended. From %1$s on, whatever goes beyond the free plan will be deleted, starting with the most recent. If you resume Miff+ before then, nothing is deleted.</string>
+    <string name="prem_fin_intro_ended_nodate">Your Miff+ subscription has ended. Whatever goes beyond the free plan will be deleted soon, starting with the most recent. If you resume Miff+ before then, nothing is deleted.</string>
+    <string name="prem_fin_keep_title">What you keep</string>
+    <string name="prem_fin_miffs_title">Miffs affected</string>
+    <string name="prem_fin_kept_created">Created by you</string>
+    <string name="prem_fin_kept_joined">Joined</string>
+    <plurals name="prem_fin_row_created">
+        <item quantity="one">Created by you: deleted, its other member will no longer have access</item>
+        <item quantity="other">Created by you: deleted, its %1$d other members will no longer have access</item>
+    </plurals>
+    <string name="prem_fin_row_created_alone">Created by you: deleted</string>
+    <string name="prem_fin_row_joined">Joined: you\'ll leave it, nothing is deleted for the others</string>
+    <plurals name="prem_fin_row_places">
+        <item quantity="one">%1$d trusted place</item>
+        <item quantity="other">%1$d trusted places</item>
+    </plurals>
+    <string name="prem_fin_places_title">Trusted places affected</string>
+    <string name="prem_fin_danger_row">Danger zone: part of Miff+</string>
+    <string name="prem_fin_cta_stay">Stay on Miff+</string>
+    <string name="prem_fin_cta_stay_hint">This opens your subscription page, where you can turn renewal back on.</string>
+    <string name="prem_fin_cta_payment">Update my payment</string>
+    <string name="prem_fin_manual_note">This access was granted by the Miff team.</string>
+    <string name="prem_fin_empty">Nothing will be deleted: what you have fits in the free plan.</string>
+    <string name="prem_fin_cached">Last known information</string>
+    <string name="prem_fin_unavailable">We can\'t read this list right now. Please try again in a moment.</string>
     <string name="settings_subscription_other_store">Your subscription was taken out in the App Store: you can manage it in your Apple ID settings.</string>
     <string name="settings_subscription_test_note">Test purchase: no real payment.</string>
 </resources>
