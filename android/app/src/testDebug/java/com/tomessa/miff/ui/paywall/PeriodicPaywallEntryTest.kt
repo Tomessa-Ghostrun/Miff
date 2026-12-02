@@ -138,6 +138,12 @@ class PeriodicPaywallEntryTest {
     @Test
     fun theAbonnementScreen_resetsTheCounter() = everyEntryResetsTheCounter(PaywallReason.SUBSCRIPTION)
 
+    // SET-BANNER (SB16): the Miff+ banner of the Settings opens the offer with the reason SUBSCRIPTION (same route as the "Abonnement" line), so the counter goes back to zero
+    // and the session counts as "offer already shown", with no change to the rules.
+    @Test
+    fun theMiffPlusBannerOfTheSettings_resetsTheCounter_withTheSubscriptionReason() =
+        everyEntryResetsTheCounter(PaywallReason.SUBSCRIPTION)
+
     @Test
     fun thePeriodicOffer_resetsTheCounter() = everyEntryResetsTheCounter(PaywallReason.PERIODIC)
 

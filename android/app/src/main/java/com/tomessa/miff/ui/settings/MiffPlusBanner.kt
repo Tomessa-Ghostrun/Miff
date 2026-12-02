@@ -1,0 +1,172 @@
+package com.tomessa.miff.ui.settings
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.tomessa.miff.R
+import com.tomessa.miff.domain.subscription.MiffPlusBannerVariant
+import com.tomessa.miff.ui.splash.ReduceMotion
+import com.tomessa.miff.ui.theme.ShadowDefault
+import com.tomessa.miff.ui.theme.ShapeMd
+import com.tomessa.miff.ui.theme.Spacing
+import com.tomessa.miff.ui.theme.colorActionPrimary
+import com.tomessa.miff.ui.theme.colorActionPrimaryTint20
+import com.tomessa.miff.ui.theme.colorActionPrimaryTint5
+import com.tomessa.miff.ui.theme.colorBgSurface
+import com.tomessa.miff.ui.theme.colorTextDescription
+import com.tomessa.miff.ui.theme.colorTextForm
+import com.tomessa.miff.ui.theme.miffShadow
+import com.tomessa.miff.ui.theme.textBodyBold16
+import com.tomessa.miff.ui.theme.textBodyRegular14
+
+/** What the Settings draw for the banner: which wording, and what a tap does (the existing offer, reason "Abonnement"). Null = no banner. */
+class MiffPlusBannerEntry(
+    val variant: MiffPlusBannerVariant,
+    val onOpen: () -> Unit,
+)
+
+/** Test tag of the card (the interface test finds it; the screen reader never reads it). */
+const val MIFF_PLUS_BANNER_TAG = "settings_miff_plus_banner"
+
+private const val FADE_MILLIS = 200
+
+/**
+ * The Miff+ banner, the LAST element of the scrolling content of the Settings (ticket reglages-banniere-miff-plus.md, D1; fiche design/screens/reglages-banniere.md).
+ *
+ * - It fades in (200 ms; instantly when the person asked the system for no animation) and no place is kept for it before: nothing above it moves.
+ * - It can be touched only once fully shown (no ghost touch on a half-transparent card, R5).
+ * - Same fade out when the right is confirmed (a purchase).
+ * - 32 dp under the last row (more than between two rows, so that it is not taken for one more row), 8 dp more at the bottom (the scaffold adds the safe areas).
+ */
+@Composable
+internal fun MiffPlusBannerSlot(entry: MiffPlusBannerEntry?) {
+    val context = LocalContext.current
+    val reduceMotion = remember(context) { ReduceMotion.isRequested(context) }
+    // Kept while the card fades out (the entry itself is already null by then).
+    var last by remember { mutableStateOf(entry) }
+    if (entry != null) last = entry
+    AnimatedVisibility(
+        visible = entry != null,
+        enter = if (reduceMotion) EnterTransition.None else fadeIn(tween(FADE_MILLIS)),
+        exit = if (reduceMotion) ExitTransition.None else fadeOut(tween(FADE_MILLIS)),
+    ) {
+        val settled =
+            transition.currentState == EnterExitState.Visible && transition.targetState == EnterExitState.Visible
+        last?.let { shown ->
+            Box(modifier = Modifier.padding(top = Spacing.xl, bottom = Spacing.s)) {
+                MiffPlusBannerCard(variant = shown.variant, enabled = settled, onClick = shown.onOpen)
+            }
+        }
+    }
+}
+
+/** The card: one element for the screen reader (a button named "title, text"), the whole surface touchable, 72 dp high at least. */
+@Composable
+internal fun MiffPlusBannerCard(
+    variant: MiffPlusBannerVariant,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    val title =
+        stringResource(
+            if (variant ==
+                MiffPlusBannerVariant.COMING_SOON
+            ) {
+                R.string.settings_banner_soon_title
+            } else {
+                R.string.settings_banner_title
+            },
+        )
+    val body =
+        stringResource(
+            if (variant ==
+                MiffPlusBannerVariant.COMING_SOON
+            ) {
+                R.string.settings_banner_soon_body
+            } else {
+                R.string.settings_banner_body
+            },
+        )
+    val actionLabel = stringResource(R.string.settings_banner_action_a11y)
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val focused by interaction.collectIsFocusedAsState()
+    Row(
+        modifier =
+            Modifier
+                .testTag(MIFF_PLUS_BANNER_TAG)
+                .fillMaxWidth()
+                // The outline of the card is not drawn (border/default is too pale to carry it): the white surface on the canvas and the shadow do.
+                .miffShadow(ShadowDefault, ShapeMd)
+                .clip(ShapeMd)
+                .background(if (pressed) colorActionPrimaryTint5 else colorBgSurface)
+                .heightIn(min = BannerMinHeight)
+                .then(if (focused) Modifier.border(2.dp, colorActionPrimary, ShapeMd) else Modifier)
+                .clickable(
+                    interactionSource = interaction,
+                    indication = LocalIndication.current,
+                    enabled = enabled,
+                    onClickLabel = actionLabel,
+                    role = Role.Button,
+                    onClick = onClick,
+                ).semantics(mergeDescendants = true) {}
+                .padding(Spacing.m),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+    ) {
+        // Provisional "+" (the same as the Abonnement row): the icon is to be given by the PM (fiche, section 7).
+        Box(
+            modifier = Modifier.size(Spacing.sectionIconBox).background(colorActionPrimaryTint20, ShapeMd),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(painter = painterResource(R.drawable.ic_add), contentDescription = null, tint = colorActionPrimary)
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = title, style = textBodyBold16, color = colorTextForm)
+            Text(text = body, style = textBodyRegular14, color = colorTextDescription)
+        }
+        Icon(
+            painter = painterResource(R.drawable.ic_chevron_end),
+            contentDescription = null,
+            tint = colorTextDescription,
+        )
+    }
+}
+
+private val BannerMinHeight = 72.dp

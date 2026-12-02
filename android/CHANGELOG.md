@@ -2,6 +2,26 @@
 
 Format : une entrée par fonctionnalité livrée, la plus récente en haut. Les choix "économiques" (contournements pour rester gratuit) y sont documentés avec leur limite et le signal de bascule.
 
+## [0.62.0] - 2026-12-02 : bannière Miff+ tout en bas de Réglages pour les personnes sans Miff+ (SET-BANNER-A)
+
+Ticket `docs/tickets/reglages-banniere-miff-plus.md` (critères SB1 à SB26, défauts D1 à D17 validés par le PM le 2026-12-01), fiche design `design/screens/reglages-banniere.md`. Branche `android/reglages-banniere`. **Numéro de version provisoire** (au-dessus de la 0.61.4 ; le PM renumérote à la fusion, d'autant que PREM-FIN Android avance en parallèle). **Coût ajouté : 0 €** (aucun service, aucune dépendance, aucune écriture).
+
+### Ajouté
+- **Une carte « Découvre Miff+ »** (ou **« Miff+ arrive bientôt »** quand l'achat est éteint, `BuildConfig.PREMIUM_PURCHASE`) en **dernier élément du contenu qui défile** de Réglages, sous « À propos et aide » (32 dp d'écart, marge de sécurité du bas inchangée). Toute la carte est un bouton avec un chevron ; aucun prix, aucun essai, aucun chiffre ; **non fermable**. Au toucher : le **paywall existant**, raison « Abonnement » (même route que la ligne Abonnement : croix après 3 s, mêmes événements Analytics `paywall_shown` / `paywall_dismissed` avec `trigger = subscription`, compteur du paywall périodique remis à zéro par le branchement `onDisplayed` existant, **aucun nouvel événement**). Aucune phrase de contexte n'existe pour cette raison dans l'écran livré (la raison ne sert qu'au déclencheur Analytics) : rien à ajouter.
+- **Règle de visibilité** pure et testée état par état (`domain/subscription/MiffPlusBanner.kt`) : visible seulement dans les Réglages complets, si la formule venue du **serveur** est « sans Miff+ » (jamais pendant le chargement, ni hors connexion avec une formule venue du cache), et, achat allumé, si l'abonnement n'est ni suspendu (`on_hold`) ni remboursé (`revoked`). Masquée pour essai, actif, annulé non expiré, grâce, accordé à la main valide, autre store ; visible pour expiré, accord manuel terminé. Réglages restreints : jamais. Le fait « veille PREM-FIN en cours » est prévu (faux tant que PREM-FIN n'est pas livré).
+- **Lectures** : achat éteint = **aucune de plus** (la formule vient de la liste des Miffs déjà lue). Achat allumé = **une** lecture de `entitlements/{uid}` depuis le serveur à l'ouverture de Réglages (pour distinguer suspendu / remboursé d'un compte gratuit), jamais en boucle, **aucune écriture**. Rien n'est gardé sur le téléphone.
+- **Disparition dès que le droit est confirmé** : la liste des Miffs est remise à jour tout de suite à chaque achat ou restauration, la carte disparaît sans relancer l'écran.
+- **Apparition en fondu de 200 ms** (instantanée si les animations sont supprimées), sans place réservée avant, **touchable seulement une fois entièrement affichée**.
+- **Interrupteur** `MiffPlusBannerDefaults.ENABLED` (une ligne, sans réglage distant) pour éteindre la bannière partout.
+- **Textes** : cinq clés `settings_banner_*` en **fr, en, es, it, pt (Portugal), de** (tutoiement). **es, it, pt, de non relus par un natif** ; l'allemand reprend le brouillon de la fiche design (« vertrauenswürdige Orte », alors que le glossaire G47 dit « vertraute Orte » : à trancher).
+- **Accessibilité** : un seul élément, rôle bouton, nom « titre, texte », action étiquetée par `settings_banner_action_a11y`, cible de 72 dp au moins, texte sans limite de lignes (grande police), anneau de focus 2 dp, ondulation et fond teinté à l'appui.
+
+### Modifié (décisions remplacées ou reformulées)
+- La règle « aucune bannière Premium dans Réglages » (`feed-profil-reglages.md` A4 et B5) est remplacée ; **AP1** devient « dernière ligne **de la liste** » (la bannière est une carte qui la suit). Commentaires de `SettingsScreens.kt`, test `AboutRuleTest` et KDoc de `SettingsScreensTest` adaptés ; documents alignés (`reglages-a-propos.md`, `paywall-periodique.md` §15, `paywall-v2.md` §6.2, `docs/contracts/i18n-keys.md`).
+
+### Tests
+- `MiffPlusBannerRulesTest` (table complète des états, interrupteur, rien de stocké, aucun chiffre ni prix dans les six langues), `MiffPlusBannerViewModelTest` (0 lecture achat éteint, 1 lecture achat allumé, lecture échouée), `MiffPlusBannerTest` (interface : dernier élément, variantes, un appui, bouton unique, 48 dp, police à 200 %, disparition, rien ne bouge au-dessus), `MiffPlusBannerWiringTest` (câblage : Réglages restreints sans bannière, raison « Abonnement », aucun événement), `PeriodicPaywallEntryTest` (le compteur repart à zéro).
+
 ## [0.61.4] - 2026-11-28 : nettoyage commun Android + iOS des clés de texte du paywall devenues inutilisées (PR iOS `ios/nettoyage-paywall`)
 
 **Numéro de version provisoire** (au-dessus de la 0.61.3 ; le PM renumérote à la fusion). **Aucun changement visible, aucun nouveau texte, coût ajouté : 0 €.** Recette PM non requise. La PR porte la branche iOS parce que le contrôle de parité exige de retirer ces clés des deux plateformes en même temps (suite de la section « Non fait » de la 0.61.3).

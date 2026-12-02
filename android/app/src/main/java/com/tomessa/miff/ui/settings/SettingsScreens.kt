@@ -203,15 +203,19 @@ private val RowMinHeight = Spacing.minTouchTarget + Spacing.l
 
 /**
  * Settings list (mockup "reglages", ticket ONB-3a, criterion A4): My information, My account, Language, Notifications (NOTIF-2A: it revises decision
- * Q6, because reminders now exist), Privacy (ONB-3b), and "À propos et aide" LAST (decision of the PM, 2026-11-13). Nothing else: no Premium banner or price on the list itself, no "Supprimer mon
- * compte" line (it lives INSIDE "Mon compte").
+ * Q6, because reminders now exist), Privacy (ONB-3b), and "À propos et aide" as the LAST LINE of the list (decision of the PM, 2026-11-13). Nothing else in the list: no price, no "Supprimer mon
+ * compte" line (it lives INSIDE "Mon compte"). The ONLY thing that may follow the last line is the Miff+ banner ([banner], ticket reglages-banniere-miff-plus.md, decision of the PM of
+ * 2026-12-01, which replaces the old "no Premium banner in the Settings" rule A4/B5 of feed-profil-reglages.md): a card, not a line, as the LAST element of the scrolling content.
  *
  * RESTRICTED list (decision of the PM, 2026-11-07, for a person with no Miff yet): [onOpenMyInfo] and [onOpenLanguage] are null and their
  * rows are not drawn; only "Mon compte", "Confidentialité" and "À propos et aide" remain. [onOpenSubscription] is never given there.
  *
  * The "Abonnement" line (ticket ABO-1, mockup "reglages -2") is drawn ONLY when [onOpenSubscription] is given: for everybody when the
  * purchase is switched on (BuildConfig.PREMIUM_PURCHASE, SRV-8A), otherwise only for an ACTIVE Miff+ account whose status was read when
- * the screen opened. When it is null (and in the restricted list) there is no line, no banner, no price, nothing about a subscription.
+ * the screen opened. When it is null (and in the restricted list) there is no line and no price.
+ *
+ * The banner ([banner]) is given ONLY by the full Settings route, once the plan is confirmed by the server and the person has no Miff+ (see `MiffPlusBannerRules`); null in every other case
+ * and always in the restricted list: nothing is drawn, nothing is reserved.
  */
 @Composable
 fun SettingsScreen(
@@ -225,6 +229,8 @@ fun SettingsScreen(
     /** NOTIF-2A: Settings > Notifications. Null in the RESTRICTED list of a person with no Miff (nothing to notify without a Miff): the row is not drawn. */
     onOpenNotifications: (() -> Unit)? = null,
     onOpenSubscription: (() -> Unit)? = null,
+    /** The Miff+ banner, under the last line (null = none). Never given in the restricted list. */
+    banner: MiffPlusBannerEntry? = null,
 ) {
     SettingsScaffold(title = stringResource(R.string.settings_title), onBack = onBack) {
         if (onOpenMyInfo != null) {
@@ -275,13 +281,15 @@ fun SettingsScreen(
         InternalDestinations.SettingsEntry { title, subtitle, onClick ->
             SettingsRow(icon = R.drawable.ic_settings, title = title, subtitle = subtitle, onClick = onClick)
         }
-        // The LAST line, even in the test builds that have the diagnostic line above (ticket reglages-a-propos.md, criterion AP1).
+        // The LAST LINE of the list, even in the test builds that have the diagnostic line above (ticket reglages-a-propos.md, criterion AP1: the banner below is a card, not a line).
         SettingsRow(
             icon = R.drawable.ic_loc_info,
             title = stringResource(R.string.about_title),
             subtitle = stringResource(R.string.about_row_subtitle),
             onClick = onOpenAbout,
         )
+        // The LAST element of the scrolling content (SET-BANNER, D1), after "À propos et aide".
+        MiffPlusBannerSlot(banner)
     }
 }
 
