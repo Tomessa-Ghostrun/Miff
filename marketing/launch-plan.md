@@ -15,9 +15,9 @@ Ce plan date du 2026-11-07. Plusieurs de ses hypothèses sont **dépassées** ; 
 | Point du plan | Ce qui est vrai au 2026-12-01 |
 |---|---|
 | Phase 1 « test fermé » obligatoire de 12 testeurs / 14 jours (§4) | **Ne s'applique pas** : le compte Google Play du PM a été créé vers le 27/04/2023 (avant le 13/11/2023) et la console propose « Create new release » en production ; le PM a confirmé l'accès à la production. Les pistes interne (0.61.2) et fermée « Miff Beta » (0.59.0) existent déjà |
-| « Miff+ non actif, aucune mention » (§1, §4 phase 4) | Miff+ est **vendu** : l'achat Android est validé (2026-12-01) et l'offre périodique est active. La fiche Google Play le cite sobrement, **sans prix, sans pourcentage, sans « essai gratuit »** |
-| « Notifications non actives » | Une notification facultative « {Prénom} a donné des nouvelles » existe ; l'alerte « Je suis en danger » n'est **pas** dans le build de distribution tant que le drapeau est éteint |
-| Phase 0 « pages légales en ligne » | **Faite** (version 1.3, site `miff-3d283.web.app`) ; **reste** : la page d'accueil dit encore « Bientôt sur iPhone et Android », et la vague légale pour Miff+ n'est pas publiée (décision du PM : une seule vague finale, risque assumé) |
+| « Miff+ non actif, aucune mention » (§1, §4 phase 4) | Miff+ est **vendu** : l'achat Android est validé (2026-12-01) et l'offre périodique est active. **Décision du PM du 2026-12-02 : la fiche Google Play ne le cite pas** (ni Miff+, ni zones de danger comme argument), et jamais de prix, de pourcentage ni d'« essai gratuit » dans les contenus publics |
+| « Notifications non actives » | Une notification facultative « {Prénom} a donné des nouvelles » existe ; **l'alerte « Je suis en danger » sera ALLUMÉE en production** (décision du PM du 2026-12-02) : la fiche la cite sobrement, avec « Miff n'est pas un service d'urgence », jamais en titre ni en capture principale |
+| Phase 0 « pages légales en ligne » | **Faite** (version 1.3, site `miff-3d283.web.app`) ; **reste** : la page d'accueil dit encore « Bientôt sur iPhone et Android », et la vague légale (Miff+, compteur du paywall, alerte) n'est pas publiée : **décision du PM du 2026-12-02 : elle est publiée AVANT la mise en production, l'app d'abord** (dépendance bloquante) |
 | Lancement simultané iOS + Android | **Android d'abord** (consigne du 2026-12-01) ; la fiche App Store reste un **brouillon** (`store-listing-ios.md`, bandeau en tête) |
 
 **Plan de lancement Android, sans budget**
