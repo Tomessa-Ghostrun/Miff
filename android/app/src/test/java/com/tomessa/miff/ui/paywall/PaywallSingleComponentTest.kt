@@ -33,7 +33,13 @@ class PaywallSingleComponentTest {
         val users = sources().filter { it.readText().contains("PlacePaywallRoute") }.map { relative(it) }.sorted()
         assertEquals(
             "a new entry of the offer must be listed here, and covered by PaywallEntryPointsTest",
-            listOf("ui/main/MainShell.kt", "ui/place/PlaceNavigation.kt", "ui/profile/MiffCarousel.kt"),
+            // ui/settings/MiffPlusBanner.kt: the tap of the Miff+ banner of the Settings (SET-BANNER, reason "Abonnement"), covered by `entry_theMiffPlusBannerOfTheSettings_theReasonAbonnement`.
+            listOf(
+                "ui/main/MainShell.kt",
+                "ui/place/PlaceNavigation.kt",
+                "ui/profile/MiffCarousel.kt",
+                "ui/settings/MiffPlusBanner.kt",
+            ),
             users,
         )
     }
