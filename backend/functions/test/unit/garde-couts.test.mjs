@@ -157,8 +157,8 @@ test('code : serviceAccount accepté seulement avec un nom de compte dédié exp
   for (const { f, texte } of sources) assert.deepEqual(problemesServiceAccount(code(texte)), [], f);
 });
 
-test('fonctions exportées = la liste décidée par les tickets : `notifierAlerte` (AD-B2), `notifierUpdate` (SRV-4B) et les cinq fonctions du premium réel (SRV-7) ; en ajouter une exige de modifier ce test, en PR (`ping`, retirée, ne doit pas revenir)', () => {
-  assert.deepEqual(Object.keys(exportees).sort(), ['notifierAlerte', 'notifierUpdate', 'preparerAchat', 'recevoirNotificationsApple', 'recevoirNotificationsGooglePlay', 'supprimerDonneesAbonnement', 'synchroniserAchat']);
+test('fonctions exportées = la liste décidée par les tickets : `notifierAlerte` (AD-B2), `notifierUpdate` (SRV-4B) les cinq fonctions du premium réel (SRV-7) et `purgerExcedents` (PREM-FIN-B v2, la seule fonction planifiée) ; en ajouter une exige de modifier ce test, en PR (`ping`, retirée, ne doit pas revenir)', () => {
+  assert.deepEqual(Object.keys(exportees).sort(), ['notifierAlerte', 'notifierUpdate', 'preparerAchat', 'purgerExcedents', 'recevoirNotificationsApple', 'recevoirNotificationsGooglePlay', 'supprimerDonneesAbonnement', 'synchroniserAchat']);
 });
 
 test('identité : AUCUNE fonction ne peut tourner avec l\'identité par défaut du projet (compte Compute) ; toutes exigent un compte dédié DU PROJET Miff', () => {
@@ -199,6 +199,8 @@ test('comptes de service : le compte de service est écrit en littéral dans le 
     'supprimerDonneesAbonnement.ts': facturation,
     'recevoirNotificationsGooglePlay.ts': facturation,
     'recevoirNotificationsApple.ts': facturation,
+    // PREM-FIN-B v2 : UN compte dédié `prem-fin-sync` pour l'unique fonction planifiée (aucune fonction appelable).
+    'purgerExcedents.ts': 'serviceAccount: "prem-fin-sync@miff-3d283.iam.gserviceaccount.com"',
   };
   for (const { f, texte } of sources) {
     const m = code(texte).match(/\bserviceAccount\s*:\s*"([^"]+)"/g) ?? [];
@@ -241,12 +243,54 @@ test("notifierAlerte : ne lit que status, startedAt, expiresAt et endedAt du doc
   assert.doesNotMatch(traitement, /\/alerts|alerts\//, "alerteTraitement.ts ne touche pas à miffs/{id}/alerts/");
 });
 
-test("notifierAlerte : AUCUNE fonction planifiée ni minuteur : l'expiration à 7 jours n'envoie rien (aucun déclencheur « schedule »), et jamais de notification de fin à l'expiration", () => {
+test("PREM-FIN-B v2 : UNE SEULE fonction planifiée (`purgerExcedents`), rien d'autre ne l'est ; l'expiration d'une alerte (7 jours) n'envoie toujours rien (aucun déclencheur « schedule » dans les fonctions de notification)", () => {
   for (const { f, texte } of sources) {
-    assert.doesNotMatch(code(texte), /onSchedule|scheduleTrigger|pubsub\.schedule/, `${f} : aucune fonction planifiée (SRV-6 n'est pas décidée)`);
+    // `onSchedule` n'apparaît que dans le fichier de la fonction planifiée ; jamais l'ancienne forme (Pub/Sub 1re génération).
+    if (!['purgerExcedents.ts', 'options.ts'].includes(nomDe(f))) assert.doesNotMatch(code(texte), /onSchedule|scheduleTrigger/, `${f} : aucune autre fonction planifiée (liste FONCTIONS_PLANIFIEES_AUTORISEES de options.ts)`);
+    assert.doesNotMatch(code(texte), /pubsub\.schedule/, f);
   }
-  const exportsSchedule = Object.values(exportees).filter((fn) => fn.__endpoint?.scheduleTrigger);
-  assert.deepEqual(exportsSchedule, []);
+  const planifiees = Object.entries(exportees).filter(([, fn]) => fn.__endpoint?.scheduleTrigger).map(([nom]) => nom);
+  assert.deepEqual(planifiees, ['purgerExcedents']);
+  const { FONCTIONS_PLANIFIEES_AUTORISEES } = require('../../lib/options.js');
+  assert.deepEqual(FONCTIONS_PLANIFIEES_AUTORISEES, ['purgerExcedents']);
+  const e = exportees.purgerExcedents.__endpoint;
+  assert.deepEqual(problemesDeGardeFous('purgerExcedents', e), []);
+  assert.equal(e.scheduleTrigger.schedule, '0 4 * * *');
+  assert.equal(e.scheduleTrigger.timeZone, 'Europe/Paris');
+  assert.ok(!e.scheduleTrigger.retryConfig?.retryCount, 'aucune nouvelle tentative automatique : le lendemain reprend');
+  assert.equal(e.maxInstances, 1, 'jamais deux purges en meme temps');
+  assert.equal(e.availableMemoryMb, 256);
+  assert.equal(e.timeoutSeconds, 60);
+  assert.ok(!e.minInstances);
+  assert.equal(e.serviceAccountEmail, 'prem-fin-sync@miff-3d283.iam.gserviceaccount.com');
+  assert.equal(require('../../lib/options.js').COMPTE_SERVICE_PURGE, e.serviceAccountEmail);
+  assert.ok(!e.callableTrigger && !e.httpsTrigger && !e.eventTrigger, "aucun point d'entrée appelable depuis Internet");
+  assert.ok(!e.secretEnvironmentVariables?.length, 'aucun secret');
+  assert.equal(e.platform, 'gcfv2');
+  assert.deepEqual(e.region, ['europe-west9']);
+});
+
+test("PREM-FIN-B v2 : le détecteur refuse toute AUTRE fonction planifiée, y compris avec les bons réglages, et toute fonction planifiée avec reprise automatique", () => {
+  const planifiee = { ...bonEndpoint(), callableTrigger: undefined, scheduleTrigger: { schedule: '0 4 * * *' } };
+  assert.deepEqual(problemesDeGardeFous('purgerExcedents', planifiee), [], 'la fonction autorisée passe');
+  assert.notDeepEqual(problemesDeGardeFous('autreFonction', planifiee), [], 'une autre fonction planifiée est refusée');
+  assert.notDeepEqual(problemesDeGardeFous('purgerExcedentsBis', planifiee), []);
+  assert.notDeepEqual(problemesDeGardeFous('purgerExcedents', { ...planifiee, scheduleTrigger: { schedule: '0 4 * * *', retryConfig: { retryCount: 3 } } }), [], 'reprise automatique refusée');
+  assert.notDeepEqual(problemesDeGardeFous('purgerExcedents', { ...planifiee, maxInstances: 50 }), []);
+  assert.notDeepEqual(problemesDeGardeFous('purgerExcedents', { ...planifiee, serviceAccountEmail: undefined }), [], 'identité par défaut refusée');
+  assert.notDeepEqual(problemesDeGardeFous('purgerExcedents', { ...planifiee, serviceAccountEmail: 'prem-fin-sync@ghostrun-app.iam.gserviceaccount.com' }), [], 'compte de Ghostrun refusé');
+});
+
+test("PREM-FIN-B v2 : aucune fonction APPELABLE ni HTTP n'est ajoutée par la fin d'abonnement ; `entitlements` n'est JAMAIS écrit par la suppression des excédents", () => {
+  const appelables = Object.entries(exportees).filter(([, fn]) => fn.__endpoint?.callableTrigger).map(([nom]) => nom).sort();
+  assert.deepEqual(appelables, ['preparerAchat', 'supprimerDonneesAbonnement', 'synchroniserAchat']);
+  for (const nom of ['excedentPurge.ts', 'purgerExcedents.ts', 'excedentRegles.ts', 'excedentChemins.ts']) {
+    const c = code(sources.find((s) => nomDe(s.f) === nom).texte);
+    assert.doesNotMatch(c, /(set|update|delete|create)\(\s*(refAcces|db\.doc\(cheminAcces)/, `${nom} : lecture seule de l'accès`);
+    assert.doesNotMatch(c, /\bonCall\b|appelable\(/, nom);
+  }
+  // Aucune entrée d'un client : la fonction planifiée n'a aucun paramètre de requête.
+  assert.doesNotMatch(code(sources.find((s) => nomDe(s.f) === 'purgerExcedents.ts').texte), /\b(req|requete|request|evenement)\b/);
 });
 
 test('notifierUpdate : n\'écrit jamais dans photos/ (pas de boucle sur elle-même) et ne lit que createdAt de la photo', () => {
@@ -305,6 +349,15 @@ test('M8 : chemins Firestore touchés par les fonctions = liste fermée ; écrit
     // SRV-7 : écritures du premium réel, TOUTES dans achatTraitement.ts (liste figée, dans l'ordre du fichier) : preparerAchat (set du compte), reserverSynchro (update ou set du compte),
     // appliquer (message traité, compte créé, achat, acces), supprimerDonneesAbonnement (lot : suppression du compte, des achats, mise à jour de l'accès).
     else if (nomDe(f) === 'achatTraitement.ts') assert.deepEqual(ecritures, ['.set(', '.update(', '.set(', '.set(', '.set(', '.set(', '.set(', '.batch(', '.delete(', '.delete(', '.update('], f);
+    // PREM-FIN-B v2 : la suppression des excédents est TOUTE dans excedentPurge.ts (jamais ailleurs) ; ses écritures sont : pierre tombale (set), suppressions (documents d'une Miff, fiches,
+    // lieux, code, par lots), mise à jour du compteur des demandes de lieu. Jamais `entitlements` (testé plus haut), jamais `bulkWriter` ni `recursiveDelete` (suppression non bornée).
+    else if (nomDe(f) === 'excedentPurge.ts') {
+      for (const e of ecritures) assert.ok(['.set(', '.update(', '.delete(', '.batch('].includes(e), `${f} : écriture inattendue ${e}`);
+      assert.ok(ecritures.includes('.delete(') && ecritures.includes('.set(') && ecritures.includes('.batch('));
+      assert.equal((code(texte).match(/\btx\.set\(/g) ?? []).length, 1, 'une seule création dans Firestore : la pierre tombale');
+      assert.match(code(texte), /tx\.set\(refTombe, \{ deletedAt: ts\(maintenant\), nettoye: false \}\);/);
+      assert.match(code(texte), /refTombe\.update\(\{ nettoye: true \}\);/);
+    }
     // Ces fichiers n'ont que des `.set(`/`.update(` qui ne sont PAS Firestore (Map.set, empreinte .update, en-tête de réponse HTTP) : prouvé par l'absence de tout accès à Firestore.
     else if (['achatApple.ts', 'achatRegles.ts', 'jetonsGoogle.ts', 'recevoirNotificationsApple.ts'].includes(nomDe(f))) {
       assert.doesNotMatch(code(texte), /firebase-admin|\.doc\(|\.collection\(|runTransaction|getFirestore/, `${f} : aucun accès à Firestore`);

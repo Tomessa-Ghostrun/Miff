@@ -637,3 +637,105 @@ App Store Connect > l'app Miff > **Informations sur l'app** > **Notifications du
 - **Révocation / remboursement par le serveur** : jamais (voir `docs/tickets/premium-achat-reel.md`, écart motivé avec le §6.5).
 - **Partage en famille (Apple) / bibliothèque familiale (Google)** : une transaction partagée est refusée (`partage_famille`), décision Q6.
 - **Dépendances ajoutées par SRV-7** (versions exactes, `package-lock.json`) : la bibliothèque **officielle** d'Apple `@apple/app-store-server-library` 3.1.0 (dépôt `apple/app-store-server-library-node`, licence MIT ; elle apporte `jsonwebtoken`, `jsrsasign`, `node-fetch`, `base64url`, soit **18 paquets de plus**) et `google-auth-library` 11.3.4 (déjà présente dans l'arbre de `firebase-admin`, simplement épinglée). **Aucun script d'installation de plus** (seuls `@firebase/util` et `protobufjs` en ont, comme avant : §9 bis) ; `npm audit` : 0 vulnérabilité connue le 2026-11-21. À relire à chaque PR Dependabot de ces paquets (ils vérifient des signatures de paiement).
+
+---
+
+## 13. Fin d'abonnement Miff+ (PREM-FIN-B v2) : une fonction planifiée, un compte de service, Cloud Scheduler
+
+Ticket : `docs/tickets/prem-fin-v2.md` (§5, §9, §11). Modèle de données : `backend/data-model.md` §2.26. **État : code écrit et testé, NON DÉPLOYÉ.** Aucun compte, aucune clé, aucune API n'a été créé ou activé par un agent ; **toutes les étapes ci-dessous sont à faire par le PM**, qui tape lui-même chaque commande (jamais la CI, jamais un agent), **sur « oui » écrit après CI verte et revue de sécurité**.
+
+### 13.1 Ce que ça fait (en clair)
+
+Une fois par jour (4 h, heure de Paris), le serveur regarde les abonnements Miff+ **terminés depuis au moins 7 jours et depuis moins de 21 jours (7 + une fenêtre de 14 jours : un compte non traité à temps n'est plus examiné)** (fin **confirmée par le store**, ou accès accordé à la main dont la date est passée) et supprime ce qui dépasse la formule gratuite (1 Miff, 3 lieux de confiance, aucune zone de danger) : on garde la Miff dont la personne est membre depuis le plus longtemps et ses 3 lieux de confiance les plus anciens ; les plus récents sont supprimés d'abord. **Jamais** pendant un abonnement annulé encore actif, une période de grâce, une suspension de paiement, ni si une alerte « Je suis en danger » est en cours (report au lendemain). Aucune application ne peut l'appeler : c'est la **seule fonction planifiée** du projet et elle n'a aucun point d'entrée. **Tant que l'interrupteur n'est pas posé (§13.5), elle ne supprime RIEN** : elle calcule et écrit dans les journaux ce qu'elle aurait fait.
+
+| Fonction | Déclencheur | Limites (vérifiées par `garde-couts.test.mjs`) |
+|---|---|---|
+| `purgerExcedents` | **Planifié** : tous les jours à 4 h, fuseau `Europe/Paris` (tâche Cloud Scheduler `firebase-schedule-purgerExcedents-europe-west9`, créée par le déploiement) | région `europe-west9`, 2e génération, **1 instance au plus**, 256 Mio, **60 s** (la boucle s'arrête d'elle-même vers 45 s), 0 instance permanente, **aucune nouvelle tentative automatique**, compte `prem-fin-sync@miff-3d283.iam.gserviceaccount.com` **sans clé ni secret**, 10 Miffs au plus par exécution |
+
+### 13.2 L'ordre complet
+
+| # | Action du PM | Bloquant pour |
+|---|---|---|
+| 1 | Vérifier combien de tâches Cloud Scheduler existent déjà sur ton **compte de facturation** (§13.3) | savoir si la tâche coûte 0 ou environ 0,10 $ par mois |
+| 2 | Créer le compte de service `prem-fin-sync` + 2 rôles (§13.4) | le déploiement |
+| 3 | Déployer (§13.6), **API Cloud Scheduler** comprise | tout le reste |
+| 4 | Laisser tourner **à blanc** quelques jours, lire les journaux (§13.7) | la mise en service |
+| 5 | Poser l'interrupteur `purgeExcedents` (§13.5) | la suppression réelle |
+| 6 | **Avant l'ouverture publique des achats** : les apps (bannière, écran) publiées (gate du ticket §11) | l'ouverture des achats |
+
+### 13.3 Cloud Scheduler : l'API et le quota gratuit
+
+- **API** : « Cloud Scheduler API » (`cloudscheduler.googleapis.com`). Le déploiement d'une fonction planifiée **l'active normalement tout seul** (la CLI le fait pour toi et l'affiche) ; si la CLI répond qu'elle ne peut pas, active-la ici : https://console.cloud.google.com/apis/library/cloudscheduler.googleapis.com (projet **`miff-3d283`** en haut de la page). Activer une API ne coûte rien en soi.
+- **Création de la tâche** : par le déploiement (nom ci-dessus, région `europe-west9`, déclenchement à `0 4 * * *`, fuseau `Europe/Paris`). Que la région `europe-west9` soit acceptée par Cloud Scheduler et qu'un « App Engine » du projet soit exigé : **non vérifié** ; si la commande répond une erreur qui en parle, **ne force rien**, copie le message à Claude (repli : choisir une autre région pour cette seule tâche, par une petite PR).
+- **Qui appelle la fonction** : la tâche s'authentifie avec l'identité **`prem-fin-sync`** (celle de la fonction) ; la CLI pose elle-même le droit `Cloud Run Invoker` sur **ce seul service** (`purgerexcedents`) : **tu n'as rien à faire**, et **personne d'autre** ne doit l'avoir. Vérification : Cloud Run > `purgerexcedents` > Sécurité : **« Authentification requise »** (jamais « Autoriser l'accès non authentifié »).
+- **Quota gratuit** : **3 tâches gratuites par compte de facturation**, puis environ **0,10 $ par tâche et par mois** (`docs/dev/etude-serveur-notifications-premium.md` §2, vérifié à l'époque). **Question pour toi** : combien de tâches planifiées existent déjà sur le compte de facturation du projet Miff (Ghostrun peut en partager un) ? Console > Cloud Scheduler dans **chaque** projet rattaché au même compte de facturation. Au pire : 0,10 $ par mois.
+
+### 13.4 Étape 2 : le compte de service `prem-fin-sync` (sans clé) et ses rôles
+
+Même procédure que le §1.4 (étapes A à C), avec ces valeurs :
+- **Nom** : `prem-fin-sync` (adresse complète `prem-fin-sync@miff-3d283.iam.gserviceaccount.com`, écrite dans le code : une autre adresse serait refusée par les tests). Description : `Fonction planifiée purgerExcedents : lit et supprime des données Firestore à la fin d'un abonnement Miff+`.
+- **Ne crée aucune clé** (onglet « Clés » vide). Si on te propose de télécharger un fichier `.json`, **refuse**.
+- **Rôles de projet : exactement ces 2** (IAM > Accorder l'accès) :
+
+| Rôle | À quoi il sert |
+|---|---|
+| **Utilisateur Cloud Datastore** (`roles/datastore.user`) | lire et supprimer dans Firestore (accès de l'Admin SDK). **Attention** : un compte de service ignore les règles de sécurité, donc ce rôle donne accès à **toute** la base (positions comprises) : c'est le prix d'une suppression faite par le serveur ; réduit par un code court, **aucune entrée venue d'un client**, des relectures avant chaque suppression, des tests et une limite de travail par exécution (risque R3 du ticket) |
+| **Rédacteur de journaux** (`roles/logging.logWriter`) | écrire ses journaux (codes fixes, sans donnée personnelle) |
+
+**Pas** de rôle Eventarc (aucun déclencheur d'événement), **pas** de rôle FCM. **Jamais** Éditeur, Propriétaire, Administrateur, ni `Cloud Run Invoker` au niveau du projet.
+- **Donne-toi** le rôle « Utilisateur du compte de service » sur ce compte (étape C du §1.4) : sans lui, le déploiement échoue.
+
+### 13.5 L'interrupteur de mise en service (`purgeExcedents`)
+
+La fonction est **déployée éteinte** : tant que le champ ci-dessous n'est pas un booléen `true`, elle **calcule et journalise sans rien supprimer**. Console Firebase (projet **Miff**) > Firestore > collection **`billingConfig`** > document **`options`** (il existe peut-être déjà pour `acceptTest` : **ne touche pas** aux autres champs) > ajouter le champ **`purgeExcedents`**, type **booléen**, valeur **`true`** (un texte « true » ne compte pas). Effet à la **prochaine exécution** (4 h). **Pour l'arrêter** : valeur `false` ou suppression du champ (immédiat pour l'exécution suivante). Les apps n'ont aucun accès à ce document.
+
+**À faire AVANT de l'allumer** : lire les journaux (§13.7) pendant quelques jours : la ligne `excedent.bilan` doit montrer un nombre de comptes concernés (`nombre`) **cohérent** avec ce que tu attends. **Attention testeurs ET comptes de test** : tout accès Miff+ dont la fin est confirmée depuis **7 à 21 jours** et qui a plus d'une Miff ou plus de 3 lieux sera concerné **dès l'allumage** : accès accordés à la main (prolonge la date : `docs/dev/premium-manuel.md`), **mais aussi achats de test ou bac à sable des stores** (testeurs de licence Google, bac à sable Apple, TestFlight : leurs abonnements de test expirent en quelques minutes ou jours et laissent un accès `expired` ou `revoked`). **Leurs Miffs en trop seront supprimées 7 jours après l'expiration, dès l'allumage.** Avant d'allumer, regarde le nombre `nombre` de `excedent.bilan` : s'il est plus grand que prévu, ce sont probablement des comptes de test. **Risque assumé** : un accès resté `active` avec une date passée, **jamais confirmé par le store**, n'est **jamais** purgé (la fonction préfère ne rien supprimer).
+
+### 13.6 Étape 3 : le déploiement
+
+**Prérequis** : §13.4 faite, §2 (checklist) vérifiée, **PR fusionnée, CI verte, revue de sécurité faite, « oui » écrit** pour ce commit, alerte de budget en place (§1.1), plafond de dépense (§1.2). **Aucune règle Firestore, aucun index** n'est modifié : **ne déploie ni `firestore:rules` ni `firestore:indexes`** pour cette fonctionnalité.
+
+```bash
+cd C:\dev\miff-deploy\backend
+npm ci
+npx firebase deploy --only functions:purgerExcedents --project miff-3d283 --dry-run
+```
+Si l'essai à blanc réussit, relance **la même commande sans `--dry-run`**. (`--only functions:purgerExcedents` ne touche aucune autre fonction.) Réponses aux questions possibles : voir le §3 ; **une demande de suppression de fonctions absentes du code : réponds NON** (sauf retrait voulu de `purgerExcedents`, §13.8). Aucune question ne doit parler d'instances minimales (sinon, annule). La CLI doit annoncer la création d'une tâche Cloud Scheduler.
+
+### 13.7 Vérifications après le déploiement et journaux
+
+| # | Vérification | Où | OK si |
+|---|---|---|---|
+| 1 | La fonction est en ligne | Firebase > Functions, ou `npx firebase functions:list --project miff-3d283` | `purgerExcedents`, **europe-west9**, 2e génération, Node.js 24, déclencheur **planifié** |
+| 2 | Limites et compte | détail de la fonction | instances maximales **1**, mémoire **256 Mio**, délai **60 s**, minimales **0**, compte **`prem-fin-sync@miff-3d283…`** (jamais « Compute Engine default ») |
+| 3 | La tâche | Console > Cloud Scheduler | `firebase-schedule-purgerExcedents-europe-west9`, `0 4 * * *`, Europe/Paris, état **Activé** |
+| 4 | Exposition | Cloud Run > `purgerexcedents` > Sécurité | **Authentification requise** ; invoker : `prem-fin-sync` seulement |
+| 5 | Aucune clé | page du compte `prem-fin-sync` > Clés | vide |
+| 6 | Essai manuel (à blanc) | Cloud Scheduler > la tâche > **Forcer l'exécution** | journal `excedent.bilan` avec `resultat: ok`, **aucune suppression** (interrupteur éteint) |
+| 7 | Journaux sans donnée personnelle | Firebase > Functions > Journaux | seulement des codes `excedent.*`, jamais d'identifiant de compte, de Miff, de lieu ni de nom |
+| 8 | Pas de dépense | Facturation > Rapports (le lendemain) | 0 € (ou environ 0,10 $ si le quota Scheduler est épuisé) |
+
+| Code | Veut dire | Si ça se répète |
+|---|---|---|
+| `excedent.bilan` | fin d'exécution : `examines` (accès examinés), `nombre` (comptes avec un excédent éligible), `purges` (Miffs supprimées ou quittées), `ecartes` (reports et annulations), `lectures`, `ecritures`, `dureeMs` | rien |
+| `excedent.a_blanc` + `motif: desactive` | l'interrupteur est éteint : `nombre` comptes AURAIENT été traités | normal tant que §13.5 n'est pas faite |
+| `excedent.reporte` + `motif: alerte_en_cours` | une alerte « Je suis en danger » est en cours : suppression reportée | normal (au plus ~7 jours) |
+| `excedent.arriere` (`nombre`) | des suppressions éligibles n'ont pas été traitées faute de budget (10 Miffs / 45 s) | **plusieurs jours de suite** : passer à une exécution toutes les 6 heures (petite PR : `schedule`) |
+| `excedent.erreur` | erreur inattendue (aucun détail dans le journal) | copier à Claude ; le lendemain reprend |
+
+### 13.8 L'arrêter rapidement et retour arrière
+
+| Besoin | Action | Délai |
+|---|---|---|
+| **Plus aucune suppression** (le plus rapide, à privilégier) | interrupteur `purgeExcedents` à `false` ou supprimé (§13.5) | à la prochaine exécution ; pour l'immédiat, suspendre la tâche ci-dessous |
+| **Suspendre la tâche** | Console > Cloud Scheduler > la tâche > **Mettre en pause** (ou `gcloud scheduler jobs pause firebase-schedule-purgerExcedents-europe-west9 --location=europe-west9 --project=miff-3d283`) | immédiat |
+| **Supprimer la fonction** | `npx firebase functions:delete purgerExcedents --region europe-west9 --project miff-3d283` (relire le nom avant de confirmer ; la tâche Cloud Scheduler est supprimée avec elle) | 1 à 2 minutes |
+| **Retour arrière du code** | Redéployer le commit précédent **ne retire pas** `purgerExcedents` tant que la commande ne cible que d'autres fonctions (`--only functions:nom1,functions:nom2`). Si tu redéploies **toutes** les fonctions (`--only functions`) depuis un commit qui **ne contient plus** `purgerExcedents`, la CLI propose de **supprimer** les fonctions absentes du code : réponds **OUI seulement si tu veux vraiment retirer `purgerExcedents`** (elle disparaît avec sa tâche Cloud Scheduler) ; réponds **NON** si ce retour arrière n'a **aucun rapport** (par exemple une autre fonction) : elle reste alors en ligne. Dans le doute, ne redéploie qu'une fonction à la fois avec `--only functions:nom`. Aucun document n'est créé par cette fonction, rien à nettoyer | quelques minutes |
+| **Ce qui est supprimé ne revient pas** | une Miff supprimée ne se restaure pas (pas de sauvegarde, §10) : d'où l'exécution à blanc d'abord et l'interrupteur | — |
+
+### 13.9 Ce qui N'EST PAS fait (et pourquoi)
+
+- **Aucune fonction appelable** : les apps calculent l'excédent localement (cas de test communs `docs/contracts/prem-fin-excedent-cas.json`) ; le serveur recalcule toujours avant de supprimer.
+- **Aucune règle Firestore modifiée, aucun index, aucun document nouveau, aucune règle TTL nouvelle.**
+- **Aucune notification** (décision du PM) : risque « suppression par surprise » assumé (ticket R1), borné par la fin confirmée, le délai de 7 jours et la bannière.
+- **Aucun secret, aucune clé.**

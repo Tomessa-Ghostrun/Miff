@@ -11,7 +11,9 @@ const require = createRequire(import.meta.url);
 const A = require('../../lib/achatApple.js');
 const racines = require('../../lib/appleRacines.js');
 
-const T = new Date('2026-12-01T12:00:00Z');
+// Horloge du test : les certificats de test sont fabriques A L'EXECUTION (validite : a partir de maintenant, 365 jours). Une date fixe passee les rendrait « pas encore valides »
+// (le test echouait des le lendemain de la date choisie, 2026-12-02) : on prend donc une heure dans le futur proche.
+const T = new Date(Date.now() + 3_600_000);
 const ID_ORIGINE = '2000000123456789';
 const ID_APP = 1234567890;
 const raison = async (fn) => {

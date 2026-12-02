@@ -63,6 +63,8 @@ test('surface : fonctions déclenchées par un événement (aucun point d\'entr�
   assert.deepEqual(parType('eventTrigger'), ['notifierAlerte', 'notifierUpdate', 'recevoirNotificationsGooglePlay']);
   assert.deepEqual(parType('callableTrigger'), ['preparerAchat', 'supprimerDonneesAbonnement', 'synchroniserAchat']);
   assert.deepEqual(parType('httpsTrigger'), ['recevoirNotificationsApple']);
+  // PREM-FIN-B v2 : UNE fonction planifiee (jamais appelable depuis un telephone : aucun point d'entree appelable de la fin d'abonnement).
+  assert.deepEqual(parType('scheduleTrigger'), ['purgerExcedents']);
 });
 
 test('`ping` (retirée), `notifierUpdate`, `notifierAlerte` et `recevoirNotificationsGooglePlay` (déclencheurs Firestore / Pub/Sub) ne répondent à aucune requête HTTP', async () => {

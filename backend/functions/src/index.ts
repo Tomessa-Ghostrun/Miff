@@ -23,3 +23,10 @@ export { recevoirNotificationsGooglePlay } from "./recevoirNotificationsGooglePl
 export { recevoirNotificationsApple } from "./recevoirNotificationsApple.js";
 /** `supprimerDonneesAbonnement` (appelable) : purge a la suppression du compte (identifiant d'achat, liens, droit inactif avec date de purge). */
 export { supprimerDonneesAbonnement } from "./supprimerDonneesAbonnement.js";
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Fin d'abonnement Miff+ (PREM-FIN-B v2, ticket docs/tickets/prem-fin-v2.md §11) : UNE fonction PLANIFIEE, UN compte de service dedie sans cle (`prem-fin-sync`), AUCUNE fonction appelable.
+// Elle n'ECRIT JAMAIS `entitlements` ; elle est la seule a supprimer des donnees pour la fin d'un abonnement.
+// ---------------------------------------------------------------------------------------------------------------------------------
+/** `purgerExcedents` (PLANIFIEE, 1 fois par jour) : supprime, a la fin confirmee d'un abonnement (+ 7 jours), ce qui depasse la formule gratuite (1 Miff, 3 lieux de confiance). */
+export { purgerExcedents } from "./purgerExcedents.js";

@@ -170,7 +170,8 @@ test("`entitlements` et les collections billing* : les chemins ne sont construit
   for (const { f, texte } of sources) {
     const c = code(texte);
     if (nomDe(f) !== 'achatChemins.ts') assert.doesNotMatch(c, /(entitlements|billingAccounts|billingPurchases|billingEvents|billingConfig)\//, `${f} : chemin construit hors achatChemins.ts`);
-    if (!['achatChemins.ts', 'achatTraitement.ts'].includes(nomDe(f))) assert.doesNotMatch(c, /\bcheminAcces\b/, `${f} : seul achatTraitement.ts ecrit l'acces`);
+    // PREM-FIN-B v2 : excedentPurge.ts LIT l'acces (fin d'abonnement) mais ne l'ecrit jamais (garde-couts.test.mjs : aucune ecriture sur refAcces ni cheminAcces).
+    if (!['achatChemins.ts', 'achatTraitement.ts', 'excedentPurge.ts'].includes(nomDe(f))) assert.doesNotMatch(c, /\bcheminAcces\b/, `${f} : seul achatTraitement.ts ecrit l'acces`);
   }
   const t = source('achatTraitement.ts');
   const docs = [...t.matchAll(/\bdb\.doc\(([^()]*(?:\([^()]*\))?[^()]*)\)/g)].map((m) => m[1].replace(/\(.*\)/, '()'));
