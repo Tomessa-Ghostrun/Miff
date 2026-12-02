@@ -8,6 +8,26 @@ Références : `positioning.md` (ton, vocabulaire, consentement), `store-listing
 
 ---
 
+## 0. Addendum du 2026-12-01 : Android d'abord, état réel (à lire avant le reste)
+
+Ce plan date du 2026-11-07. Plusieurs de ses hypothèses sont **dépassées** ; les sections suivantes sont conservées pour l'historique, **cet addendum prévaut**.
+
+| Point du plan | Ce qui est vrai au 2026-12-01 |
+|---|---|
+| Phase 1 « test fermé » obligatoire de 12 testeurs / 14 jours (§4) | **Ne s'applique pas** : le compte Google Play du PM a été créé vers le 27/04/2023 (avant le 13/11/2023) et la console propose « Create new release » en production ; le PM a confirmé l'accès à la production. Les pistes interne (0.61.2) et fermée « Miff Beta » (0.59.0) existent déjà |
+| « Miff+ non actif, aucune mention » (§1, §4 phase 4) | Miff+ est **vendu** : l'achat Android est validé (2026-12-01) et l'offre périodique est active. **Décision du PM du 2026-12-02 : la fiche Google Play ne le cite pas** (ni Miff+, ni zones de danger comme argument), et jamais de prix, de pourcentage ni d'« essai gratuit » dans les contenus publics |
+| « Notifications non actives » | Une notification facultative « {Prénom} a donné des nouvelles » existe ; **l'alerte « Je suis en danger » sera ALLUMÉE en production** (décision du PM du 2026-12-02) : la fiche la cite sobrement, avec « Miff n'est pas un service d'urgence », jamais en titre ni en capture principale |
+| Phase 0 « pages légales en ligne » | **Faite** (version 1.3, site `miff-3d283.web.app`) ; **reste** : la page d'accueil dit encore « Bientôt sur iPhone et Android », et la vague légale (Miff+, compteur du paywall, alerte) n'est pas publiée : **décision du PM du 2026-12-02 : elle est publiée AVANT la mise en production, l'app d'abord** (dépendance bloquante) |
+| Lancement simultané iOS + Android | **Android d'abord** (consigne du 2026-12-01) ; la fiche App Store reste un **brouillon** (`store-listing-ios.md`, bandeau en tête) |
+
+**Plan de lancement Android, sans budget**
+1. **J-14 à J0** : trancher les questions Q1 à Q14 de `store-listing-android.md` (§10) ; produire captures, image de présentation, vidéo de localisation, comptes de test ; corriger la page d'accueil ; bundle de production (achat allumé, `acceptTest=false`).
+2. **J0** : le PM envoie la release en production (déploiement progressif si la console le propose : **à vérifier**) ; **aucun lancement public annoncé avant l'acceptation par Google** (les délais de revue ne sont pas garantis ; une app avec localisation en arrière-plan est examinée plus attentivement).
+3. **J0 à J+7** : annonce organique aux proches et aux testeurs de la piste fermée, **par cercles** (l'effet de réseau reste la contrainte : une Miff seule est vide) ; réponses à chaque avis et e-mail ; message de partage du code à améliorer (`decisions-stores-avant-soumission.md` §10, toujours ouvert).
+4. **Messages clés** : « Des nouvelles de tes proches, sans les déranger. » ; « Tu choisis ce que tu partages, et tu peux arrêter à tout moment. » ; « Pas un suivi en direct. ».
+5. **Gratuit / payant** : rien de payant (aucune publicité, aucun influenceur rémunéré, aucun outil d'ASO payant) ; toute option payante reste à décider par le PM avec son coût et son alternative gratuite (voir §5, « Options payantes »).
+6. **Indicateurs** : voir §6 ; coûts Firebase (`docs/dev/surveillance-quotas.md`) à relire avant un pic de trafic.
+
 ## 1. Ce que le produit est aujourd'hui (et ce qu'on peut promettre)
 
 **Livré (recoupé le 2026-11-07 avec `docs/release/*`, `docs/legal/*` et le code de `main`, `8e87ebd`)** :

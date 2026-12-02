@@ -8,6 +8,15 @@ Ce brief dit **quoi montrer, dans quel ordre, avec quel message**. Il ne remplac
 
 ---
 
+## 0. Addendum du 2026-12-01 : Google Play d'abord (prévaut sur le reste en cas de différence)
+
+Le plan détaillé des 7 captures Google Play (écrans, légendes FR et EN, repères de maquettes), le brief de l'image de présentation et de l'icône sont dans **`store-listing-android.md` §7**. Points qui corrigent ce brief :
+- **Exigences Google relues le 2026-12-01** (page « Add preview assets ») : 2 à 8 captures téléphone ; chaque côté entre 320 et 3 840 px ; **le côté le plus long ne dépasse pas 2,3 fois le plus court** (le brief disait 2) ; 8 Mo au plus ; texte alternatif de 140 caractères. L'écran de l'OPPO Find X5 Lite (1 080 x 2 400, rapport environ 2,22) **passe donc sans cadrage** : à vérifier dans la console.
+- **Aucune capture réelle n'existe dans le dépôt** : `design/exports/*` contient des maquettes Figma, et `design/exports/play-store/` n'existe pas.
+- La photo « Donner des nouvelles » porte maintenant une **description facultative** (140 caractères, Android livré) : l'écran 6 la montre ; « sans texte » est faux depuis cette livraison.
+- **Aucune capture de l'offre Miff+ ni des zones de danger** (décision du PM du 2026-12-02) ; **aucune capture de l'alerte** par défaut (une capture secondaire au plus, avec « Miff n'est pas un service d'urgence », jamais en capture principale).
+- L'**icône 512 existe** (`design/assets/logo/android/play-store-icon-512.png`) ; l'image de présentation est à produire (fond bleu `#043CD1`, logo, « Des nouvelles, sans déranger. »).
+
 ## 1. Principes
 
 1. **Captures de l'app réelle**, pas de maquettes Figma présentées comme l'app. Google Play exige que captures et vidéo reflètent l'expérience réelle (page « Metadata policy », vérifiée le 2026-11-07) ; Apple a la même attente. On peut **encadrer** les captures (fond de couleur, légende), pas montrer des écrans qui n'existent pas.
