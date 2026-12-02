@@ -747,7 +747,9 @@ private fun MainNavigation(
         }
         // PREM-FIN: the screen "Ce qui sera supprimé" (opened by the banner of the Feed and of the Profile).
         // "Reprendre Miff+" opens the same offer as the Abonnement screen (reason SUBSCRIPTION).
-        premFinRoute(container, navController, onResume = { navController.open(PlacePaywallRoute.of(PaywallReason.SUBSCRIPTION)) })
+        premFinRoute(container, navController, onResume = {
+            navController.open(PlacePaywallRoute.of(PaywallReason.SUBSCRIPTION))
+        })
         composable<AlertSentRoute> { entry ->
             // ALERTE: the screen "Tes proches de la Miff {nom} viennent d'être avertis" (maquettes 03 and 06), without the tab bar. Only reachable with the function on.
             val route = entry.toRoute<AlertSentRoute>()
