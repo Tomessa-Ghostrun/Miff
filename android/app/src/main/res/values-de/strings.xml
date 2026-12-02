@@ -852,9 +852,9 @@
     <string name="settings_subscription_title">Abonnement</string>
     <string name="settings_subscription_subtitle">Dein Abonnement ansehen</string>
     <string name="settings_banner_title">Entdecke Miff+</string>
-    <string name="settings_banner_body">Unbegrenzt viele vertrauenswürdige Orte und Miffs sowie Gefahrenzonen.</string>
+    <string name="settings_banner_body">Unbegrenzt viele vertraute Orte und Miffs sowie Gefahrenzonen.</string>
     <string name="settings_banner_soon_title">Miff+ kommt bald</string>
-    <string name="settings_banner_soon_body">Unbegrenzt viele vertrauenswürdige Orte und Miffs sowie Gefahrenzonen. Das ist noch nicht geöffnet.</string>
+    <string name="settings_banner_soon_body">Unbegrenzt viele vertraute Orte und Miffs sowie Gefahrenzonen. Diese Option ist noch nicht verfügbar.</string>
     <string name="settings_banner_action_a11y">Vorstellung von Miff+ ansehen</string>
     <string name="settings_subscription_active_until">Aktiv bis %1$s</string>
     <string name="settings_subscription_source_manual">Vom Miff-Team gewährt</string>

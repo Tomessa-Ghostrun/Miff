@@ -39864,7 +39864,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unbegrenzt viele vertrauenswürdige Orte und Miffs sowie Gefahrenzonen."
+            "value": "Unbegrenzt viele vertraute Orte und Miffs sowie Gefahrenzonen."
           }
         },
         "en": {
@@ -39946,7 +39946,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unbegrenzt viele vertrauenswürdige Orte und Miffs sowie Gefahrenzonen. Das ist noch nicht geöffnet."
+            "value": "Unbegrenzt viele vertraute Orte und Miffs sowie Gefahrenzonen. Diese Option ist noch nicht verfügbar."
           }
         },
         "en": {
@@ -39958,7 +39958,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lugares de confianza y Miffs ilimitados, y zonas de peligro. Aún no está abierto."
+            "value": "Lugares de confianza y Miffs ilimitados, y zonas de peligro. Esta opción aún no está disponible."
           }
         },
         "fr": {
@@ -39970,13 +39970,13 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Luoghi di fiducia e Miff illimitati, e zone di pericolo. Non è ancora aperto."
+            "value": "Luoghi di fiducia e Miff illimitati, e zone di pericolo. Questa opzione non è ancora disponibile."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Locais de confiança e Miffs ilimitados, e zonas de perigo. Ainda não está aberto."
+            "value": "Locais de confiança e Miffs ilimitados, e zonas de perigo. Esta opção ainda não está disponível."
           }
         }
       }

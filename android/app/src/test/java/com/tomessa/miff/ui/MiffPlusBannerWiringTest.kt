@@ -46,11 +46,18 @@ class MiffPlusBannerWiringTest {
     fun aTapOpensTheExistingOffer_withTheReasonAbonnement_andNothingElse() {
         val block = routeBlock("SettingsRoute")
         // Same route, same reason as the line "Abonnement": the close cross after 3 s, `paywall_shown`/`paywall_dismissed` with trigger `subscription`, and the periodic counter
-        // reset (`onDisplayed`) all come with it; the single top navigation (`open`) gives one display for two quick taps.
+        // reset (`onDisplayed`) all come with it; the single top navigation gives one display for two quick taps. The tap itself is `NavController.openMiffPlusOffer()`, pressed for
+        // real in `PeriodicPaywallEntryTest` (the real banner, the real offer route).
         assertTrue(
             Regex(
-                """navController\.open\(PlacePaywallRoute\.of\(PaywallReason\.SUBSCRIPTION\)\)""",
+                """MiffPlusBannerEntry\(variant\)\s*\{\s*navController\.openMiffPlusOffer\(\)\s*\}""",
             ).containsMatchIn(block),
+        )
+        val helper = code("ui/settings/MiffPlusBanner.kt")
+        assertTrue(
+            Regex(
+                """navigate\(PlacePaywallRoute\.of\(PaywallReason\.SUBSCRIPTION\)\)\s*\{\s*launchSingleTop\s*=\s*true\s*\}""",
+            ).containsMatchIn(helper),
         )
         assertFalse("no analytics call of its own", Regex("""(?i)analytics|tracker|track\(""").containsMatchIn(block))
         assertFalse(

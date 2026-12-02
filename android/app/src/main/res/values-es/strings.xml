@@ -859,7 +859,7 @@
     <string name="settings_banner_title">Descubre Miff+</string>
     <string name="settings_banner_body">Lugares de confianza y Miffs ilimitados, y zonas de peligro.</string>
     <string name="settings_banner_soon_title">Miff+ llega pronto</string>
-    <string name="settings_banner_soon_body">Lugares de confianza y Miffs ilimitados, y zonas de peligro. Aún no está abierto.</string>
+    <string name="settings_banner_soon_body">Lugares de confianza y Miffs ilimitados, y zonas de peligro. Esta opción aún no está disponible.</string>
     <string name="settings_banner_action_a11y">Ver la presentación de Miff+</string>
     <string name="settings_subscription_active_until">Activa hasta el %1$s</string>
     <string name="settings_subscription_source_manual">Concedida por el equipo de Miff</string>

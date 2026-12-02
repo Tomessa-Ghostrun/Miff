@@ -39,8 +39,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
 import com.tomessa.miff.R
+import com.tomessa.miff.domain.place.PaywallReason
 import com.tomessa.miff.domain.subscription.MiffPlusBannerVariant
+import com.tomessa.miff.ui.place.PlacePaywallRoute
 import com.tomessa.miff.ui.splash.ReduceMotion
 import com.tomessa.miff.ui.theme.ShadowDefault
 import com.tomessa.miff.ui.theme.ShapeMd
@@ -60,6 +63,16 @@ class MiffPlusBannerEntry(
     val variant: MiffPlusBannerVariant,
     val onOpen: () -> Unit,
 )
+
+/**
+ * What a tap on the banner does: opens THE offer (the single route of every entry) with the reason "Abonnement", like the line of the same name. `launchSingleTop`: two quick taps open ONE display.
+ * Kept here (not inlined in the Settings route) so that a test can press the real banner and watch the real offer open.
+ */
+fun NavController.openMiffPlusOffer() =
+    navigate(PlacePaywallRoute.of(PaywallReason.SUBSCRIPTION)) {
+        launchSingleTop =
+            true
+    }
 
 /** Test tag of the card (the interface test finds it; the screen reader never reads it). */
 const val MIFF_PLUS_BANNER_TAG = "settings_miff_plus_banner"

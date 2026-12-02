@@ -168,6 +168,7 @@ import com.tomessa.miff.ui.settings.SubscriptionRowViewModel
 import com.tomessa.miff.ui.settings.SubscriptionScreen
 import com.tomessa.miff.ui.settings.SubscriptionViewModel
 import com.tomessa.miff.ui.settings.miffPlusBannerFor
+import com.tomessa.miff.ui.settings.openMiffPlusOffer
 import com.tomessa.miff.ui.settings.rememberLocationPrivacy
 import com.tomessa.miff.ui.theme.Spacing
 import com.tomessa.miff.ui.timeshare.TimeShareSection
@@ -802,9 +803,7 @@ private fun MainNavigation(
                 onOpenSubscription = if (subscriptionVisible) ({ navController.open(SubscriptionRoute) }) else null,
                 banner =
                     bannerVariant?.let { variant ->
-                        MiffPlusBannerEntry(
-                            variant,
-                        ) { navController.open(PlacePaywallRoute.of(PaywallReason.SUBSCRIPTION)) }
+                        MiffPlusBannerEntry(variant) { navController.openMiffPlusOffer() }
                     },
             )
         }
