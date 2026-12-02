@@ -20,6 +20,8 @@ export const MOTIFS = [
   "entree_invalide", "jeton_invalide", "signature_invalide", "achat_inconnu", "produit_inconnu", "autre_package", "deja_lie", "limite_frequence",
   "partage_famille", "test_refuse", "non_configure", "acces_refuse", "indisponible", "reponse_invalide", "ancien", "type_ignore", "test_notification", "compte_inconnu",
   "attente", "abandon", "methode", "taille",
+  // Fin d'abonnement (PREM-FIN-B v2) : raisons FERMEES d'un report ou d'une absence d'action (jamais l'identifiant d'une Miff, d'un compte ni d'un lieu).
+  "alerte_en_cours", "delai", "desactive", "achat_valide", "pas_de_droit", "arriere", "aucun_excedent", "compte_supprime",
 ] as const;
 
 export interface ChampsJournal {

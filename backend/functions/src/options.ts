@@ -39,11 +39,18 @@ export const FONCTIONS_AVEC_RETRY_AUTORISEES: readonly string[] = [
 ];
 
 /**
- * Types de declencheurs autorises : fonction appelable (callableTrigger) et evenement (eventTrigger, ex. ecriture Firestore).
- * Tout autre type (HTTP public sans App Check, planifie, file de taches, blocage d'authentification) exige un ticket qui
- * l'ajoute ICI et dans le test, avec sa raison (ex. SRV-6 : fonction planifiee).
+ * Types de declencheurs autorises : fonction appelable (callableTrigger), evenement (eventTrigger, ex. ecriture Firestore), HTTP public (httpsTrigger, une seule fonction : voir
+ * FONCTIONS_HTTP_PUBLIQUES_AUTORISEES) et planifie (scheduleTrigger, une seule fonction : voir FONCTIONS_PLANIFIEES_AUTORISEES).
+ * Tout autre type (file de taches, blocage d'authentification) exige un ticket qui l'ajoute ICI et dans le test, avec sa raison.
  */
-export const DECLENCHEURS_AUTORISES: readonly string[] = ["callableTrigger", "eventTrigger", "httpsTrigger"];
+export const DECLENCHEURS_AUTORISES: readonly string[] = ["callableTrigger", "eventTrigger", "httpsTrigger", "scheduleTrigger"];
+
+/**
+ * Fonctions PLANIFIEES (scheduleTrigger, Cloud Scheduler) : UNE SEULE, `purgerExcedents` (PREM-FIN-B v2, ticket docs/tickets/prem-fin-v2.md §5, §11). Raison : supprimer, a la fin CONFIRMEE d'un abonnement (+ delai de courtoisie), ce qui depasse la formule gratuite, SANS qu'aucune
+ * application ne soit ouverte (D3 du ticket) ; seule facon de detecter aussi l'echeance d'un acces accorde a la main, qui n'est l'objet d'aucune ecriture. Une fonction planifiee tourne sans qu'aucun utilisateur ne l'appelle : toute autre est refusee par garde-couts.test.mjs. Le nombre de
+ * fonctions planifiees ne doit jamais depasser le quota gratuit de Cloud Scheduler (3 taches par compte de facturation, partage possible avec un autre projet).
+ */
+export const FONCTIONS_PLANIFIEES_AUTORISEES: readonly string[] = ["purgerExcedents"];
 
 /**
  * Fonctions HTTP PUBLIQUES (httpsTrigger, joignables sans connexion ni App Check) : UNE SEULE, SRV-7. Apple envoie ses notifications serveur V2 a une URL publique
@@ -104,4 +111,21 @@ export const COMPTE_SERVICE_FACTURATION = "billing-sync@miff-3d283.iam.gservicea
 export const LIMITES_FACTURATION = {
   maxInstances: LIMITES.maxInstances,
   memory: "256MiB",
+} as const;
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Fin d'abonnement Miff+ (PREM-FIN-B v2, ticket docs/tickets/prem-fin-v2.md §5, §11) : UNE fonction PLANIFIEE (`purgerExcedents`), UN compte de service dedie `prem-fin-sync`, sans cle,
+// sans secret. AUCUNE fonction appelable : la fonction qui supprime n'est jamais joignable depuis un telephone. Litteral ecrit dans le fichier de la fonction (exige par
+// garde-couts.test.mjs) ; la constante ci-dessous est comparee a ce litteral par le test.
+// ---------------------------------------------------------------------------------------------------------------------------------
+export const COMPTE_SERVICE_PURGE = "prem-fin-sync@miff-3d283.iam.gserviceaccount.com";
+
+/**
+ * Limites de la fonction planifiee : UNE instance (jamais deux purges en meme temps), 256 Mio (SDK Admin + lectures par lots), 60 s (plafond du garde-fou) ; la boucle s'arrete
+ * d'elle-meme vers 45 s (excedentRegles.BUDGET_TEMPS_MS), au plus N Miffs par execution.
+ */
+export const LIMITES_PURGE = {
+  maxInstances: 1,
+  memory: "256MiB",
+  timeoutSeconds: LIMITES.timeoutSecondsPlafond,
 } as const;
