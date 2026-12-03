@@ -194,6 +194,12 @@ class PaywallEntryPointsTest {
     fun entry_acceptingARequest_forADangerZone() =
         entryBehaves(PlacePaywallRoute.of(PaywallReason.DANGER), "danger_zone")
 
+    // SET-BANNER: the Miff+ banner at the bottom of the Settings opens THIS offer with the reason "Abonnement" (`openMiffPlusOffer`): 3 s before the cross, back ignored, no sentence
+    // about a limit, only the trigger `subscription` in the events. Same display as the line "Abonnement" of the Settings.
+    @Test
+    fun entry_theMiffPlusBannerOfTheSettings_theReasonAbonnement() =
+        entryBehaves(PlacePaywallRoute.of(PaywallReason.SUBSCRIPTION), "subscription")
+
     @Test
     fun entry_aDangerZone() = entryBehaves(PlacePaywallRoute.of(PaywallReason.DANGER), "danger_zone")
 

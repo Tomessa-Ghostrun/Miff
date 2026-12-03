@@ -294,7 +294,7 @@ Aucun n'est bloquant : **la valeur recommandée s'applique si tu ne dis rien**.
 ## 15. Hors-scope
 
 - **Achat réel, états d'abonnement serveur, écran Abonnement** : SRV-7, SRV-8A, SRV-8I, PREM-FIN.
-- **Paywall à la première arrivée sur le Feed, à la connexion, depuis les Réglages** : toujours **non retenus**.
+- **Paywall à la première arrivée sur le Feed, à la connexion, depuis les Réglages** : toujours **non retenus**. **Précision du 2026-12-01 : la bannière Miff+ de Réglages (`reglages-banniere-miff-plus.md`) est une entrée VOLONTAIRE (le toucher de la personne, raison « Abonnement ») ; elle ne déclenche rien, ne compte pas comme une ouverture, et son affichage du paywall remet le compteur à zéro comme tout affichage.**
 - **Test A/B**, cadence par pays ou par profil, **réglage à distance** de la cadence ou du seuil : non prévus (valeurs fixes de l'app).
 - **Rappels par notification** pour revenir au paywall : **aucun** (jamais de notification commerciale).
 - **Personnalisation** de l'offre selon l'usage (nombre de Miffs, de lieux, activité) : non prévue ; aucune donnée d'usage n'est lue.
