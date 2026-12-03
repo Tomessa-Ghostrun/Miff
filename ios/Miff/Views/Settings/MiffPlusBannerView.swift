@@ -26,6 +26,7 @@ struct MiffPlusBannerCard: View {
     let onOpen: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// Vrai quand le fondu est fini : avant, la carte ne reçoit aucun toucher.
     @State private var settled = false
 
