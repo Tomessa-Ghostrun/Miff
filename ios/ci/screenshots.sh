@@ -186,6 +186,11 @@ shot 170-fr-reglages-a-propos-ligne 2 "${fr_args[@]}" -MiffPreview about-setting
 shot 172-fr-a-propos 2 "${fr_args[@]}" -MiffPreview about-screen
 shot 174-fr-licences 2 "${fr_args[@]}" -MiffPreview about-licenses
 shot 176-en-a-propos 2 -AppleLanguages "(en)" -AppleLocale en_US -MiffPreview about-screen
+# SET-BANNER-I : la liste des Réglages avec la carte Miff+ EN PREMIER (maquettes M1, M2, M5, M3) : « Découvre Miff+ » (achat allumé), « Miff+ arrive bientôt » (achat éteint),
+# la même en allemand et au plus grand texte. Les VRAIS écrans, états fixes (Diagnostic/SettingsBannerPreviews.swift, build Debug seulement), aucun réseau.
+shot 177-fr-reglages-banniere-decouvre 2 "${fr_args[@]}" -MiffPreview settings-banner
+shot 178-fr-reglages-banniere-bientot 2 "${fr_args[@]}" -MiffPreview settings-banner-soon
+shot 179-de-reglages-banniere-bientot-grand-texte 2 -AppleLanguages "(de)" -AppleLocale de_DE -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -MiffPreview settings-banner-soon
 # La fenêtre d'avis « Que penses-tu de Miff ? » (docs/tickets/pop-ins-avis.md ; build Debug seulement, drapeau REVIEW_PROMPT) : la VRAIE carte par-dessus
 # un Feed de démonstration, (question, puis « Merci de nous le dire ! »), et plus bas en très grand texte ; « Merci ! » et l'anglais : `-MiffPreview review-thanks` à la main (l'étape est limitée en temps). Aucun réseau, rien d'écrit.
 shot 160-fr-avis-question 4 "${fr_args[@]}" -MiffPreview review-question

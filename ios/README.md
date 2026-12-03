@@ -917,6 +917,16 @@ Ticket `docs/tickets/reglages-a-propos.md` (critères AP1 à AP19), décisions d
 - **Captures de la CI** : `-MiffPreview about-settings`, `about-settings-restricted`, `about-screen`, `about-restricted`, `about-licenses`, `about-licenses-open` (`Diagnostic/AboutScreenPreviews.swift`), en français, anglais, droite-à-gauche et très grand texte.
 - **Conflits probables à la fusion** : la PR Réglages > Langue (#218) touche aussi `SettingsScreens`, `SettingsModels`, `SettingsDestinationView`. `SettingsListView` n'a plus de paramètre `build` (la version a quitté la liste) : un aperçu qui le passe encore (`LanguageScreenPreviews`) doit le retirer.
 
+## Carte Miff+ en première position de Réglages (SET-BANNER-I, miroir d'Android SET-BANNER-A)
+
+Ticket `docs/tickets/reglages-banniere-miff-plus.md` (décisions D1 à D17 et décision du PM du 2026-12-02), fiche `design/screens/reglages-banniere.md`.
+
+- **Règle** : `Models/Subscription/MiffPlusBanner.swift` (`MiffPlusBannerRules.variantFor`, pure, testée état par état). Visible seulement dans les Réglages complets, si la formule confirmée par le serveur est « sans Miff+ » et, achat allumé, ni `on_hold` ni `revoked`. Interrupteur unique : `MiffPlusBannerDefaults.enabled`.
+- **Lectures** : `ViewModels/MiffPlusBannerViewModel.swift`. Achat éteint (`PremiumServices.coordinator == nil`) : aucune ; achat allumé : une lecture de `entitlements/{uid}` à l'ouverture de Réglages. Rien n'est gardé, aucun événement Analytics de plus.
+- **Écran** : `Views/Settings/MiffPlusBannerView.swift` (carte, premier élément de `SettingsListView`), branchée par `SettingsListHost` dans `SettingsDestinationView` ; un toucher appelle le `onOpenOffer` existant (offre, raison `subscription`).
+- **Style** : fond `gradientPaywallBackground` (le jeton de l'offre) et titre `gradientBrandTitle` / `textTitleBold24` (l'accroche de l'offre) : aucune valeur copiée, un test le vérifie.
+- **Captures de la CI** : `-MiffPreview settings-banner`, `settings-banner-soon`, `settings-banner-none` (`Diagnostic/SettingsBannerPreviews.swift`).
+
 ## Mode voyage (VOY-1I à VOY-3I, miroir d'Android VOY-1A à VOY-3A)
 
 Ticket `docs/tickets/mode-voyage.md` (réécrit le 2026-11-10 : **la position reste partagée pendant un voyage**), contrat des clients `docs/dev/mode-voyage-clients.md`, règles `backend/firestore.rules` (`validTravel`, **déjà déployées, non modifiées**), modèle `backend/data-model.md` (§2.7). Implémentation de référence : PR Android #152 / #153 / #155 (`TrackingEngineTravelTest`, `TravelModeTest`, `FeedBuilderTravelTest`, `TravelViewModelTest` servent de contrat). **Rien n'est compilé en local (poste Windows) : la CI macOS fait foi.** Recette PM : `docs/qa/checklists/voyage-ios-recette-pm.md`. **Hors périmètre** (VOY-4I, plus tard) : la notification N7 « Ton mode voyage est terminé » et les gardes du planificateur de notifications.
