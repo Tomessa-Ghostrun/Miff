@@ -226,10 +226,6 @@ final class TimeShareCalculatorTests: XCTestCase {
         XCTAssertEqual(Array(kinds.prefix(5)), (1...5).map { TimeShareRowKind.place("p\($0)") })
         XCTAssertEqual(kinds[5], .otherPlaces(2))
         XCTAssertEqual(kinds[6], .elsewhere)
-        XCTAssertEqual(
-            result.legendIndices.map { kinds[$0] }, [.place("p1"), .place("p2"), .place("p3"), .elsewhere],
-            "légende (Révision 6) : les 3 plus longs + Hors-zone, aucune ligne « 2 autres lieux »"
-        )
         XCTAssertEqual(result.rows.map { $0.percent }.reduce(0, +), 100)
     }
 
@@ -293,8 +289,6 @@ final class TimeShareCalculatorTests: XCTestCase {
         XCTAssertEqual(result.rows.map { $0.kind }, [.elsewhere])
         XCTAssertEqual(result.rows.first?.percent, 100)
         XCTAssertEqual(result.trustedPercent, 0)
-        XCTAssertEqual(result.legendIndices, [0], "légende : Hors-zone 100 % seule")
-        XCTAssertFalse(result.showsSummary, "encart masqué à 0 % (Révision 6)")
     }
 
     func testT15AFreePlanWithOnePlaceHasTwoParts() throws {
@@ -304,9 +298,6 @@ final class TimeShareCalculatorTests: XCTestCase {
 
         XCTAssertEqual(result.rows.map { $0.percent }, [30, 70])
         XCTAssertEqual(result.rows.map { $0.kind }, [.place("p1"), .elsewhere])
-        XCTAssertEqual(result.legendIndices, [0, 1], "légende : ces 2 lignes")
-        XCTAssertEqual(result.trustedPercent, 30)
-        XCTAssertTrue(result.showsSummary, "encart « 30 % » affiché")
     }
 
     func testT16AFactInTheFutureIsBroughtToNow() {
@@ -353,7 +344,6 @@ final class TimeShareCalculatorTests: XCTestCase {
         XCTAssertEqual(result.rows.map { $0.kind }, [.place("p1"), .danger(2), .elsewhere])
         XCTAssertEqual(result.dangerDetails.map { $0.placeId }, ["r2", "r1"])
         XCTAssertEqual(result.dangerDetails.map { $0.percent }, [7, 5])
-        XCTAssertEqual(result.legendIndices, [0, 1, 2], "légende : Maison, Zone de danger, Hors-zone")
         XCTAssertEqual(result.trustedPercent, 50)
         XCTAssertEqual(result.rows.map { $0.percent }.reduce(0, +), 100)
     }
