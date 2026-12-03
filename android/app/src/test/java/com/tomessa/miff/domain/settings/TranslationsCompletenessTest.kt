@@ -28,7 +28,7 @@ class TranslationsCompletenessTest {
     private fun simpleStrings(language: I18nResources.Language): Map<String, String> = I18nResources.strings(language)
 
     private fun plurals(language: I18nResources.Language): Map<String, PluralItems> =
-        Regex("""<plurals name="([^"]+)">(.*?)</plurals>""", RegexOption.DOT_MATCHES_ALL)
+        Regex("""<plurals name="([^"]+)"[^>]*>(.*?)</plurals>""", RegexOption.DOT_MATCHES_ALL)
             .findAll(language.text())
             .associate { plural ->
                 val forms =

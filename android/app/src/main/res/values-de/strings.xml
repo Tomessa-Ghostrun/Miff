@@ -1402,6 +1402,7 @@
     <string name="prem_fin_empty">Es wird nichts gelöscht: Was du hast, passt in die kostenlose Version.</string>
     <string name="prem_fin_cached">Zuletzt bekannte Informationen</string>
     <string name="prem_fin_unavailable">Wir können diese Liste gerade nicht lesen. Versuch es in einem Moment noch einmal.</string>
+    <string name="prem_fin_unnamed">Ohne Namen</string>
     <string name="settings_subscription_other_store">Dein Abonnement wurde im App Store abgeschlossen: Du kannst es in den Einstellungen deiner Apple-ID verwalten.</string>
     <string name="settings_subscription_test_note">Testkauf: keine echte Zahlung.</string>
 </resources>

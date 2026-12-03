@@ -114,10 +114,25 @@ class PremFinPlacementRuleTest {
     }
 
     @Test
-    fun thePremFinBannerIsNotBehindAFlag_theTicketAsksForNone() {
-        // The ticket has no switch (unlike the purchase, the alert of danger or the review window): the gate that keeps the public purchase closed until the server is deployed is the one of the
-        // ticket itself (section 11). This test says it, so that adding a switch is a conscious decision of the PM.
-        val shell = code(File(main, "ui/main/MainShell.kt"))
-        assertFalse("BuildConfig.PREM_FIN" in shell)
+    fun theStoreOfTheDataFolder_usesNoWriteNoBatchNoCallable_atAll() {
+        // The explicit list of the review: nothing in data/premfin writes, deletes, adds, batches or calls a function of the server.
+        val data =
+            File(main, "data/premfin")
+                .walkTopDown()
+                .filter {
+                    it.isFile && it.extension == "kt"
+                }.joinToString("\n") { code(it) }
+        listOf(
+            ".set(",
+            ".update(",
+            ".delete(",
+            ".add(",
+            "getHttpsCallable",
+            ".batch(",
+            "httpsCallable",
+            "runTransaction",
+        ).forEach {
+            assertFalse("data/premfin uses $it", it in data)
+        }
     }
 }

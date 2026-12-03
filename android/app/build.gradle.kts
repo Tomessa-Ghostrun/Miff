@@ -42,6 +42,14 @@ val notifJournalProperty: String? = providers.gradleProperty("miff.notifJournal"
 // given, on purpose (the release workflow gives both when the PM chooses "premium_purchase = true", docs/dev/premium-achat-android-test.md). Checked by PremiumPurchaseGuardTest.
 val premiumPurchaseProperty: String? = providers.gradleProperty("miff.premiumPurchase").orNull
 
+// END OF A MIFF+ SUBSCRIPTION (ticket docs/tickets/prem-fin-v2.md, PREM-FIN-A, decision of the PM of 2026-12-03). BuildConfig.PREM_FIN is the SWITCH of the whole function on the phone: the reading of
+// the end of the subscription (entitlements, memberships, Miffs, places), the closable banner of the Feed and the Profile, the screen "Ce qui sera supprimé", and the wait of the periodic offer.
+// It is TRUE in the debug build (internal tests) and FALSE in release and releaseLike: the server (function purgerExcedents, deployed with its switch billingConfig/options.purgeExcedents OFF)
+// deletes nothing yet, so a distributed build says nothing about a deletion until the PM lights the flag. Order of the release: read the journal `excedent.bilan` without deleting, publish
+// the app with PREM_FIN lit, wait at least 7 days of circulation, THEN the PM lights purgeExcedents (docs/release/README.md). -Pmiff.premFin=true|false forces it either way for a TEST; a RELEASE
+// build (release, releaseLike) refuses "true" unless -Pmiff.allowPremFinInRelease=true is ALSO given, on purpose. Checked by PremFinFlagTest.
+val premFinProperty: String? = providers.gradleProperty("miff.premFin").orNull
+
 // FAKE STORE (debug only). BuildConfig.BILLING_FAKE = true in the debug build: the purchase is played by a FAKE store, a fake server and a fake entitlement (src/debug), so that the
 // whole interface can be tried without the app being in the Play Console (no real product, no payment, nothing granted: the fake never writes anything). -Pmiff.billingFake=false makes the
 // debug build talk to the REAL Google Play Billing Library (to test with a licence tester on an internal-track install). It is ALWAYS false in release and releaseLike: the fake is
@@ -193,6 +201,11 @@ android {
             premiumPurchaseProperty == null || premiumPurchaseProperty == "true" || premiumPurchaseProperty == "false",
         ) { "miff.premiumPurchase must be true or false" }
         buildConfigField("boolean", "PREMIUM_PURCHASE", premiumPurchaseProperty ?: "false")
+        // End of a Miff+ subscription (banner and screen "Ce qui sera supprimé"): off unless the flag says otherwise; the debug build turns it on (see buildTypes).
+        require(
+            premFinProperty == null || premFinProperty == "true" || premFinProperty == "false",
+        ) { "miff.premFin must be true or false" }
+        buildConfigField("boolean", "PREM_FIN", premFinProperty ?: "false")
         // The fake store exists in the debug build only (see buildTypes).
         require(
             billingFakeProperty == null || billingFakeProperty == "true" || billingFakeProperty == "false",
@@ -250,6 +263,7 @@ android {
             buildConfigField("boolean", "ALERT_DANGER", alertDangerProperty ?: "true")
             buildConfigField("boolean", "NOTIF_JOURNAL", notifJournalProperty ?: "true")
             buildConfigField("boolean", "PREMIUM_PURCHASE", premiumPurchaseProperty ?: "true")
+            buildConfigField("boolean", "PREM_FIN", premFinProperty ?: "true")
             buildConfigField("boolean", "BILLING_FAKE", billingFakeProperty ?: "true")
             buildConfigField("int", "PERIODIC_PAYWALL_OPENINGS_DEBUG", periodicPaywallOpeningsProperty ?: "0")
             // en-XA (long accented text) and ar-XB (right-to-left) pseudo-locales, to test layouts without translations.
@@ -479,6 +493,23 @@ run {
                     "miff.notifJournal=true is not allowed in a release build (the journal of the notifications must " +
                         "not be read by distributed builds until the PM has deployed the rules and the functions). " +
                         "Add -Pmiff.allowNotifJournalInRelease=true only after that deployment.",
+                )
+            }
+        }
+    }
+}
+
+run {
+    val premFinOnInRelease = premFinProperty == "true"
+    val allowedInRelease = providers.gradleProperty("miff.allowPremFinInRelease").orNull == "true"
+    if (premFinOnInRelease && !allowedInRelease) {
+        tasks.matching { it.name == "preReleaseBuild" || it.name == "preReleaseLikeBuild" }.configureEach {
+            doFirst {
+                throw GradleException(
+                    "miff.premFin=true is not allowed in a release build (the banner and the screen of the end of a " +
+                        "Miff+ subscription must be absent from distributed builds until the PM decides to publish " +
+                        "them, before lighting the deletion of the server: docs/release/README.md). " +
+                        "Add -Pmiff.allowPremFinInRelease=true only on that decision.",
                 )
             }
         }

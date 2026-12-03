@@ -44,6 +44,8 @@ class PremFinControllerTest {
     private class FakePremFin : PremFinStore {
         var serverDown = false
         var cacheEmpty = false
+        var cachePlacesEmpty = false
+        var unreadableLine = false
         var reads = 0
         val memberships = mutableListOf<PremFinMembershipRef>()
         val miffs = mutableMapOf<String, PremFinMiffDoc>()
@@ -62,6 +64,7 @@ class PremFinControllerTest {
             fromServer: Boolean,
         ): List<PremFinMembershipRef> {
             check(fromServer)
+            if (unreadableLine) throw PremFinUnreadableException()
             return memberships
         }
 
@@ -84,7 +87,7 @@ class PremFinControllerTest {
             fromServer: Boolean,
         ): List<PremFinPlaceData> {
             check(fromServer)
-            return places[miffId].orEmpty()
+            return if (!fromServer && cachePlacesEmpty) emptyList() else places[miffId].orEmpty()
         }
 
         override suspend fun countMembers(
@@ -114,16 +117,21 @@ class PremFinControllerTest {
     private val firestore = FakePremFin()
     private val dismissals = MemoryDismissals()
 
-    private fun controller(clock: () -> Long = { now }) =
-        PremFinController(
-            subscriptions = SubscriptionRepository(subscription, currentUid = { uid }, nowMillis = clock),
-            store = firestore,
-            dismissals = dismissals,
-            currentUid = { uid },
-            nowMillis = clock,
-            serverTimeoutMillis = 5_000L,
-            cacheTimeoutMillis = 5_000L,
-        )
+    private fun controller(clock: () -> Long = { now }) = build(enabled = true, clock = clock)
+
+    private fun build(
+        enabled: Boolean,
+        clock: () -> Long = { now },
+    ) = PremFinController(
+        subscriptions = SubscriptionRepository(subscription, currentUid = { uid }, nowMillis = clock),
+        store = firestore,
+        dismissals = dismissals,
+        currentUid = { uid },
+        nowMillis = clock,
+        serverTimeoutMillis = 5_000L,
+        cacheTimeoutMillis = 5_000L,
+        enabled = enabled,
+    )
 
     private fun cancelledIn(days: Long) =
         EntitlementDocument(
@@ -386,6 +394,85 @@ class PremFinControllerTest {
         clock = now + PremFinDefaults.RELOAD_AFTER_MILLIS
         assertTrue(controller.isDueForOpening(PremFinDefaults.RELOAD_AFTER_MILLIS))
     }
+
+    // ---- the switch (BuildConfig.PREM_FIN) ----------------------------------------------------------------------------------------------
+
+    @Test
+    fun switchedOff_nothingIsRead_noBanner_noScreenState() =
+        runTest {
+            subscription.document = cancelledIn(20)
+            twoCreatedMiffs()
+            val off = build(enabled = false)
+            off.refresh(opening = true)
+            off.refresh(opening = false)
+            assertEquals(0, subscription.reads)
+            assertEquals(0, firestore.reads)
+            assertEquals(PremFinLoad.NotLoaded, off.state.value.load)
+            assertFalse(off.state.value.bannerVisible)
+            assertFalse(off.state.value.reading)
+            assertFalse(off.isDueForOpening(PremFinDefaults.RELOAD_AFTER_MILLIS))
+        }
+
+    @Test
+    fun switchedOn_theSameAccountIsRead_andTheBannerShows() =
+        runTest {
+            subscription.document = cancelledIn(20)
+            twoCreatedMiffs()
+            val on = build(enabled = true)
+            on.refresh(opening = true)
+            assertTrue(subscription.reads > 0)
+            assertTrue(firestore.reads > 0)
+            assertTrue(on.state.value.bannerVisible)
+        }
+
+    // ---- a line that cannot be read, a copy that holds too little ----------------------------------------------------------------------
+
+    @Test
+    fun aLineWithoutDateOfJoining_makesTheListUnreadable_neverAGuess() =
+        runTest {
+            subscription.document = cancelledIn(20)
+            twoCreatedMiffs()
+            firestore.unreadableLine = true
+            val controller = controller()
+            controller.refresh(opening = true)
+            assertEquals(PremFinLoad.Unreadable, controller.state.value.load)
+            assertFalse(controller.state.value.bannerVisible)
+        }
+
+    @Test
+    fun offline_theKeptMiffWithNoPlaceInTheCopy_isUnavailable_notAListWithoutItsPlaces() =
+        runTest {
+            subscription.serverDown = true
+            subscription.cached = cancelledIn(10)
+            twoCreatedMiffs()
+            firestore.serverDown = true
+            firestore.cachePlacesEmpty = true
+            val controller = controller()
+            controller.refresh(opening = true)
+            assertEquals(PremFinLoad.Unreadable, controller.state.value.load)
+            assertFalse(controller.state.value.bannerVisible)
+        }
+
+    @Test
+    fun offline_aKeptMiffThatIsJoined_needsNoPlaces_andTheCountOfAMiffThatGoesIsNotShownWithoutThem() =
+        runTest {
+            subscription.serverDown = true
+            subscription.cached = cancelledIn(10)
+            firestore.serverDown = true
+            firestore.cachePlacesEmpty = true
+            firestore.memberships += PremFinMembershipRef("mJ", 500)
+            firestore.memberships += PremFinMembershipRef("mB", 2000)
+            firestore.miffs["mJ"] = PremFinMiffDoc("Rejointe", "u2")
+            firestore.miffs["mB"] = PremFinMiffDoc("Copains", "u1")
+            firestore.members["mB"] = 3
+            val controller = controller()
+            controller.refresh(opening = true)
+            val info = (controller.state.value.load as PremFinLoad.Ready).info
+            assertTrue(info.fromCache)
+            val gone = info.affectedMiffs.single()
+            assertNull(gone.placeCount)
+            assertEquals(2, gone.otherMembers)
+        }
 
     @Test
     fun theReadingIsReadOnly_theStoreOffersNoWrite() {

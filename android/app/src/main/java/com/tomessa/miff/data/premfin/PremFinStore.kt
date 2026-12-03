@@ -24,6 +24,36 @@ class PremFinMembershipRef(
     override fun toString(): String = "PremFinMembershipRef(redacted)"
 }
 
+/** A line that cannot be read as the rule needs it (no date of joining): the whole list is then unreadable, never completed with a guess. */
+class PremFinUnreadableException : Exception("unreadable")
+
+/**
+ * A line of `users/{uid}/memberships`. The Miff is the FIELD `miffId`, never the id of the document ("free" for a free account); a line with no valid `miffId` is not a Miff and is left out.
+ * A line WITHOUT a readable date of joining makes the list unreadable ([PremFinUnreadableException]): the date decides which Miff is kept, so it is never replaced by a default (0 would make
+ * that Miff the oldest, and the list would name the wrong Miffs).
+ */
+internal fun membershipRefFrom(fields: Map<String, Any?>?): PremFinMembershipRef? {
+    val miffId = (fields?.get("miffId") as? String)?.takeIf(FirestoreMiffStore::isMiffId) ?: return null
+    val joinedAt = (fields["joinedAt"] as? Timestamp)?.toDate()?.time ?: throw PremFinUnreadableException()
+    return PremFinMembershipRef(miffId, joinedAt)
+}
+
+/**
+ * A place, read like the server reads it: only `trusted` is a place of trust (a danger zone, or a type this version does not know, is never kept); a place with NO creation date is the NEWEST
+ * (the first to go, rule 3 of `docs/contracts/prem-fin-excedent-cas.md`); a name with nothing visible left stays empty (the screen then says "Sans nom"): the list must name every place the
+ * server will delete.
+ */
+internal fun placeDataFrom(
+    id: String,
+    fields: Map<String, Any?>?,
+): PremFinPlaceData? {
+    fields ?: return null
+    val trusted = fields["type"] == PlaceType.TRUSTED.value
+    val name = (fields["name"] as? String)?.let(MiffName::fromServer).orEmpty()
+    val createdAt = (fields["createdAt"] as? Timestamp)?.toDate()?.time ?: Long.MAX_VALUE
+    return PremFinPlaceData(id, name, trusted = trusted, createdAtMillis = createdAt)
+}
+
 /** The part of `miffs/{id}` the list needs. */
 class PremFinMiffDoc(
     val name: String,
@@ -77,10 +107,7 @@ class FirestorePremFinStore(
             .await()
             .documents
             // The Miff is the FIELD `miffId`, never the id of the document ("free" for a free account).
-            .mapNotNull { doc ->
-                val miffId = doc.getString("miffId")?.takeIf(FirestoreMiffStore::isMiffId) ?: return@mapNotNull null
-                PremFinMembershipRef(miffId, (doc.get("joinedAt") as? Timestamp)?.toDate()?.time ?: 0L)
-            }
+            .mapNotNull { doc -> membershipRefFrom(doc.data) }
 
     override suspend fun readMiff(
         miffId: String,
@@ -109,15 +136,7 @@ class FirestorePremFinStore(
             .get(source(fromServer))
             .await()
             .documents
-            .mapNotNull { doc ->
-                val fields = doc.data ?: return@mapNotNull null
-                // Like the server: only `trusted` is a place of trust; anything else (a danger zone, a type this version does not know) is never kept. A place with no date is the NEWEST (it is
-                // the first to go), as on the server. A name with nothing visible left is shown as an empty line rather than left out: the list must name every place the server will delete.
-                val trusted = fields["type"] == PlaceType.TRUSTED.value
-                val name = (fields["name"] as? String)?.let(MiffName::fromServer).orEmpty()
-                val createdAt = (fields["createdAt"] as? Timestamp)?.toDate()?.time ?: Long.MAX_VALUE
-                PremFinPlaceData(doc.id, name, trusted = trusted, createdAtMillis = createdAt)
-            }
+            .mapNotNull { doc -> placeDataFrom(doc.id, doc.data) }
 
     override suspend fun countMembers(
         miffId: String,
@@ -137,7 +156,12 @@ class FirestorePremFinStore(
                 .count
                 .toInt()
         } else {
-            members.get(Source.CACHE).await().size()
+            // The person's own card is always among them: an empty answer means the cards are not on the phone (not that the Miff is empty), so nothing can be said.
+            members
+                .get(Source.CACHE)
+                .await()
+                .size()
+                .also { if (it == 0) throw PremFinUnreadableException() }
         }
     }
 }

@@ -180,8 +180,44 @@ class PremFinPhaseTest {
         assertEquals(PremFinVariant.ENDED, phase?.variant)
         assertEquals(end + 7 * day, phase?.dateMillis)
         assertEquals(PremFinAction.NONE, phase?.action)
-        // Long over: no date.
-        assertEquals(PremFinVariant.ENDED_NO_DATE, phase(manual(now - 30 * day))?.variant)
+        // Over for a while (past the courtesy delay, inside the window of the server): no date.
+        assertEquals(PremFinVariant.ENDED_NO_DATE, phase(manual(now - 10 * day))?.variant)
+    }
+
+    @Test
+    fun theServerStopsExaminingAnAccount_21DaysAfterTheEnd_soTheAppSaysNothingAfterThat() {
+        assertEquals(14, PremFinDefaults.PURGE_WINDOW_DAYS)
+        // Day 20 and day 21 (included, like the server's request): still announced, without a date (the courtesy delay is over).
+        listOf(20L, 21L).forEach { days ->
+            val expired = phase(store("expired", now - days * day, active = false))
+            assertEquals("expired J+$days", PremFinVariant.ENDED_NO_DATE, expired?.variant)
+            assertEquals("manual J+$days", PremFinVariant.ENDED_NO_DATE, phase(manual(now - days * day))?.variant)
+            assertEquals(
+                "revoked J+$days",
+                PremFinVariant.ENDED_NO_DATE,
+                phase(store("revoked", now - days * day, active = false))?.variant,
+            )
+        }
+        // Day 22: the server does not look at the account any more: nothing is said.
+        assertNull(phase(store("expired", now - 22 * day, active = false)))
+        assertNull(phase(manual(now - 22 * day)))
+        assertNull(phase(store("revoked", now - 22 * day, active = false)))
+        // One millisecond past day 21.
+        assertNull(phase(store("expired", now - 21 * day - 1, active = false)))
+    }
+
+    @Test
+    fun theWindowCountsFromTheLaterOfTheEndAndTheLastWrite_likeTheServer() {
+        // Ended 30 days ago but written again 10 days ago (a suspension that ended): the server counts from the write, so the account is still inside its window (and past its delay: no date).
+        val doc = store("expired", now - 30 * day, active = false).copy(updatedAtMillis = now - 10 * day)
+        assertEquals(PremFinVariant.ENDED_NO_DATE, phase(doc)?.variant)
+        // Written 25 days ago: past the window.
+        assertNull(phase(doc.copy(updatedAtMillis = now - 25 * day)))
+    }
+
+    @Test
+    fun aPaymentSuspension_isNotCutOffByTheWindow() {
+        assertEquals(PremFinVariant.PAYMENT, phase(store("on_hold", now - 90 * day, active = false))?.variant)
     }
 
     @Test

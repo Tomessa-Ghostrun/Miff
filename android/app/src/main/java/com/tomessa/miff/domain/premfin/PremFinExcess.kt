@@ -16,6 +16,12 @@ object PremFinDefaults {
     /** Courtesy delay between the end CONFIRMED by the store and the deletion by the server (0 = deletion at the end). Shared with the server. */
     const val PURGE_DELAY_DAYS = 7
 
+    /**
+     * How long the server keeps examining an account after the end of the courtesy delay: `FENETRE_JOURS` of `backend/functions/src/excedentRegles.ts` (14). An account whose end is older than
+     * [PURGE_DELAY_DAYS] + this is never looked at again, so the app says nothing about it (no "sera supprimé prochainement" that nothing would do). Shared with the server.
+     */
+    const val PURGE_WINDOW_DAYS = 14
+
     /** The banner of a cancelled subscription shows only when the end is this close (no worry months ahead). */
     const val BANNER_WINDOW_DAYS = 30
 

@@ -1517,6 +1517,7 @@
     <string name="prem_fin_empty">Nothing will be deleted: what you have fits in the free plan.</string>
     <string name="prem_fin_cached">Last known information</string>
     <string name="prem_fin_unavailable">We can\'t read this list right now. Please try again in a moment.</string>
+    <string name="prem_fin_unnamed">No name</string>
     <string name="settings_subscription_other_store">Your subscription was taken out in the App Store: you can manage it in your Apple ID settings.</string>
     <string name="settings_subscription_test_note">Test purchase: no real payment.</string>
 </resources>

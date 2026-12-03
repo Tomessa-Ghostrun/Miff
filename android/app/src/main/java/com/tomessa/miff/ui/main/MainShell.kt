@@ -255,7 +255,7 @@ fun MainShell(
             DeletionNotices(container, navController)
             PremiumReconcile(container)
             // PREM-FIN: reads the end of the subscription at each opening of the app (nothing is drawn here).
-            PremFinReadings(container)
+            if (BuildConfig.PREM_FIN) PremFinReadings(container)
         }
     }
 }
@@ -735,21 +735,29 @@ private fun MainNavigation(
                         onOffer = { navController.open(miffOfferRoute()) },
                     ),
                 onProfileMiffOpened = profileMiffsViewModel::onMiffOpened,
+                // Behind BuildConfig.PREM_FIN: switched off, no host at all (no banner, and the periodic offer waits for nothing).
                 premFin =
-                    remember(container, navController) {
-                        PremFinBannerHost(
-                            container.premFin,
-                            container.periodicPaywall,
-                            onOpen = { navController.openPremFin() },
-                        )
+                    if (BuildConfig.PREM_FIN) {
+                        remember(container, navController) {
+                            PremFinBannerHost(
+                                container.premFin,
+                                container.periodicPaywall,
+                                onOpen = { navController.openPremFin() },
+                            )
+                        }
+                    } else {
+                        null
                     },
             )
         }
         // PREM-FIN: the screen "Ce qui sera supprimé" (opened by the banner of the Feed and of the Profile).
         // "Reprendre Miff+" opens the same offer as the Abonnement screen (reason SUBSCRIPTION).
-        premFinRoute(container, navController, onResume = {
-            navController.open(PlacePaywallRoute.of(PaywallReason.SUBSCRIPTION))
-        })
+        // Behind BuildConfig.PREM_FIN: switched off, the screen does not exist (nothing opens it, nothing reads).
+        if (BuildConfig.PREM_FIN) {
+            premFinRoute(container, navController, onResume = {
+                navController.open(PlacePaywallRoute.of(PaywallReason.SUBSCRIPTION))
+            })
+        }
         composable<AlertSentRoute> { entry ->
             // ALERTE: the screen "Tes proches de la Miff {nom} viennent d'être avertis" (maquettes 03 and 06), without the tab bar. Only reachable with the function on.
             val route = entry.toRoute<AlertSentRoute>()

@@ -19,6 +19,7 @@ import com.tomessa.miff.BuildConfig
 import com.tomessa.miff.data.premfin.PremFinLoad
 import com.tomessa.miff.data.premfin.PremFinState
 import com.tomessa.miff.domain.billing.MiffPlusProducts
+import com.tomessa.miff.domain.premfin.PremFinDefaults
 import com.tomessa.miff.domain.premfin.PremFinPhase
 import com.tomessa.miff.ui.auth.LegalLinks
 import com.tomessa.miff.ui.navigation.popBackStackIfSafe
@@ -90,7 +91,7 @@ internal fun PremFinReadings(container: AppContainer) {
     // A cold start, or a return to the app after a long time: an OPENING (the only moment a closed banner may come back, never while the app is in use).
     LaunchedEffect(controller, tick, container.authGateway.currentUid) {
         if (controller.isDueForOpening(
-                com.tomessa.miff.domain.premfin.PremFinDefaults.RELOAD_AFTER_MILLIS,
+                PremFinDefaults.RELOAD_AFTER_MILLIS,
             )
         ) {
             controller.refresh(opening = true)

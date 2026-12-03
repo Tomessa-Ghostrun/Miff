@@ -97,7 +97,7 @@ class AppLanguageRegistryTest {
         I18nResources.present.forEach { language ->
             val plurals =
                 Regex(
-                    """<plurals name="([^"]+)">(.*?)</plurals>""",
+                    """<plurals name="([^"]+)"[^>]*>(.*?)</plurals>""",
                     RegexOption.DOT_MATCHES_ALL,
                 ).findAll(language.text()).toList()
             assertTrue("${language.code} has no plurals at all", plurals.isNotEmpty())

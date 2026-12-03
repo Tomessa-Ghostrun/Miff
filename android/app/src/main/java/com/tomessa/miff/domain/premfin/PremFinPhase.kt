@@ -110,6 +110,10 @@ fun premFinPhase(
     if (!confirmed) return null
     // The end the server counts from: the later of the date of the access and the last write of the document (a payment suspension pushes the end back).
     val finish = maxOf(end, document.updatedAtMillis ?: end)
+    // Past the courtesy delay AND the window the server examines, the account is never looked at again: nothing is announced (the end of the window is included, like the server's request).
+    val examinedUntil =
+        finish + (PremFinDefaults.PURGE_DELAY_DAYS + PremFinDefaults.PURGE_WINDOW_DAYS) * PremFinDefaults.DAY_MILLIS
+    if (nowMillis > examinedUntil) return null
     return PremFinPhase.Ended(purgeDate(finish, nowMillis), storeSource)
 }
 

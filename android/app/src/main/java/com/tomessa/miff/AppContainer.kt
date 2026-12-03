@@ -1224,7 +1224,8 @@ class AppContainer(
 
     /**
      * PREM-FIN (docs/tickets/prem-fin-v2.md): the end of the subscription as the banner (Feed, Profile) and the screen "Ce qui sera supprimé" see it. READ ONLY: the deletion is done by the
-     * SERVER. What is remembered on the phone (a closed banner) is erased at sign-out and with the account.
+     * SERVER. What is remembered on the phone (a closed banner) is erased at sign-out and with the account. Behind [BuildConfig.PREM_FIN] (false in release until the PM lights it, see
+     * docs/release/README.md): switched off, the controller reads NOTHING and the screens never draw the banner nor register the screen.
      */
     val premFin: PremFinController by lazy {
         PremFinController(
@@ -1232,6 +1233,7 @@ class AppContainer(
             store = FirestorePremFinStore(),
             dismissals = SharedPreferencesPremFinDismissalStore(context),
             currentUid = { authGateway.currentUid },
+            enabled = BuildConfig.PREM_FIN,
         )
     }
 

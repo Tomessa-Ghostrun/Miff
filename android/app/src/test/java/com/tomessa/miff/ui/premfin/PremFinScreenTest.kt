@@ -221,6 +221,21 @@ class PremFinScreenTest {
     }
 
     @Test
+    fun aNameWithNothingVisible_isReadAsSansNom_neverAnEmptyLineNorAnInventedName() {
+        val unnamed =
+            PremFinInfo(
+                phase = PremFinPhase.Ending(end, SubscriptionSource.GOOGLE_PLAY),
+                excess = excess,
+                kept = KeptMiff("", createdByMe = true, placeNames = emptyList()),
+                affectedMiffs = listOf(AffectedMiff("", createdByMe = false, placeCount = null, otherMembers = null)),
+                affectedPlaces = listOf(AffectedPlace("", danger = true)),
+                fromCache = false,
+            )
+        show(PremFinScreenState.Ready(unnamed))
+        rule.onAllNodesWithText("No name").assertCountEquals(3)
+    }
+
+    @Test
     fun fromTheCopyOfThePhone_saysLastKnownInformation() {
         ready(PremFinPhase.Ending(end, SubscriptionSource.GOOGLE_PLAY), fromCache = true)
         see("Last known information")

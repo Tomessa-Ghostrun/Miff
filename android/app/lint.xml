@@ -14,14 +14,4 @@
     <issue id="MissingTranslation">
         <ignore regexp="&quot;(android_)?diag_" />
     </issue>
-    <!--
-        ImpliedQuantity: in French and Portuguese the quantity "one" also covers 0, so lint wants a number in every "one" text. The singular "son autre membre" /
-        "o outro membro" of prem_fin_row_created (PREM-FIN, decision of the PM of 2026-12-01) has none on purpose, and it is never used for 0 (a Miff with no other member
-        has its own text, prem_fin_row_created_alone). The two files are listed instead of the key because the lint message does not quote it; the other plurals of
-        these files all carry their number.
-    -->
-    <issue id="ImpliedQuantity">
-        <ignore path="src/main/res/values-fr/strings.xml" />
-        <ignore path="src/main/res/values-pt/strings.xml" />
-    </issue>
 </lint>

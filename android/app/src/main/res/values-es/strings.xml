@@ -1417,6 +1417,7 @@
     <string name="prem_fin_empty">No se eliminará nada: lo que tienes cabe en el plan gratuito.</string>
     <string name="prem_fin_cached">Última información conocida</string>
     <string name="prem_fin_unavailable">No podemos leer esta lista por ahora. Inténtalo de nuevo en un momento.</string>
+    <string name="prem_fin_unnamed">Sin nombre</string>
     <string name="settings_subscription_other_store">Tu suscripción se contrató en la App Store: puedes gestionarla en los ajustes de tu ID de Apple.</string>
     <string name="settings_subscription_test_note">Compra de prueba: no hay ningún pago real.</string>
 </resources>

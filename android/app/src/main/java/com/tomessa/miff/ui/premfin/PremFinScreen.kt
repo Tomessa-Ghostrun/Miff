@@ -208,7 +208,15 @@ private fun ListLine(
                 .semantics(mergeDescendants = true) {},
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Text(text = name, style = textBodyBold14, color = colorTextPrimary)
+        // A name with nothing visible left (the server may hold one): a plain "Sans nom" that a screen reader can read, never an empty line and never an invented name.
+        Text(
+            text =
+                name.ifBlank {
+                    stringResource(R.string.prem_fin_unnamed)
+                },
+            style = textBodyBold14,
+            color = colorTextPrimary,
+        )
         if (meta != null) Text(text = meta, style = textBodyRegular14, color = colorTextDescription)
         if (note != null) Text(text = note, style = textBodyRegular14, color = colorTextDescription)
     }

@@ -69,6 +69,8 @@ class PremFinController(
     private val nowMillis: () -> Long = System::currentTimeMillis,
     private val serverTimeoutMillis: Long = SERVER_TIMEOUT_MILLIS,
     private val cacheTimeoutMillis: Long = CACHE_TIMEOUT_MILLIS,
+    /** `BuildConfig.PREM_FIN`: switched OFF, nothing is read at all (no read of the subscription, of the Miffs, of the places), no banner, no screen. */
+    private val enabled: Boolean = true,
 ) {
     private val mutableState = MutableStateFlow(PremFinState())
     val state: StateFlow<PremFinState> = mutableState.asStateFlow()
@@ -88,6 +90,7 @@ class PremFinController(
      * asked. Otherwise (the screen came back to the front, "Réessayer") what is shown stays as it is, unless it is no longer true (nothing to delete any more: the banner goes).
      */
     suspend fun refresh(opening: Boolean) {
+        if (!enabled) return
         mutex.withLock {
             val uid = currentUid() ?: return
             val startedIn = epoch
@@ -130,6 +133,7 @@ class PremFinController(
 
     /** True when the list should be read again because the app was just opened (never read, or the last reading is older than [com.tomessa.miff.domain.premfin.PremFinDefaults.RELOAD_AFTER_MILLIS]). */
     fun isDueForOpening(afterMillis: Long): Boolean {
+        if (!enabled) return false
         val last = lastReadAt ?: return true
         return nowMillis() - last >= afterMillis || nowMillis() < last
     }
@@ -165,7 +169,11 @@ class PremFinController(
         return lists(uid, phase, fromServer = false)?.let { PremFinLoad.Ready(it) } ?: PremFinLoad.Unreadable
     }
 
-    /** The whole list from one source, or null when ANY part of it cannot be read (never a partial list: it would say something false). */
+    /**
+     * The whole list from one source, or null when a part of it that the rule needs cannot be read (a failed read, a line without a date of joining, the places of the kept Miff or the cards
+     * of a Miff that goes missing from the phone's copy). KNOWN LIMIT: from the COPY of the phone, a collection that the phone holds only in part (a few places of many) cannot be told from a
+     * complete one: the screen then says "Dernières informations connues", and the server, which recalculates from its own data before deleting, has the last word.
+     */
     private suspend fun lists(
         uid: String,
         phase: PremFinPhase,
@@ -218,13 +226,24 @@ class PremFinController(
                 .filter { it.deletedForAll }
                 .map { it.miffId }
                 .toSet()
+        // From the COPY of the phone, the places of a Miff may simply not be there (an empty answer does not tell "no place" from "not on the phone"). The places of the KEPT Miff decide what
+        // else goes: without them nothing can be said (the list is unavailable, never a guess). For a Miff that goes, they only give a count: unknown, so no count is shown.
+        if (!fromServer) {
+            val kept = miffs.firstOrNull { it.membership.miffId == excess.keptMiffId }
+            if (kept != null && kept.membership.creatorUid == uid &&
+                kept.places.isNullOrEmpty()
+            ) {
+                throw PremFinUnreadableException()
+            }
+        }
         val completed =
             miffs.map { m ->
+                val places = if (!fromServer && m.places.isNullOrEmpty()) null else m.places
                 if (m.membership.miffId in deleted) {
                     val others = (store.countMembers(m.membership.miffId, fromServer) - 1).coerceAtLeast(0)
-                    PremFinMiffData(m.membership, m.name, m.places, others)
+                    PremFinMiffData(m.membership, m.name, places, others)
                 } else {
-                    m
+                    PremFinMiffData(m.membership, m.name, places, m.otherMembers)
                 }
             }
         return buildPremFinInfo(uid, phase, completed, fromCache = !fromServer)

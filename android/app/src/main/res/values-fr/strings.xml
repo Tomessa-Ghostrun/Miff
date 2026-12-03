@@ -1480,7 +1480,7 @@
     <string name="prem_fin_miffs_title">Miffs concernées</string>
     <string name="prem_fin_kept_created">Créée par toi</string>
     <string name="prem_fin_kept_joined">Rejointe</string>
-    <plurals name="prem_fin_row_created">
+    <plurals name="prem_fin_row_created" tools:ignore="ImpliedQuantity">
         <item quantity="one">Créée par toi : supprimée, son autre membre n\'y aura plus accès</item>
         <item quantity="many">Créée par toi : supprimée, ses %1$d autres membres n\'y auront plus accès</item>
         <item quantity="other">Créée par toi : supprimée, ses %1$d autres membres n\'y auront plus accès</item>
@@ -1501,6 +1501,7 @@
     <string name="prem_fin_empty">Rien ne sera supprimé : ce que tu as rentre dans la formule gratuite.</string>
     <string name="prem_fin_cached">Dernières informations connues</string>
     <string name="prem_fin_unavailable">Impossible de lire cette liste pour le moment. Réessaie dans un instant.</string>
+    <string name="prem_fin_unnamed">Sans nom</string>
     <string name="settings_subscription_other_store">Ton abonnement a été souscrit dans l\'App Store : tu peux le gérer dans les réglages de ton identifiant Apple.</string>
     <string name="settings_subscription_test_note">Achat de test : aucun paiement réel.</string>
 </resources>
