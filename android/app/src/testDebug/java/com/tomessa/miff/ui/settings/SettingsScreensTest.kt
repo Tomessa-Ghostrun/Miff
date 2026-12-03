@@ -76,8 +76,9 @@ import java.io.File
 
 /**
  * The tab bar, the provisional Feed, the Profile tab and the Settings screens on the JVM (Robolectric, no phone): structure
- * against the mockups, what must NOT be there (no Notifications line, no Premium banner, no "Supprimer mon compte", no
- * invented Miff), touch targets, large font, right-to-left, TalkBack semantics. Writes screenshots to build/screenshots.
+ * against the mockups, what must NOT be there (no Notifications line, no Premium banner unless the screen is GIVEN one: the Miff+ banner of SET-BANNER replaced the old
+ * "no Premium banner" rule on 2026-12-01 and has its own tests in `MiffPlusBannerTest`; no "Supprimer mon compte", no invented Miff), touch targets, large font,
+ * right-to-left, TalkBack semantics. Writes screenshots to build/screenshots.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -345,6 +346,7 @@ class SettingsScreensTest {
 
     @Test
     fun settings_listsMyInformationMyAccountAndLanguage_andNothingElse() {
+        // No banner given (the default): nothing about Miff+ or a price is drawn.
         show { SettingsScreen({}, {}, {}, {}, {}, {}) }
         shoot("settings-list")
         composeRule.onNodeWithText(text(R.string.settings_my_info_title)).assertExists()

@@ -163,6 +163,8 @@ import com.tomessa.miff.ui.settings.DetectionHelpScreen
 import com.tomessa.miff.ui.settings.ExternalLinks
 import com.tomessa.miff.ui.settings.LanguageScreen
 import com.tomessa.miff.ui.settings.LanguageViewModel
+import com.tomessa.miff.ui.settings.MiffPlusBannerEntry
+import com.tomessa.miff.ui.settings.MiffPlusBannerViewModel
 import com.tomessa.miff.ui.settings.MyInfoScreen
 import com.tomessa.miff.ui.settings.MyInfoViewModel
 import com.tomessa.miff.ui.settings.PrivacyScreen
@@ -172,6 +174,8 @@ import com.tomessa.miff.ui.settings.SubscriptionActions
 import com.tomessa.miff.ui.settings.SubscriptionRowViewModel
 import com.tomessa.miff.ui.settings.SubscriptionScreen
 import com.tomessa.miff.ui.settings.SubscriptionViewModel
+import com.tomessa.miff.ui.settings.miffPlusBannerFor
+import com.tomessa.miff.ui.settings.openMiffPlusOffer
 import com.tomessa.miff.ui.settings.rememberLocationPrivacy
 import com.tomessa.miff.ui.theme.Spacing
 import com.tomessa.miff.ui.timeshare.TimeShareSection
@@ -800,6 +804,24 @@ private fun MainNavigation(
                         },
                 )
             val subscriptionVisible by subscriptionRowViewModel.visible.collectAsStateWithLifecycle()
+            // SET-BANNER: the Miff+ banner under the last line. The plan comes from the list of Miffs (already read, put right at once at every purchase: the banner disappears with it); with the purchase
+            // switched on ONE more read of entitlements/{uid} (suspended / refunded), with it switched off none. A tap opens the SAME offer as the Abonnement line (reason "Abonnement").
+            val bannerViewModel: MiffPlusBannerViewModel =
+                viewModel(
+                    key = "settings-banner-$scopeKey",
+                    factory =
+                        viewModelFactory {
+                            initializer {
+                                MiffPlusBannerViewModel(
+                                    container.subscriptionRepository,
+                                    BuildConfig.PREMIUM_PURCHASE,
+                                )
+                            }
+                        },
+                )
+            val bannerStatus by bannerViewModel.status.collectAsStateWithLifecycle()
+            val bannerDirectory by container.miffDirectory.state.collectAsStateWithLifecycle()
+            val bannerVariant = miffPlusBannerFor(bannerDirectory, bannerStatus, BuildConfig.PREMIUM_PURCHASE)
             SettingsScreen(
                 onBack = { navController.popBackStackIfSafe() },
                 onOpenMyInfo = { navController.open(MyInfoRoute) },
@@ -809,6 +831,10 @@ private fun MainNavigation(
                 onOpenAbout = { navController.openAbout() },
                 onOpenNotifications = { navController.openNotificationSettings() },
                 onOpenSubscription = if (subscriptionVisible) ({ navController.open(SubscriptionRoute) }) else null,
+                banner =
+                    bannerVariant?.let { variant ->
+                        MiffPlusBannerEntry(variant) { navController.openMiffPlusOffer() }
+                    },
             )
         }
         composable<SubscriptionRoute> {

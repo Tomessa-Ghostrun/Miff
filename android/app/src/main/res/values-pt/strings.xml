@@ -856,6 +856,11 @@
     <!-- ABO-1: Réglages > Abonnement, en lecture seule (Miff+ accordé à la main). Aucun prix, aucun bouton d'achat. -->
     <string name="settings_subscription_title">Subscrição</string>
     <string name="settings_subscription_subtitle">Consulta a tua subscrição</string>
+    <string name="settings_banner_title">Descobre a Miff+</string>
+    <string name="settings_banner_body">Locais de confiança e Miffs ilimitados, e zonas de perigo.</string>
+    <string name="settings_banner_soon_title">A Miff+ chega em breve</string>
+    <string name="settings_banner_soon_body">Locais de confiança e Miffs ilimitados, e zonas de perigo. Esta opção ainda não está disponível.</string>
+    <string name="settings_banner_action_a11y">Ver a apresentação da Miff+</string>
     <string name="settings_subscription_active_until">Ativa até %1$s</string>
     <string name="settings_subscription_source_manual">Concedida pela equipa da Miff</string>
     <string name="settings_subscription_source_other">Plano atual</string>

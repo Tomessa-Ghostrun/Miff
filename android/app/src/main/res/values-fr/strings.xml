@@ -942,6 +942,12 @@
     <!-- ABO-1: Réglages > Abonnement, en lecture seule (Miff+ accordé à la main). Aucun prix, aucun bouton d'achat. -->
     <string name="settings_subscription_title">Abonnement</string>
     <string name="settings_subscription_subtitle">Consulte ton abonnement</string>
+    <!-- SET-BANNER: bannière Miff+ tout en bas de Réglages. Aucun prix, aucun chiffre, aucun essai (ils sont dans l'offre, lus du store). -->
+    <string name="settings_banner_title">Découvre Miff+</string>
+    <string name="settings_banner_body">Lieux de confiance et Miffs en nombre illimité, et zones de danger.</string>
+    <string name="settings_banner_soon_title">Miff+ arrive bientôt</string>
+    <string name="settings_banner_soon_body">Lieux de confiance et Miffs en nombre illimité, et zones de danger. Ce n\'est pas encore ouvert.</string>
+    <string name="settings_banner_action_a11y">Voir la présentation de Miff+</string>
     <string name="settings_subscription_active_until">Actif jusqu\'au %1$s</string>
     <string name="settings_subscription_source_manual">Accordé par l\'équipe Miff</string>
     <string name="settings_subscription_source_other">Offre en cours</string>

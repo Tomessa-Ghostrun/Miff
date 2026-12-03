@@ -24,6 +24,12 @@ val GradientAuthBackground: Brush =
     )
 
 /**
+ * Background of the offer screen (Paywall) and of the Miff+ card at the top of the Settings (decision of the PM, 2026-12-02: "the same gradient as the paywall"): vertical, from the canvas
+ * colour to [colorBgGradientEnd], two stops with no intermediate one. ONE definition so that the two never drift apart.
+ */
+val GradientPaywallBackground: Brush = Brush.verticalGradient(listOf(colorBgCanvas, colorBgGradientEnd))
+
+/**
  * Header of the Profile tab (mockup "profil"): the brand yellow-green at 30 % fading into the canvas colour. NOT a token of
  * design/design-system.md (the mockup draws it as an organic blob): approximated here, to confirm with the design owner.
  */

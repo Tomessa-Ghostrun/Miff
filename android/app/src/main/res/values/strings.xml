@@ -968,6 +968,12 @@
     <string name="settings_subscription_plan_name" translatable="false">Miff+</string>
     <string name="settings_subscription_title">Subscription</string>
     <string name="settings_subscription_subtitle">See your subscription</string>
+    <!-- SET-BANNER: Miff+ banner at the very bottom of Settings. No price, no number, no trial (they live in the offer, read from the store). -->
+    <string name="settings_banner_title">Discover Miff+</string>
+    <string name="settings_banner_body">Unlimited trusted places and Miffs, plus danger zones.</string>
+    <string name="settings_banner_soon_title">Miff+ is coming soon</string>
+    <string name="settings_banner_soon_body">Unlimited trusted places and Miffs, plus danger zones. It isn\'t open yet.</string>
+    <string name="settings_banner_action_a11y">See what Miff+ offers</string>
     <string name="settings_subscription_active_until">Active until %1$s</string>
     <string name="settings_subscription_source_manual">Granted by the Miff team</string>
     <string name="settings_subscription_source_other">Current plan</string>

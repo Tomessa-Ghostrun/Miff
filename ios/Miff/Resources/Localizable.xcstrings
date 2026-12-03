@@ -39816,6 +39816,212 @@
         }
       }
     },
+    "settings_banner_title": {
+      "extractionState": "manual",
+      "comment": "SET-BANNER : bannière Miff+ en bas de Réglages (achat ouvert). Mêmes valeurs qu'Android ; es, it, pt, de non relus par un natif.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entdecke Miff+"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover Miff+"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descubre Miff+"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Découvre Miff+"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scopri Miff+"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descobre a Miff+"
+          }
+        }
+      }
+    },
+    "settings_banner_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unbegrenzt viele vertraute Orte und Miffs sowie Gefahrenzonen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlimited trusted places and Miffs, plus danger zones."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lugares de confianza y Miffs ilimitados, y zonas de peligro."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lieux de confiance et Miffs en nombre illimité, et zones de danger."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luoghi di fiducia e Miff illimitati, e zone di pericolo."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locais de confiança e Miffs ilimitados, e zonas de perigo."
+          }
+        }
+      }
+    },
+    "settings_banner_soon_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miff+ kommt bald"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miff+ is coming soon"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miff+ llega pronto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miff+ arrive bientôt"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miff+ arriva presto"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Miff+ chega em breve"
+          }
+        }
+      }
+    },
+    "settings_banner_soon_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unbegrenzt viele vertraute Orte und Miffs sowie Gefahrenzonen. Diese Option ist noch nicht verfügbar."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlimited trusted places and Miffs, plus danger zones. It isn't open yet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lugares de confianza y Miffs ilimitados, y zonas de peligro. Esta opción aún no está disponible."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lieux de confiance et Miffs en nombre illimité, et zones de danger. Ce n'est pas encore ouvert."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luoghi di fiducia e Miff illimitati, e zone di pericolo. Questa opzione non è ancora disponibile."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locais de confiança e Miffs ilimitados, e zonas de perigo. Esta opção ainda não está disponível."
+          }
+        }
+      }
+    },
+    "settings_banner_action_a11y": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorstellung von Miff+ ansehen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See what Miff+ offers"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver la presentación de Miff+"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir la présentation de Miff+"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vedi la presentazione di Miff+"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver a apresentação da Miff+"
+          }
+        }
+      }
+    },
     "settings_subscription_plan_name": {
       "extractionState": "manual",
       "comment": "Nom de l'offre, jamais traduit ni remplacé par « Premium ».",
