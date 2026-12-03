@@ -19,6 +19,7 @@ Format : une entrée par fonctionnalité livrée, la plus récente en haut. Les 
 
 ### Écart de documentation signalé (ticket partagé non modifié, hors périmètre)
 - T33 (zone de danger seule) dit « la phrase globale ne dit rien » : côté Android, la description du lecteur d'écran se réduit au titre « Répartition du temps » (la ligne « Zone de danger » est un bouton qui se lit lui-même). iOS peut faire de même ; à préciser dans le ticket si le PM le souhaite.
+
 ## [0.62.0] - 2026-12-02 : bannière Miff+ en haut de Réglages pour les personnes sans Miff+ (SET-BANNER-A)
 
 Ticket `docs/tickets/reglages-banniere-miff-plus.md` (critères SB1 à SB26, défauts D1 à D17 validés par le PM le 2026-12-01), fiche design `design/screens/reglages-banniere.md`. Branche `android/reglages-banniere`. **Numéro de version provisoire** (au-dessus de la 0.61.4 ; le PM renumérote à la fusion, d'autant que PREM-FIN Android avance en parallèle). **Coût ajouté : 0 €** (aucun service, aucune dépendance, aucune écriture).
