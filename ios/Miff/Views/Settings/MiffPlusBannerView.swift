@@ -40,16 +40,19 @@ struct MiffPlusBannerCard: View {
     var body: some View {
         Button(action: onOpen) {
             HStack(spacing: Spacing.md) {
-                // « + » provisoire (le même que la ligne « Abonnement ») : l'icône est à fournir par le PM (fiche, §7).
-                Image(systemName: "plus")
-                    .font(.system(size: Spacing.sectionIcon, weight: .regular))
-                    .foregroundColor(colorActionPrimary.color)
-                    .frame(width: Spacing.sectionIconBox, height: Spacing.sectionIconBox)
-                    .background(
-                        RoundedRectangle(cornerRadius: radiusMd, style: .continuous)
-                            .fill(colorActionPrimaryTint20.color)
-                    )
-                    .accessibilityHidden(true)
+                // « + » provisoire (le même que la ligne « Abonnement ») : l'icône est à fournir par le PM (fiche, §7). Aux plus grandes tailles de texte la pastille (décorative)
+                // s'efface pour laisser sa largeur au texte : un mot long (allemand) ne se coupe pas en deux.
+                if !typeSize.isAccessibilitySize {
+                    Image(systemName: "plus")
+                        .font(.system(size: Spacing.sectionIcon, weight: .regular))
+                        .foregroundColor(colorActionPrimary.color)
+                        .frame(width: Spacing.sectionIconBox, height: Spacing.sectionIconBox)
+                        .background(
+                            RoundedRectangle(cornerRadius: radiusMd, style: .continuous)
+                                .fill(colorActionPrimaryTint20.color)
+                        )
+                        .accessibilityHidden(true)
+                }
                 VStack(alignment: .leading, spacing: 0) {
                     MiffPlusBannerTitle(text: title)
                     Text(verbatim: detail)
@@ -60,6 +63,7 @@ struct MiffPlusBannerCard: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.forward")
+                    .font(.system(size: 17, weight: .regular))
                     .foregroundColor(colorTextDescription.color)
                     .accessibilityHidden(true)
             }
