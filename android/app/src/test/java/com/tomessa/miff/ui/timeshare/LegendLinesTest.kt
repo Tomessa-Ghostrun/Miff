@@ -138,6 +138,36 @@ class LegendLinesTest {
         )
     }
 
+    /** A place with an exact time in milliseconds: its Float share is the SAME as the others (a Float cannot tell a few ms apart), only the milliseconds decide. */
+    private fun timed(
+        name: String,
+        rank: Int,
+        millis: Long,
+    ) = LegendItem(SliceKind.PLACE, name, PlaceCategory.HOME, 0, 25, false, rank, emptyList(), 0.25f, millis)
+
+    @Test
+    fun aFewMillisecondsApart_theExactTimeDecides_notTheFloatShare() {
+        // The four shares are the same Float; D is 4 ms longer than A, so it ranks first although it is last in the ring: the three longest are D, B (+2), C (+1).
+        val ring =
+            arrayOf(
+                timed("A", 0, 100_000_000),
+                timed("B", 1, 100_000_002),
+                timed("C", 2, 100_000_001),
+                timed("D", 3, 100_000_004),
+            )
+        assertEquals(listOf("B", "C", "D"), legend(*ring))
+        // Exactly equal milliseconds: the earlier in the ring wins.
+        assertEquals(
+            listOf("A", "B", "C"),
+            legend(
+                timed("A", 0, 100_000_000),
+                timed("B", 1, 100_000_000),
+                timed("C", 2, 100_000_000),
+                timed("D", 3, 100_000_000),
+            ),
+        )
+    }
+
     @Test
     fun equalTimes_theEarlierInTheRingWins() {
         assertEquals(

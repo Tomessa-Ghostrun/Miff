@@ -19,7 +19,7 @@ object LegendLines {
     /**
      * The lines of the legend, in the order of the ring:
      * - the trusted places that were REALLY visited (a real share above 0, "< 1 %" counts): the [MAX_PLACES] longest, or the [MAX_PLACES_WITH_DANGER] longest when the danger line is
-     *   there; an equal time: the one that comes first in the ring. A place without time has no line. The line "{n} autres lieux" is never in the legend (it stays in the ring and in
+     *   there; an equal time (compared on the exact milliseconds, like iOS, then on the share for items made by hand): the one that comes first in the ring. A place without time has no line. The line "{n} autres lieux" is never in the legend (it stays in the ring and in
      *   the sentence for the screen reader);
      * - the line "Zone de danger" if and only if its share ROUNDS to 1 % or more (under 1 %: no line, and the places go back to [MAX_PLACES]);
      * - the line "Hors-zone" if and only if its real share is above 0 (never a "0 %" line, and it is never pushed out by a place or by the danger line).
@@ -32,8 +32,11 @@ object LegendLines {
             items
                 .withIndex()
                 .filter { it.value.kind == SliceKind.PLACE && it.value.share > 0f }
-                .sortedWith(compareByDescending<IndexedValue<LegendItem>> { it.value.share }.thenBy { it.index })
-                .take(placeLimit)
+                .sortedWith(
+                    compareByDescending<IndexedValue<LegendItem>> { it.value.millis }
+                        .thenByDescending { it.value.share }
+                        .thenBy { it.index },
+                ).take(placeLimit)
                 .map { it.value }
         return items.filter { item ->
             when (item.kind) {

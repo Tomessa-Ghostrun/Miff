@@ -393,7 +393,7 @@ private fun ChartBody(
         // A large font (or a narrow screen): the ring goes ABOVE the legend and the caption leaves its centre, so that nothing is cut.
         val stacked = LocalDensity.current.fontScale >= LARGE_FONT_SCALE || maxWidth < NARROW_WIDTH
         Column(
-            modifier = Modifier.fillMaxWidth().semantics { contentDescription = description },
+            modifier = Modifier.fillMaxWidth().semantics { description?.let { contentDescription = it } },
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
             if (stacked) {
@@ -462,14 +462,14 @@ private fun ChartBody(
 private fun legendItems(items: List<LegendItem>): List<LegendItem> = LegendLines.select(items)
 
 @Composable
-private fun describe(body: TimeShareBody.Chart): String {
+private fun describe(body: TimeShareBody.Chart): String? {
     // The danger line, when it is drawn in the legend, is a button that reads itself ("Zones de danger, 12 %, afficher le détail"): the sentence does not say it a second
     // time. When it is NOT among the lines (under 1 %, no button), the sentence still lists it.
     val shown = legendItems(body.items)
     val spoken = body.items.filterNot { it.kind == SliceKind.DANGER && it in shown }
     val parts = spoken.map { "${labelOf(it)} ${percentText(it.percent, it.tiny)}" }
-    // The danger zone alone (T33): the sentence has nothing left to list (its line is the button that reads itself): just the title, never "Répartition du temps : .".
-    if (parts.isEmpty()) return stringResource(R.string.profile_timeshare_title)
+    // The danger zone alone (T33): nothing is left to list (its line is the button that reads itself): NO global sentence at all (same as iOS), never "Répartition du temps : .".
+    if (parts.isEmpty()) return null
     return stringResource(R.string.profile_timeshare_a11y_card, parts.joinToString(", "))
 }
 

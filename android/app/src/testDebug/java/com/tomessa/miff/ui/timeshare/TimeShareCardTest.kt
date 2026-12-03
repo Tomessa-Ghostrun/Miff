@@ -260,7 +260,7 @@ class TimeShareCardTest {
     }
 
     @Test
-    fun aDangerZoneAlone_isItsOwnButton_andTheSentenceIsJustTheTitle_noBand() {
+    fun aDangerZoneAlone_isItsOwnButton_andThereIsNoGlobalSentence_noBand() {
         val danger =
             item(
                 SliceKind.DANGER,
@@ -280,9 +280,13 @@ class TimeShareCardTest {
                 .fetchSemanticsNodes()
                 .size
         assertEquals(1, button)
+        // T33: no global sentence at all (nothing left to list, same as iOS): no description starting with the title, only the button above.
         val sentence =
-            composeRule.onAllNodes(hasContentDescription("Répartition du temps")).fetchSemanticsNodes().size
-        assertEquals(1, sentence)
+            composeRule
+                .onAllNodes(hasContentDescription("Répartition du temps", substring = true))
+                .fetchSemanticsNodes()
+                .size
+        assertEquals(0, sentence)
     }
 
     @Test

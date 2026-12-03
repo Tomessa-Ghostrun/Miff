@@ -46,6 +46,8 @@ class LegendItem(
     val details: List<DetailItem>,
     /** The real share of the whole, 0 to 1, for the length of the slice (never rounded: the ring must close). */
     val share: Float,
+    /** The exact time in milliseconds (0 for a hand-made item in a test): the ranking of the legend uses it, like iOS, so that two places a few milliseconds apart are never tied by a Float. */
+    val millis: Long = 0L,
 ) {
     override fun toString(): String = "LegendItem(redacted)"
 }
@@ -229,6 +231,7 @@ internal fun buildChart(
                         rank++,
                         emptyList(),
                         share,
+                        slice.millis,
                     )
                 }
 
@@ -243,6 +246,7 @@ internal fun buildChart(
                         0,
                         emptyList(),
                         share,
+                        slice.millis,
                     )
                 }
 
@@ -258,11 +262,33 @@ internal fun buildChart(
                                 )
                             }
                         }
-                    LegendItem(slice.kind, null, null, slice.count, slice.percent, slice.tiny, 0, details, share)
+                    LegendItem(
+                        slice.kind,
+                        null,
+                        null,
+                        slice.count,
+                        slice.percent,
+                        slice.tiny,
+                        0,
+                        details,
+                        share,
+                        slice.millis,
+                    )
                 }
 
                 SliceKind.ELSEWHERE -> {
-                    LegendItem(slice.kind, null, null, 0, slice.percent, slice.tiny, 0, emptyList(), share)
+                    LegendItem(
+                        slice.kind,
+                        null,
+                        null,
+                        0,
+                        slice.percent,
+                        slice.tiny,
+                        0,
+                        emptyList(),
+                        share,
+                        slice.millis,
+                    )
                 }
             }
         }
