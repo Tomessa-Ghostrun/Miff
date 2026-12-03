@@ -45,7 +45,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -83,6 +82,7 @@ import com.tomessa.miff.ui.components.MiffButton
 import com.tomessa.miff.ui.components.MiffSecondaryButton
 import com.tomessa.miff.ui.components.miffScreenInsets
 import com.tomessa.miff.ui.splash.ReduceMotion
+import com.tomessa.miff.ui.theme.GradientPaywallBackground
 import com.tomessa.miff.ui.theme.ShadowDefault
 import com.tomessa.miff.ui.theme.ShapeFull
 import com.tomessa.miff.ui.theme.ShapeMd
@@ -93,8 +93,6 @@ import com.tomessa.miff.ui.theme.StrokeHairline
 import com.tomessa.miff.ui.theme.colorActionPrimary
 import com.tomessa.miff.ui.theme.colorActionPrimaryTint20
 import com.tomessa.miff.ui.theme.colorActionPrimaryTint30
-import com.tomessa.miff.ui.theme.colorBgCanvas
-import com.tomessa.miff.ui.theme.colorBgGradientEnd
 import com.tomessa.miff.ui.theme.colorBgPlaceholder
 import com.tomessa.miff.ui.theme.colorBgSurface
 import com.tomessa.miff.ui.theme.colorBorderAction
@@ -201,7 +199,7 @@ fun PaywallScreen(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .background(Brush.verticalGradient(listOf(colorBgCanvas, colorBgGradientEnd)))
+                    .background(GradientPaywallBackground)
                     .miffScreenInsets()
                     // Escape of a keyboard follows the same rule as "back".
                     .onPreviewKeyEvent { event ->

@@ -55,9 +55,16 @@ class AboutRuleTest {
         val about = list.indexOf("R.string.about_title")
         assertTrue("the diagnostic line was not found", diagnostic > 0)
         assertTrue("\"À propos et aide\" must be drawn after every other line", about > diagnostic)
-        // SET-BANNER (2026-12-01): AP1 now reads "the last LINE of the list": the Miff+ banner is a CARD that follows it, the last element of the scrolling content.
+        // SET-BANNER (decision of the PM, 2026-12-02): the Miff+ banner is the FIRST element of the scrolling content, above the first row, so "À propos et aide" stays the last element (AP1 unchanged).
         val banner = list.indexOf("MiffPlusBannerSlot(banner)")
-        assertTrue("the Miff+ banner must be drawn after \"À propos et aide\"", banner > about)
+        val firstRow = list.indexOf("R.string.settings_my_info_title")
+        assertTrue("the banner slot was not found", banner > 0)
+        assertTrue("the Miff+ banner must be drawn before the first row", banner < firstRow)
+        assertEquals(
+            "the banner slot is called once",
+            1,
+            Regex("""MiffPlusBannerSlot\(banner\)""").findAll(list).count(),
+        )
         assertFalse(
             "onOpenAbout must be given by the caller, never optional",
             list.contains("onOpenAbout: (() -> Unit)?"),

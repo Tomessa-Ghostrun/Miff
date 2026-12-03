@@ -85,6 +85,30 @@ class MiffPlusBannerWiringTest {
     }
 
     @Test
+    fun theCardUsesTheTokensOfTheOffer_notCopiedValues() {
+        // Decision of the PM, 2026-12-02: the same background gradient and the same headline gradient as the offer, from the SAME definitions.
+        val card = code("ui/settings/MiffPlusBanner.kt")
+        assertTrue(card.contains(".background(GradientPaywallBackground)"))
+        assertTrue(card.contains("style = textTitleBold24Gradient"))
+        val paywall = code("ui/paywall/PaywallScreen.kt")
+        assertTrue(
+            "the offer uses the same background token",
+            paywall.contains(".background(GradientPaywallBackground)"),
+        )
+        assertTrue("the offer uses the same headline style", paywall.contains("style = textTitleBold24Gradient"))
+        // No colour, brush or shadow written by hand in the card; no outline but the focus ring.
+        assertFalse(Regex("""Color\(0x|Brush\.|miffShadow|ShadowDefault""").containsMatchIn(card))
+        assertEquals("one border only: the focus ring", 1, Regex("""\.border\(""").findAll(card).count())
+    }
+
+    @Test
+    fun theBannerIsTheFirstElement_ofTheScrollingContent() {
+        val list = code("ui/settings/SettingsScreens.kt")
+        val body = list.substring(list.indexOf("SettingsScaffold(title = stringResource(R.string.settings_title)"))
+        assertTrue(body.substringAfter("onBack = onBack) {").trimStart().startsWith("MiffPlusBannerSlot(banner)"))
+    }
+
+    @Test
     fun theBannerHasNoSwitchOfItsOwn_noRemoteSetting_noEvent() {
         val rule = code("domain/subscription/MiffPlusBanner.kt")
         assertTrue("const val ENABLED = true" in rule)

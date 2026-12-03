@@ -5,8 +5,10 @@ import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -32,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -45,18 +48,15 @@ import com.tomessa.miff.domain.place.PaywallReason
 import com.tomessa.miff.domain.subscription.MiffPlusBannerVariant
 import com.tomessa.miff.ui.place.PlacePaywallRoute
 import com.tomessa.miff.ui.splash.ReduceMotion
-import com.tomessa.miff.ui.theme.ShadowDefault
+import com.tomessa.miff.ui.theme.GradientPaywallBackground
 import com.tomessa.miff.ui.theme.ShapeMd
 import com.tomessa.miff.ui.theme.Spacing
 import com.tomessa.miff.ui.theme.colorActionPrimary
 import com.tomessa.miff.ui.theme.colorActionPrimaryTint20
 import com.tomessa.miff.ui.theme.colorActionPrimaryTint5
-import com.tomessa.miff.ui.theme.colorBgSurface
 import com.tomessa.miff.ui.theme.colorTextDescription
-import com.tomessa.miff.ui.theme.colorTextForm
-import com.tomessa.miff.ui.theme.miffShadow
-import com.tomessa.miff.ui.theme.textBodyBold16
 import com.tomessa.miff.ui.theme.textBodyRegular14
+import com.tomessa.miff.ui.theme.textTitleBold24Gradient
 
 /** What the Settings draw for the banner: which wording, and what a tap does (the existing offer, reason "Abonnement"). Null = no banner. */
 class MiffPlusBannerEntry(
@@ -80,12 +80,13 @@ const val MIFF_PLUS_BANNER_TAG = "settings_miff_plus_banner"
 private const val FADE_MILLIS = 200
 
 /**
- * The Miff+ banner, the LAST element of the scrolling content of the Settings (ticket reglages-banniere-miff-plus.md, D1; fiche design/screens/reglages-banniere.md).
+ * The Miff+ banner, the FIRST element of the scrolling content of the Settings, above the first row (ticket reglages-banniere-miff-plus.md; decision of the PM of 2026-12-02: first position,
+ * same gradient as the offer; fiche design/screens/reglages-banniere.md).
  *
- * - It fades in (200 ms; instantly when the person asked the system for no animation) and no place is kept for it before: nothing above it moves.
+ * - It fades in AND opens its room smoothly (200 ms; instantly when the person asked the system for no animation). Being above the rows, its arrival (or its departure after a purchase) moves
+ *   them: the 200 ms movement is what keeps a row from jumping under a finger.
  * - It can be touched only once fully shown (no ghost touch on a half-transparent card, R5).
- * - Same fade out when the right is confirmed (a purchase).
- * - 32 dp under the last row (more than between two rows, so that it is not taken for one more row), 8 dp more at the bottom (the scaffold adds the safe areas).
+ * - 24 dp under it (more than between two rows, so that it is not taken for one more row); above it only the usual 16 dp of the content (the scaffold also keeps the safe areas).
  */
 @Composable
 internal fun MiffPlusBannerSlot(entry: MiffPlusBannerEntry?) {
@@ -96,13 +97,25 @@ internal fun MiffPlusBannerSlot(entry: MiffPlusBannerEntry?) {
     if (entry != null) last = entry
     AnimatedVisibility(
         visible = entry != null,
-        enter = if (reduceMotion) EnterTransition.None else fadeIn(tween(FADE_MILLIS)),
-        exit = if (reduceMotion) ExitTransition.None else fadeOut(tween(FADE_MILLIS)),
+        enter =
+            if (reduceMotion) {
+                EnterTransition.None
+            } else {
+                fadeIn(tween(FADE_MILLIS)) +
+                    expandVertically(tween(FADE_MILLIS))
+            },
+        exit =
+            if (reduceMotion) {
+                ExitTransition.None
+            } else {
+                fadeOut(tween(FADE_MILLIS)) +
+                    shrinkVertically(tween(FADE_MILLIS))
+            },
     ) {
         val settled =
             transition.currentState == EnterExitState.Visible && transition.targetState == EnterExitState.Visible
         last?.let { shown ->
-            Box(modifier = Modifier.padding(top = Spacing.xl, bottom = Spacing.s)) {
+            Box(modifier = Modifier.padding(bottom = Spacing.l)) {
                 MiffPlusBannerCard(variant = shown.variant, enabled = settled, onClick = shown.onOpen)
             }
         }
@@ -145,10 +158,10 @@ internal fun MiffPlusBannerCard(
             Modifier
                 .testTag(MIFF_PLUS_BANNER_TAG)
                 .fillMaxWidth()
-                // The outline of the card is not drawn (border/default is too pale to carry it): the white surface on the canvas and the shadow do.
-                .miffShadow(ShadowDefault, ShapeMd)
+                // Same background as the offer (decision of the PM, 2026-12-02): ONE token, `GradientPaywallBackground`. No outline and no shadow of its own, as in the offer.
                 .clip(ShapeMd)
-                .background(if (pressed) colorActionPrimaryTint5 else colorBgSurface)
+                .background(GradientPaywallBackground)
+                .background(if (pressed) colorActionPrimaryTint5 else Color.Transparent)
                 .heightIn(min = BannerMinHeight)
                 .then(if (focused) Modifier.border(2.dp, colorActionPrimary, ShapeMd) else Modifier)
                 .clickable(
@@ -171,7 +184,9 @@ internal fun MiffPlusBannerCard(
             Icon(painter = painterResource(R.drawable.ic_add), contentDescription = null, tint = colorActionPrimary)
         }
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = textBodyBold16, color = colorTextForm)
+            // The brand headline of the offer (`textTitleBold24Gradient`, gradient/brand-title). It fills the width of its column, like the headline of the offer fills the screen, so the gradient
+            // spans the column and not only the letters (see the contrast notes in the PR: the yellow-green end is pale on the pale background).
+            Text(text = title, style = textTitleBold24Gradient, modifier = Modifier.fillMaxWidth())
             Text(text = body, style = textBodyRegular14, color = colorTextDescription)
         }
         Icon(

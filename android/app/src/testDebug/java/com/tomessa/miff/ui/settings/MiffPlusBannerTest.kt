@@ -11,6 +11,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
@@ -20,12 +23,14 @@ import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -36,6 +41,8 @@ import androidx.test.core.app.ApplicationProvider
 import com.tomessa.miff.R
 import com.tomessa.miff.domain.subscription.MiffPlusBannerVariant
 import com.tomessa.miff.ui.theme.MiffTheme
+import com.tomessa.miff.ui.theme.colorBgCanvas
+import com.tomessa.miff.ui.theme.colorBgGradientEnd
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -87,24 +94,67 @@ class MiffPlusBannerTest {
     private val discover = MiffPlusBannerEntry(MiffPlusBannerVariant.DISCOVER) {}
 
     @Test
-    fun theBanner_isTheLastElement_underAboutAndHelp_withMoreRoomThanBetweenTwoRows() {
+    fun theBanner_isTheFirstElement_aboveTheFirstRow_withMoreRoomThanBetweenTwoRows() {
         settings(discover)
-        composeRule.onNodeWithText(text(R.string.about_title)).performScrollTo()
-        val about = composeRule.onNodeWithText(text(R.string.about_title)).getUnclippedBoundsInRoot()
-        composeRule.onNodeWithTag(MIFF_PLUS_BANNER_TAG).performScrollTo()
+        val bar = composeRule.onNodeWithContentDescription(text(R.string.auth_back_a11y)).getUnclippedBoundsInRoot()
         val banner = composeRule.onNodeWithTag(MIFF_PLUS_BANNER_TAG).getUnclippedBoundsInRoot()
-        assertTrue("the banner comes after the last line", banner.top >= about.bottom)
-        // The room under the last row is at least the 32 dp of the design fiche (a row only has 8 dp of padding): it is not taken for one more row.
+        val firstRow = composeRule.onNodeWithText(text(R.string.settings_my_info_title)).getUnclippedBoundsInRoot()
+        assertTrue("the banner is under the top bar, not behind it", banner.top >= bar.bottom)
+        assertTrue("the banner is above the first row", banner.bottom <= firstRow.top)
+        // The room under it is at least the 24 dp of the design fiche (a row only has 8 dp of padding): it is not taken for one more row.
         assertTrue(
-            "the banner is set apart from the last row: ${banner.top - about.bottom}",
-            (banner.top - about.bottom) >= 31.dp,
+            "the first row is set apart from the banner: ${firstRow.top - banner.bottom}",
+            (firstRow.top - banner.bottom) >= 23.dp,
+        )
+        // "À propos et aide" is still the last row of the screen.
+        composeRule.onNodeWithText(text(R.string.about_title)).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun theBanner_isFirstInTheReadingOrder_afterTheBackButton() {
+        settings(discover)
+        val clickable = composeRule.onAllNodes(hasClickAction()).fetchSemanticsNodes()
+        assertEquals("the back button comes first", Role.Button, clickable[0].config[SemanticsProperties.Role])
+        assertEquals(MIFF_PLUS_BANNER_TAG, clickable[1].config[SemanticsProperties.TestTag])
+        assertTrue(
+            "then the rows",
+            clickable[2].config[SemanticsProperties.Text].any {
+                it.text ==
+                    text(R.string.settings_my_info_title)
+            },
+        )
+    }
+
+    @Test
+    fun theCard_hasTheGradientOfTheOffer_light_atTheTop_greenYellowAtTheBottom_withoutOutlineOrShadow() {
+        settings(discover)
+        val image = composeRule.onNodeWithTag(MIFF_PLUS_BANNER_TAG).captureToImage().asAndroidBitmap()
+        // In the padding zone, away from the rounded corners and from the content: the same two colours as the background of the offer, from the SAME tokens.
+        val top = image.getPixel(image.width / 2, 2)
+        val bottom = image.getPixel(image.width / 2, image.height - 3)
+
+        fun near(
+            actual: Int,
+            expected: Color,
+            tolerance: Int,
+        ): Boolean {
+            val e = expected.toArgb()
+            return listOf(16, 8, 0).all { shift ->
+                kotlin.math.abs(((actual shr shift) and 0xFF) - ((e shr shift) and 0xFF)) <=
+                    tolerance
+            }
+        }
+        assertTrue("top is the canvas colour (${Integer.toHexString(top)})", near(top, colorBgCanvas, 6))
+        assertTrue(
+            "bottom is the end of the gradient (${Integer.toHexString(bottom)})",
+            near(bottom, colorBgGradientEnd, 8),
         )
     }
 
     @Test
     fun theDiscoverVariant_saysDiscover_andNeverAPriceOrANumber() {
         settings(discover)
-        composeRule.onNodeWithText(text(R.string.settings_banner_title)).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(text(R.string.settings_banner_title)).assertIsDisplayed()
         composeRule.onNodeWithText(text(R.string.settings_banner_body)).assertIsDisplayed()
         composeRule.onAllNodesWithText(text(R.string.settings_banner_soon_title)).assertCountEquals(0)
         listOf(text(R.string.settings_banner_title), text(R.string.settings_banner_body)).forEach {
@@ -190,15 +240,19 @@ class MiffPlusBannerTest {
     }
 
     @Test
-    fun theBannerAppearsLater_withoutMovingTheRowsAbove() {
+    fun theBannerAppearsAbove_theRowsMoveDown_withoutOverlap_andKeepTheirOrder() {
         var entry by mutableStateOf<MiffPlusBannerEntry?>(null)
         composeRule.setContent {
             MiffTheme { Box(Modifier.fillMaxSize()) { SettingsScreen({}, {}, {}, {}, {}, {}, banner = entry) } }
         }
-        val before = composeRule.onNodeWithText(text(R.string.settings_account_title)).getUnclippedBoundsInRoot()
+        val before = composeRule.onNodeWithText(text(R.string.settings_my_info_title)).getUnclippedBoundsInRoot()
         composeRule.runOnIdle { entry = discover }
         composeRule.waitForIdle()
-        val after = composeRule.onNodeWithText(text(R.string.settings_account_title)).getUnclippedBoundsInRoot()
-        assertEquals("nothing above the banner moves when it appears", before, after)
+        val banner = composeRule.onNodeWithTag(MIFF_PLUS_BANNER_TAG).getUnclippedBoundsInRoot()
+        val first = composeRule.onNodeWithText(text(R.string.settings_my_info_title)).getUnclippedBoundsInRoot()
+        val second = composeRule.onNodeWithText(text(R.string.settings_account_title)).getUnclippedBoundsInRoot()
+        assertTrue("the first row went down", first.top > before.top)
+        assertTrue("no overlap with the banner", banner.bottom <= first.top)
+        assertTrue("same order", first.top < second.top)
     }
 }

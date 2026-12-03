@@ -160,7 +160,7 @@ Le PM a validé **toutes les valeurs par défaut de §10** et complété la ques
 ## 7. Critères d'acceptation
 
 **Accès**
-- [ ] **AP1** Réglages contient « À propos et aide » en dernière ligne **de la liste** (la bannière Miff+ de `reglages-banniere-miff-plus.md` peut la suivre : c'est une carte, pas une ligne), avec son sous-titre ; la ligne est présente **aussi** dans les Réglages restreints (compte sans Miff).
+- [ ] **AP1** Réglages contient « À propos et aide » en dernière ligne, avec son sous-titre ; la ligne est présente **aussi** dans les Réglages restreints (compte sans Miff).
 - [ ] **AP2** Depuis l'onglet Profil, l'écran est atteignable en **deux touches** (engrenage, « À propos et aide ») et « Nous contacter » en **trois**.
 
 **Version**
