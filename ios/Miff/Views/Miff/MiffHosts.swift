@@ -375,8 +375,11 @@ struct MiffHomeHost: View {
                 navigate: { open(.settings($0)) },
                 onBack: { pop() },
                 onOpenNotification: { openNotification($0) },
-                // SRV-8I : « Découvrir Miff+ » de Réglages > Abonnement ouvre l'offre, aucune limite atteinte (déclencheur `subscription`).
-                onOpenOffer: { presentPaywall(.subscription) }
+                // SRV-8I : « Découvrir Miff+ » de Réglages > Abonnement ouvre l'offre, aucune limite atteinte (déclencheur `subscription`). SET-BANNER-I : la carte Miff+ des Réglages
+                // ouvre la MÊME offre par le même geste (aucun appel de plus à `presentPaywall`).
+                onOpenOffer: { presentPaywall(.subscription) },
+                // SET-BANNER-I : la formule que porte la liste des Miffs décide de la carte Miff+ des Réglages (et sa disparition dès qu'un achat est confirmé).
+                directory: directory.state
             )
         default:
             placeDestination(route)

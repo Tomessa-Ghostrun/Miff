@@ -46,7 +46,7 @@ struct PaywallScreen: View {
                     .padding(.vertical, Spacing.sm)
             }
         }
-        .background(gradientAuthBackground.ignoresSafeArea())
+        .background(gradientPaywallBackground.ignoresSafeArea())
         // La confirmation est fêtée par une courte pluie de confettis sur tout l'écran ; AUCUN confetti quand la personne a réduit les animations (seulement la confirmation).
         .overlay {
             if model.state == .subscribed && !reduceMotion {

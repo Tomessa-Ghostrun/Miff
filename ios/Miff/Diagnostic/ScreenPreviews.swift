@@ -89,6 +89,9 @@ struct ScreenPreview: View {
         case _ where name.hasPrefix("about-"):
             // Réglages > À propos et aide et ses licences (ABOUT-1I) : voir `AboutScreenPreview`.
             AboutScreenPreview(name: name)
+        case _ where name.hasPrefix("settings-banner"):
+            // La liste des Réglages avec la carte Miff+ en premier (SET-BANNER-I) : voir `SettingsBannerScreenPreview`.
+            SettingsBannerScreenPreview(name: name)
         case _ where name.hasPrefix("review-"):
             // La fenêtre d'avis (question, « Merci ! », « Merci de nous le dire ! ») : voir `ReviewScreenPreview`.
             ReviewScreenPreview(name: name)

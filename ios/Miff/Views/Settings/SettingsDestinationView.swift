@@ -17,6 +17,9 @@ struct SettingsDestinationView: View {
     var onOpenNotification: (NotificationDestination) -> Void = { _ in }
     /// SRV-8I : « Découvrir / Reprendre Miff+ » de Réglages > Abonnement : l'offre s'ouvre en plein écran, comme depuis les autres portes.
     var onOpenOffer: () -> Void = {}
+    /// SET-BANNER-I : la liste des Miffs telle que l'hôte la tient (la formule qu'elle porte décide de la carte Miff+ des Réglages ; seule une formule confirmée par le serveur compte).
+    /// Par défaut « pas encore connue » : un hôte qui n'en donne pas (l'onboarding) n'a jamais de carte.
+    var directory: DirectoryState = .loading
 
     var body: some View {
         if SettingsAccess.isAllowed(route, restricted: restricted) {
@@ -28,7 +31,7 @@ struct SettingsDestinationView: View {
     private var screen: some View {
         switch route {
         case .settings:
-            SettingsListView(
+            SettingsListHost(
                 actions: SettingsActions(
                     onBack: onBack,
                     onOpenMyInfo: { navigate(.myInfo) },
@@ -39,7 +42,12 @@ struct SettingsDestinationView: View {
                     onOpenAbout: { navigate(.about) },
                     onOpenSubscription: subscriptionOpener
                 ),
-                restricted: restricted
+                restricted: restricted,
+                directory: directory,
+                purchaseOn: environment.premium.coordinator != nil,
+                subscriptions: environment.premium.subscriptions,
+                // La carte Miff+ ouvre LA MÊME offre que la ligne « Abonnement » (raison « Abonnement », déclencheur `subscription`) : aucune route ni événement de plus.
+                onOpenOffer: onOpenOffer
             )
         case .myInfo:
             if let profile {
@@ -133,6 +141,48 @@ struct SettingsDestinationView: View {
         default:
             NotificationHelpView(onBack: onBack)
         }
+    }
+}
+
+/// La liste des Réglages et sa carte Miff+ (SET-BANNER-I) : garde le modèle de la carte le temps où la liste est dans la pile (revenir d'un écran empilé ou de l'offre ne le recrée
+/// pas, donc ne relit rien). Achat allumé : UNE lecture de l'état de l'abonnement à l'ouverture (suspendu ou remboursé ?) ; achat éteint : aucune (voir `MiffPlusBannerViewModel`).
+private struct SettingsListHost: View {
+    let actions: SettingsActions
+    let restricted: Bool
+    let directory: DirectoryState
+    let onOpenOffer: () -> Void
+    private let purchaseOn: Bool
+    @StateObject private var banner: MiffPlusBannerViewModel
+
+    init(
+        actions: SettingsActions,
+        restricted: Bool,
+        directory: DirectoryState,
+        purchaseOn: Bool,
+        subscriptions: SubscriptionRepository?,
+        onOpenOffer: @escaping () -> Void
+    ) {
+        self.actions = actions
+        self.restricted = restricted
+        self.directory = directory
+        self.onOpenOffer = onOpenOffer
+        // `purchaseOn` : le même fait que l'offre (sans coordinateur d'achat, l'offre dit « Miff+ arrive bientôt »).
+        self.purchaseOn = purchaseOn
+        _banner = StateObject(
+            wrappedValue: MiffPlusBannerViewModel(subscriptions: subscriptions, purchaseOn: purchaseOn)
+        )
+    }
+
+    private var entry: MiffPlusBannerEntry? {
+        miffPlusBannerFor(directory: directory, restricted: restricted, status: banner.status, purchaseOn: purchaseOn)
+            .map { MiffPlusBannerEntry(variant: $0, onOpen: onOpenOffer) }
+    }
+
+    var body: some View {
+        SettingsListView(actions: actions, restricted: restricted, banner: entry)
+            .task {
+                await banner.start()
+            }
     }
 }
 
