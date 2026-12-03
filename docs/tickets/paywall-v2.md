@@ -154,6 +154,8 @@ Les prix, devises et pourcentages calculés **ne sont jamais écrits dans les tr
 | **Profil / écran Abonnement** (encart d'achat) | à définir avec SRV-8 | **non** : l'écran Abonnement reste masqué en bêta (`feed-profil-reglages.md` B5) ; la règle s'appliquera quand il existera |
 | Paywall automatique à la première arrivée sur le Feed ou « toutes les 10 visites » (notes Notion) | n/a | **non retenu** (décisions Onboarding Q5) : aucune relance automatique. **Remplacé le 2026-11-25 par `docs/tickets/paywall-periodique.md`** (« toutes les 10 ouvertures » depuis le 2026-11-26, 15 avant ; pour les personnes sans Miff+ ; l'écran provisoire de fin d'onboarding reste « jamais relancé ») |
 
+**Ajout du 2026-12-01** : la bannière Miff+ en haut de Réglages (`reglages-banniere-miff-plus.md`) ouvre le paywall avec la raison « Abonnement » ; c'est une entrée volontaire (le toucher de la personne), sans effet sur la cadence du paywall périodique.
+
 La **règle s'applique à toute entrée future** sans nouvelle décision. L'écran provisoire de fin d'onboarding (« Continuer », sans offre) est **un autre écran** : hors de cette règle (Q-PAY2).
 
 ### 6.3 Commandes de retour et gestes (pendant les 3 s) [Proposé, cohérent]

@@ -3,6 +3,9 @@ package com.tomessa.miff.ui.paywall
 import android.app.Application
 import androidx.compose.material3.Text
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -14,8 +17,13 @@ import com.tomessa.miff.domain.paywall.PeriodicPaywallDecision
 import com.tomessa.miff.domain.paywall.PeriodicPaywallRules
 import com.tomessa.miff.domain.paywall.PeriodicPaywallSituation
 import com.tomessa.miff.domain.place.PaywallReason
+import com.tomessa.miff.domain.subscription.MiffPlusBannerVariant
 import com.tomessa.miff.ui.place.PlacePaywallRoute
 import com.tomessa.miff.ui.place.paywallRoute
+import com.tomessa.miff.ui.settings.MIFF_PLUS_BANNER_TAG
+import com.tomessa.miff.ui.settings.MiffPlusBannerEntry
+import com.tomessa.miff.ui.settings.SettingsScreen
+import com.tomessa.miff.ui.settings.openMiffPlusOffer
 import com.tomessa.miff.ui.theme.MiffTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -137,6 +145,59 @@ class PeriodicPaywallEntryTest {
 
     @Test
     fun theAbonnementScreen_resetsTheCounter() = everyEntryResetsTheCounter(PaywallReason.SUBSCRIPTION)
+
+    /** A host whose start screen is the REAL Settings list with the REAL Miff+ banner, whose tap is the one of the app (`openMiffPlusOffer`), in front of the REAL offer route. */
+    private fun settingsHost() {
+        rules.onForeground()
+        rules.onShellShown()
+        composeRule.setContent {
+            nav = rememberNavController()
+            MiffTheme {
+                NavHost(navController = nav, startDestination = "settings") {
+                    composable("settings") {
+                        SettingsScreen(
+                            onBack = {},
+                            onOpenMyInfo = {},
+                            onOpenAccount = {},
+                            onOpenLanguage = {},
+                            onOpenPrivacy = {},
+                            onOpenAbout = {},
+                            banner = MiffPlusBannerEntry(MiffPlusBannerVariant.COMING_SOON) { nav.openMiffPlusOffer() },
+                        )
+                    }
+                    paywallRoute(tracker, clock, nav, periodic = rules)
+                }
+            }
+        }
+        composeRule.waitForIdle()
+    }
+
+    // SET-BANNER (SB16, SB17, SB20): the banner is pressed FOR REAL. Seeing it touches nothing (SB17: the counter stays at 10); pressing it opens the offer with the reason
+    // "Abonnement" (trigger `subscription`, nothing else), the counter goes back to zero and the session counts as "offer already shown": no periodic offer afterwards.
+    @Test
+    fun theMiffPlusBannerOfTheSettings_whenPressed_opensTheOffer_andResetsTheCounter() {
+        settingsHost()
+        composeRule.onNodeWithTag(MIFF_PLUS_BANNER_TAG).assertExists()
+        assertEquals("seeing the banner is not an opening and touches no counter", 10, store.value)
+        assertTrue("seeing the banner sends no event", events.isEmpty())
+        composeRule.onNodeWithTag(MIFF_PLUS_BANNER_TAG).performScrollTo().performClick()
+        composeRule.waitForIdle()
+        assertEquals("back to zero when the offer is on view", 0, store.value)
+        val shown = events.single { it.name == "paywall_shown" }
+        assertEquals(mapOf<String, Any>("trigger" to "subscription"), shown.params)
+        store.value = 10
+        tapAndSettle()
+        assertEquals(PeriodicPaywallDecision.No, rules.evaluate(calm))
+    }
+
+    // SB18: the periodic offer never comes over the Settings (a pushed screen: the tabs are not in front), even with the counter at 10 and all the calm in the world.
+    @Test
+    fun thePeriodicOffer_neverOpensOverTheSettings() {
+        settingsHost()
+        tapAndSettle()
+        assertEquals(PeriodicPaywallDecision.No, rules.evaluate(calm.copy(tabsInFront = false)))
+        assertEquals("nothing was counted or reset", 10, store.value)
+    }
 
     @Test
     fun thePeriodicOffer_resetsTheCounter() = everyEntryResetsTheCounter(PaywallReason.PERIODIC)
