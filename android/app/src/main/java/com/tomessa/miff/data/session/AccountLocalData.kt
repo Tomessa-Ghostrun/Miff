@@ -4,6 +4,7 @@ import com.tomessa.miff.data.alert.AlertLocalStore
 import com.tomessa.miff.data.miff.ClarifyAskStore
 import com.tomessa.miff.data.miff.PendingDeletionStore
 import com.tomessa.miff.data.permission.NotificationAskStore
+import com.tomessa.miff.data.premfin.PremFinController
 import com.tomessa.miff.data.review.ReviewStateStore
 import com.tomessa.miff.data.timeshare.TimeShareWindowStore
 import com.tomessa.miff.data.update.PublishLedger
@@ -31,6 +32,8 @@ fun accountLocalDataErasers(
     clarifyAsks: ClarifyAskStore? = null,
     /** PAY-PER-A: the one whole number of the periodic offer (openings counted since it was last shown) goes with the account. */
     periodicPaywall: PeriodicPaywallRules? = null,
+    /** PREM-FIN: what the phone remembers about a closed banner of the end of the subscription goes with the account. */
+    premFin: PremFinController? = null,
 ): List<LocalDataEraser> =
     listOf(
         LocalDataEraser { uid -> notificationAsks.forget(uid) },
@@ -45,4 +48,5 @@ fun accountLocalDataErasers(
         LocalDataEraser { _ -> alertLocal?.clearAccount() },
         LocalDataEraser { uid -> clarifyAsks?.forget(uid) },
         LocalDataEraser { _ -> periodicPaywall?.clear() },
+        LocalDataEraser { _ -> premFin?.onSessionEnded() },
     )

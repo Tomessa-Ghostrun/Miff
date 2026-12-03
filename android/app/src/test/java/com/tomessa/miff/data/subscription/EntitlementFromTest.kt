@@ -29,7 +29,12 @@ class EntitlementFromTest {
     @Test
     fun aWellFormedOldDocument_isRead_unknownFieldsIgnored() {
         assertEquals(
-            EntitlementDocument(active = true, expiresAtMillis = 1_800_000_000_000L, source = "manual"),
+            EntitlementDocument(
+                active = true,
+                expiresAtMillis = 1_800_000_000_000L,
+                source = "manual",
+                updatedAtMillis = 1_800_000_000_000L,
+            ),
             entitlementFrom(
                 mapOf(
                     "active" to true,
@@ -54,6 +59,7 @@ class EntitlementFromTest {
                 trial = true,
                 willRenew = true,
                 test = false,
+                updatedAtMillis = 1_800_000_000_000L,
             ),
             entitlementFrom(
                 mapOf(

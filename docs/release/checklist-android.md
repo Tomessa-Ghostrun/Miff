@@ -20,6 +20,7 @@ Préparée le 2026-11-11 par `android-dev` (lot « préparation de la release An
 | Création de l'app, piste de test, déclarations | **À faire par toi** (étapes 3 à 9). |
 | Fiche de l'app (textes, captures, icône) | **Pas écrite** : `aso-marketing` (hors de cette checklist). |
 | **BLOQUANT : textes de notifications et de confidentialité** | **Avant tout build de distribution** : le journal de notifications est déployé (TTL, règles, fonctions) ET la politique de confidentialité publiée est alignée (art. 3 et 7, J59 : plus de « aucun historique des notifications »), sinon retirer la phrase « Nos serveurs gardent aussi 30 jours… » de `notif_privacy_body` ; `ALERT_DANGER` : mentions de l'alerte alignées (ou retirées). Voir `docs/release/README.md`. |
+| **Drapeau `PREM_FIN`** (fin d'abonnement Miff+) | Rappel avant le build de distribution, avec `ALERT_DANGER` et `NOTIF_JOURNAL` : `BuildConfig.PREM_FIN` est **faux en release** ; l'allumer demande `-Pmiff.premFin=true -Pmiff.allowPremFinInRelease=true` (le workflow `android-release` n'a pas de réglage : PR dédiée, accord du PM). **Séquence** : lire `excedent.bilan` à blanc → publier avec `PREM_FIN` allumé → au moins 7 jours de circulation → le PM allume `purgeExcedents` (risque R9 : comptes de test terminés depuis 7 à 21 jours purgés). Voir `docs/release/README.md`. |
 
 ## 1. Avant de commencer : quelques constats à faire (15 min)
 

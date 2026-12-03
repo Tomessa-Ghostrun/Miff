@@ -216,6 +216,8 @@ fun FeedScreen(
     popIn: ConnectionHost = ConnectionHost(),
     popInSuppressed: Boolean = false,
     notifications: FeedNotifications = FeedNotifications(),
+    /** PREM-FIN: the banner of the end of the subscription (docs/tickets/prem-fin-v2.md), the FIRST item of the list, above the bubble; null = none is due. */
+    premFinBanner: (@Composable () -> Unit)? = null,
 ) {
     RecentsPrivacy()
     val texts = rememberFeedTexts()
@@ -276,7 +278,8 @@ fun FeedScreen(
     val focus = notifications.focusMember
     val focusSecondChance = notifications.secondChanceVisible
     val focusAwaiting = agreement.isWaiting((state as? DirectoryState.Ready)?.activeId)
-    LaunchedEffect(focus, content, orderView?.order, focusSecondChance, focusAwaiting) {
+    val focusPremFin = premFinBanner != null
+    LaunchedEffect(focus, content, orderView?.order, focusSecondChance, focusAwaiting, focusPremFin) {
         if (focus == null) return@LaunchedEffect
         val index =
             if (content?.miffId ==
@@ -289,8 +292,10 @@ fun FeedScreen(
         if (content?.miffId != focus.miffId) {
             delay(FOCUS_WAIT_MILLIS)
         } else if (index >= 0) {
-            // The items before the cards: the banners, the bubble, the card of the second chance, the card of the agreement awaited.
-            val first = content.banners.size + 1 + (if (focusSecondChance) 1 else 0) + (if (focusAwaiting) 1 else 0)
+            // The items before the cards: the banners, the bubble, the card of the second chance, the card of the agreement awaited, the banner of the end of the subscription.
+            val first =
+                content.banners.size + 1 + (if (focusSecondChance) 1 else 0) + (if (focusAwaiting) 1 else 0) +
+                    (if (focusPremFin) 1 else 0)
             header.show()
             if (reduceMotion) listState.scrollToItem(first + index) else listState.animateScrollToItem(first + index)
         }
@@ -394,6 +399,7 @@ fun FeedScreen(
                         notifications = notifications,
                         cards = shownCards,
                         glide = glide,
+                        premFinBanner = premFinBanner,
                     )
                 }
             }
@@ -493,6 +499,7 @@ private fun FeedBody(
     /** FEED-ORDRE: the cards in the order the person SEES (held back during a gesture), and whether they glide to a new place. */
     cards: List<MemberCard>,
     glide: Boolean,
+    premFinBanner: (@Composable () -> Unit)?,
 ) {
     val content = (feed as? FeedUiState.Ready)?.content
     val pullState = rememberPullToRefreshState()
@@ -536,6 +543,10 @@ private fun FeedBody(
                 ),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            if (premFinBanner != null) {
+                // PREM-FIN: the first item, above the bubble (the header above it hides while scrolling down, as for every item).
+                item(key = "prem-fin-banner") { premFinBanner() }
+            }
             if (state.fromCache && content == null) {
                 item { MiffNotice(stringResource(R.string.feed_offline_note)) }
             }

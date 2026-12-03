@@ -1384,6 +1384,45 @@
     <string name="settings_subscription_resume">Riprendi Miff+</string>
     <string name="settings_subscription_unreadable">Al momento non è stato possibile consultare il tuo abbonamento. Riprova tra un momento.</string>
     <string name="settings_subscription_refresh_failed">Al momento non è stato possibile aggiornare il tuo abbonamento. Riprova tra un momento.</string>
+
+    <!-- PREM-FIN (docs/tickets/prem-fin-v2.md): traduzione non rivista da un madrelingua. -->
+    <string name="prem_fin_banner_date">Dopo il giorno %1$s, il tuo piano gratuito mantiene %2$d Miff e %3$d luoghi di fiducia</string>
+    <string name="prem_fin_banner_payment">Se il pagamento non va a buon fine, il tuo piano gratuito manterrà solo %1$d Miff e %2$d luoghi di fiducia</string>
+    <string name="prem_fin_banner_ended">A partire dal giorno %1$s, il tuo piano gratuito mantiene solo %2$d Miff e %3$d luoghi di fiducia</string>
+    <string name="prem_fin_banner_ended_nodate">Il tuo piano gratuito mantiene solo %1$d Miff e %2$d luoghi di fiducia</string>
+    <string name="prem_fin_banner_action">Vedi cosa cambia</string>
+    <string name="prem_fin_banner_close">Chiudi</string>
+    <string name="prem_fin_screen_title">Cosa verrà eliminato</string>
+    <string name="prem_fin_intro_date">Il tuo piano gratuito comprende %2$d Miff e %3$d luoghi di fiducia. Dopo il giorno %1$s, ciò che supera questi limiti verrà eliminato, a partire dagli elementi più recenti.</string>
+    <string name="prem_fin_intro_payment">Il tuo piano gratuito comprende %1$d Miff e %2$d luoghi di fiducia. Se il tuo abbonamento si interrompe, ciò che supera questi limiti verrà eliminato, a partire dagli elementi più recenti. Non cambia nulla se il pagamento viene regolarizzato.</string>
+    <string name="prem_fin_intro_ended">Il tuo abbonamento Miff+ è terminato. A partire dal giorno %1$s, ciò che supera il piano gratuito verrà eliminato, a partire dagli elementi più recenti. Se riprendi Miff+ prima, non viene eliminato nulla.</string>
+    <string name="prem_fin_intro_ended_nodate">Il tuo abbonamento Miff+ è terminato. Ciò che supera il piano gratuito verrà eliminato a breve, a partire dagli elementi più recenti. Se riprendi Miff+ prima, non viene eliminato nulla.</string>
+    <string name="prem_fin_keep_title">Cosa mantieni</string>
+    <string name="prem_fin_miffs_title">Miff coinvolte</string>
+    <string name="prem_fin_kept_created">Creata da te</string>
+    <string name="prem_fin_kept_joined">Ne fai parte</string>
+    <plurals name="prem_fin_row_created">
+        <item quantity="one">Creata da te: viene eliminata, l\'altro membro non avrà più accesso</item>
+        <item quantity="many">Creata da te: viene eliminata, gli altri %1$d membri non avranno più accesso</item>
+        <item quantity="other">Creata da te: viene eliminata, gli altri %1$d membri non avranno più accesso</item>
+    </plurals>
+    <string name="prem_fin_row_created_alone">Creata da te: viene eliminata</string>
+    <string name="prem_fin_row_joined">Ne fai parte: la lascerai, non viene eliminato nulla per gli altri</string>
+    <plurals name="prem_fin_row_places">
+        <item quantity="one">%1$d luogo di fiducia</item>
+        <item quantity="many">%1$d luoghi di fiducia</item>
+        <item quantity="other">%1$d luoghi di fiducia</item>
+    </plurals>
+    <string name="prem_fin_places_title">Luoghi di fiducia coinvolti</string>
+    <string name="prem_fin_danger_row">Zona di pericolo: fa parte di Miff+</string>
+    <string name="prem_fin_cta_stay">Resta su Miff+</string>
+    <string name="prem_fin_cta_stay_hint">Si apre la pagina del tuo abbonamento: lì potrai riattivare il rinnovo.</string>
+    <string name="prem_fin_cta_payment">Aggiorna il mio pagamento</string>
+    <string name="prem_fin_manual_note">Questo accesso è stato concesso dal team di Miff.</string>
+    <string name="prem_fin_empty">Non verrà eliminato nulla: ciò che hai rientra nel piano gratuito.</string>
+    <string name="prem_fin_cached">Ultime informazioni note</string>
+    <string name="prem_fin_unavailable">Al momento non riusciamo a leggere questo elenco. Riprova tra un momento.</string>
+    <string name="prem_fin_unnamed">Senza nome</string>
     <string name="settings_subscription_other_store">Il tuo abbonamento è stato sottoscritto nell’App Store: puoi gestirlo nelle impostazioni del tuo ID Apple.</string>
     <string name="settings_subscription_test_note">Acquisto di prova: nessun pagamento reale.</string>
 </resources>

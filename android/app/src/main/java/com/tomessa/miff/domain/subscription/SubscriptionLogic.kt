@@ -29,6 +29,8 @@ data class EntitlementDocument(
     val willRenew: Boolean? = null,
     /** A test purchase (licence tester, sandbox): accepted and marked by the server. */
     val test: Boolean? = null,
+    /** The last write of the document (PREM-FIN: the server counts the end of a subscription from the later of this and [expiresAtMillis], so that a payment suspension pushes the deletion back). */
+    val updatedAtMillis: Long? = null,
 )
 
 enum class SubscriptionSource { MANUAL, APP_STORE, GOOGLE_PLAY, OTHER }

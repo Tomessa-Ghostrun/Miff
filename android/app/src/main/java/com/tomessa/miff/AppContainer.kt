@@ -126,6 +126,9 @@ import com.tomessa.miff.data.place.PlaceRequestRepository
 import com.tomessa.miff.data.place.PlaceStore
 import com.tomessa.miff.data.place.RequesterDirectory
 import com.tomessa.miff.data.place.UrlConnectionFetcher
+import com.tomessa.miff.data.premfin.FirestorePremFinStore
+import com.tomessa.miff.data.premfin.PremFinController
+import com.tomessa.miff.data.premfin.SharedPreferencesPremFinDismissalStore
 import com.tomessa.miff.data.privacy.AnalyticsConsentRepository
 import com.tomessa.miff.data.privacy.ConsentWithdrawals
 import com.tomessa.miff.data.privacy.FirebaseAnalyticsSink
@@ -1200,6 +1203,7 @@ class AppContainer(
             alertLocal = if (BuildConfig.ALERT_DANGER) alertLocal else null,
             clarifyAsks = clarifyAsks,
             periodicPaywall = periodicPaywall,
+            premFin = premFin,
         )
     }
 
@@ -1215,6 +1219,21 @@ class AppContainer(
         SubscriptionRepository(
             store = if (BuildConfig.PREMIUM_PURCHASE) billingStack.entitlements else FirestoreSubscriptionStore(),
             currentUid = { authGateway.currentUid },
+        )
+    }
+
+    /**
+     * PREM-FIN (docs/tickets/prem-fin-v2.md): the end of the subscription as the banner (Feed, Profile) and the screen "Ce qui sera supprimé" see it. READ ONLY: the deletion is done by the
+     * SERVER. What is remembered on the phone (a closed banner) is erased at sign-out and with the account. Behind [BuildConfig.PREM_FIN] (false in release until the PM lights it, see
+     * docs/release/README.md): switched off, the controller reads NOTHING and the screens never draw the banner nor register the screen.
+     */
+    val premFin: PremFinController by lazy {
+        PremFinController(
+            subscriptions = subscriptionRepository,
+            store = FirestorePremFinStore(),
+            dismissals = SharedPreferencesPremFinDismissalStore(context),
+            currentUid = { authGateway.currentUid },
+            enabled = BuildConfig.PREM_FIN,
         )
     }
 
@@ -1290,6 +1309,7 @@ class AppContainer(
                         mapTileCache,
                         alertTeardown,
                         SessionTeardown { periodicPaywall.clear() },
+                        SessionTeardown { premFin.onSessionEnded() },
                     ),
                 scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
                 device = deviceSession,

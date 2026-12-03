@@ -57,6 +57,7 @@ import com.tomessa.miff.data.alert.MyAlert
 import com.tomessa.miff.data.alert.SendStep
 import com.tomessa.miff.data.alert.TriggerResult
 import com.tomessa.miff.data.miff.DirectoryState
+import com.tomessa.miff.data.premfin.PremFinState
 import com.tomessa.miff.domain.auth.SignInProvider
 import com.tomessa.miff.domain.billing.MiffPlusProducts
 import com.tomessa.miff.domain.feed.StateLabel
@@ -128,6 +129,12 @@ import com.tomessa.miff.ui.place.PlaceRequestDetailRoute
 import com.tomessa.miff.ui.place.ProfilePlacesSection
 import com.tomessa.miff.ui.place.openRequestOffer
 import com.tomessa.miff.ui.place.placeRoutes
+import com.tomessa.miff.ui.premfin.PremFinBannerContent
+import com.tomessa.miff.ui.premfin.PremFinBannerHost
+import com.tomessa.miff.ui.premfin.PremFinReadings
+import com.tomessa.miff.ui.premfin.openPremFin
+import com.tomessa.miff.ui.premfin.premFinBannerPhase
+import com.tomessa.miff.ui.premfin.premFinRoute
 import com.tomessa.miff.ui.profile.MiffCarouselHost
 import com.tomessa.miff.ui.profile.ProfileMiffsViewModel
 import com.tomessa.miff.ui.profile.ProfilePlacesViewModel
@@ -251,6 +258,8 @@ fun MainShell(
             LostAccessOverlay(container, navController)
             DeletionNotices(container, navController)
             PremiumReconcile(container)
+            // PREM-FIN: reads the end of the subscription at each opening of the app (nothing is drawn here).
+            if (BuildConfig.PREM_FIN) PremFinReadings(container)
         }
     }
 }
@@ -730,7 +739,28 @@ private fun MainNavigation(
                         onOffer = { navController.open(miffOfferRoute()) },
                     ),
                 onProfileMiffOpened = profileMiffsViewModel::onMiffOpened,
+                // Behind BuildConfig.PREM_FIN: switched off, no host at all (no banner, and the periodic offer waits for nothing).
+                premFin =
+                    if (BuildConfig.PREM_FIN) {
+                        remember(container, navController) {
+                            PremFinBannerHost(
+                                container.premFin,
+                                container.periodicPaywall,
+                                onOpen = { navController.openPremFin() },
+                            )
+                        }
+                    } else {
+                        null
+                    },
             )
+        }
+        // PREM-FIN: the screen "Ce qui sera supprimé" (opened by the banner of the Feed and of the Profile).
+        // "Reprendre Miff+" opens the same offer as the Abonnement screen (reason SUBSCRIPTION).
+        // Behind BuildConfig.PREM_FIN: switched off, the screen does not exist (nothing opens it, nothing reads).
+        if (BuildConfig.PREM_FIN) {
+            premFinRoute(container, navController, onResume = {
+                navController.open(PlacePaywallRoute.of(PaywallReason.SUBSCRIPTION))
+            })
         }
         composable<AlertSentRoute> { entry ->
             // ALERTE: the screen "Tes proches de la Miff {nom} viennent d'être avertis" (maquettes 03 and 06), without the tab bar. Only reachable with the function on.
@@ -1074,6 +1104,8 @@ fun MainTabs(
     lovedOneAlertLineUnread: Boolean = false,
     /** False when the offer could not show its prices (the real purchase is on in this build and the phone is offline). */
     offerReachable: Boolean = true,
+    /** PREM-FIN: the banner of the end of the subscription on the Feed and the Profile (docs/tickets/prem-fin-v2.md); null in a screen test that does not need it. */
+    premFin: PremFinBannerHost? = null,
 ) {
     var selected by rememberSaveable { mutableStateOf(MainTab.FEED) }
     // Never two windows at once (docs/tickets/pop-ins-avis.md, C5): the pop-in "Pas de connexion" waits for the lost-access message, the review window and the
@@ -1112,6 +1144,22 @@ fun MainTabs(
     ).collectAsStateWithLifecycle()
     val alertHintDone by (alertVm?.hintDone ?: remember { MutableStateFlow(true) }).collectAsStateWithLifecycle()
     val alertActive = alertState !is MyAlert.None
+    // PREM-FIN: the banner of the end of the subscription gives way to an alert of danger (mine, or a loved one's on the Feed) and comes back when it is over.
+    val premFinState by (
+        premFin?.controller?.state ?: remember { MutableStateFlow(PremFinState()) }
+    ).collectAsStateWithLifecycle()
+    val premFinPhase =
+        premFinBannerPhase(
+            premFinState,
+            alertShown =
+                alertActive || feedContent?.cards?.any { it.alertActive } == true,
+        )
+    val premFinBanner: (@Composable () -> Unit)? =
+        if (premFin != null && premFinPhase != null) {
+            { PremFinBannerContent(premFin, premFinPhase) }
+        } else {
+            null
+        }
     val prompt = if (alertActive) PromptLevel.NONE else (feedContent?.myPrompt ?: PromptLevel.NONE)
 
     // The name of a Miff, or null while it is not known (the directory is not read yet after a relaunch): the screens then say "ta Miff", never an empty space (review of #275, m9).
@@ -1334,6 +1382,7 @@ fun MainTabs(
                                     me = feed.me,
                                     actions = actions,
                                     notifications = feed.notifications,
+                                    premFinBanner = premFinBanner,
                                 )
                             }
 
@@ -1372,6 +1421,7 @@ fun MainTabs(
                                     popIn = profileConnection,
                                     popInSuppressed = popInSuppressed,
                                     travelContent = travelContent,
+                                    premFinBanner = premFinBanner,
                                     countdownContent = {
                                         OrangeCountdownSlot(
                                             anchor = if (alertActive) null else feedContent?.myCountdown,
@@ -1512,6 +1562,8 @@ fun MainTabs(
                     lovedOneAlertUnseen =
                         lovedOneAlertLineUnread || feedContent?.cards?.any { it.alertActive } == true,
                     offerReachable = offerReachable,
+                    // PREM-FIN: while the end of the subscription is being read the offer waits (it never comes in a session where the banner is shown).
+                    premFinReading = premFinState.reading,
                 ),
         )
     }

@@ -1469,6 +1469,45 @@
     <string name="settings_subscription_resume">Reprendre Miff+</string>
     <string name="settings_subscription_unreadable">On n\'a pas pu lire ton abonnement pour le moment. Réessaie dans un instant.</string>
     <string name="settings_subscription_refresh_failed">On n\'a pas pu actualiser ton abonnement pour le moment. Réessaie dans un instant.</string>
+
+    <!-- PREM-FIN (docs/tickets/prem-fin-v2.md) : bannière de fin d'abonnement et écran « Ce qui sera supprimé ». %1$s = date au format long du système ; les nombres de la formule gratuite (Miffs, lieux) sont des paramètres, jamais écrits dans une traduction. -->
+    <string name="prem_fin_banner_date">Après le %1$s, ta formule gratuite garde %2$d Miff et %3$d lieux de confiance</string>
+    <string name="prem_fin_banner_payment">Si ton paiement ne passe pas, ta formule gratuite ne gardera que %1$d Miff et %2$d lieux de confiance</string>
+    <string name="prem_fin_banner_ended">À partir du %1$s, ta formule gratuite ne garde que %2$d Miff et %3$d lieux de confiance</string>
+    <string name="prem_fin_banner_ended_nodate">Ta formule gratuite ne garde que %1$d Miff et %2$d lieux de confiance</string>
+    <string name="prem_fin_banner_action">Voir ce qui change</string>
+    <string name="prem_fin_banner_close">Fermer</string>
+    <string name="prem_fin_screen_title">Ce qui sera supprimé</string>
+    <string name="prem_fin_intro_date">Ta formule gratuite comprend %2$d Miff et %3$d lieux de confiance. Après le %1$s, ce qui dépasse sera supprimé, en commençant par les plus récents.</string>
+    <string name="prem_fin_intro_payment">Ta formule gratuite comprend %1$d Miff et %2$d lieux de confiance. Si ton abonnement s\'arrête, ce qui dépasse sera supprimé, en commençant par les plus récents. Rien ne change si ton paiement est réglé.</string>
+    <string name="prem_fin_intro_ended">Ton abonnement Miff+ est terminé. À partir du %1$s, ce qui dépasse la formule gratuite sera supprimé, en commençant par les plus récents. Si tu reprends Miff+ avant, rien n\'est supprimé.</string>
+    <string name="prem_fin_intro_ended_nodate">Ton abonnement Miff+ est terminé. Ce qui dépasse la formule gratuite sera supprimé prochainement, en commençant par les plus récents. Si tu reprends Miff+ avant, rien n\'est supprimé.</string>
+    <string name="prem_fin_keep_title">Ce que tu gardes</string>
+    <string name="prem_fin_miffs_title">Miffs concernées</string>
+    <string name="prem_fin_kept_created">Créée par toi</string>
+    <string name="prem_fin_kept_joined">Rejointe</string>
+    <plurals name="prem_fin_row_created" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Créée par toi : supprimée, son autre membre n\'y aura plus accès</item>
+        <item quantity="many">Créée par toi : supprimée, ses %1$d autres membres n\'y auront plus accès</item>
+        <item quantity="other">Créée par toi : supprimée, ses %1$d autres membres n\'y auront plus accès</item>
+    </plurals>
+    <string name="prem_fin_row_created_alone">Créée par toi : supprimée</string>
+    <string name="prem_fin_row_joined">Rejointe : tu la quitteras, rien n\'est supprimé pour les autres</string>
+    <plurals name="prem_fin_row_places">
+        <item quantity="one">%1$d lieu de confiance</item>
+        <item quantity="many">%1$d lieux de confiance</item>
+        <item quantity="other">%1$d lieux de confiance</item>
+    </plurals>
+    <string name="prem_fin_places_title">Lieux de confiance concernés</string>
+    <string name="prem_fin_danger_row">Zone de danger : fait partie de Miff+</string>
+    <string name="prem_fin_cta_stay">Rester sur Miff+</string>
+    <string name="prem_fin_cta_stay_hint">Cela ouvre la page de ton abonnement : tu pourras y réactiver le renouvellement.</string>
+    <string name="prem_fin_cta_payment">Mettre à jour mon paiement</string>
+    <string name="prem_fin_manual_note">Cet accès a été accordé par l\'équipe Miff.</string>
+    <string name="prem_fin_empty">Rien ne sera supprimé : ce que tu as rentre dans la formule gratuite.</string>
+    <string name="prem_fin_cached">Dernières informations connues</string>
+    <string name="prem_fin_unavailable">Impossible de lire cette liste pour le moment. Réessaie dans un instant.</string>
+    <string name="prem_fin_unnamed">Sans nom</string>
     <string name="settings_subscription_other_store">Ton abonnement a été souscrit dans l\'App Store : tu peux le gérer dans les réglages de ton identifiant Apple.</string>
     <string name="settings_subscription_test_note">Achat de test : aucun paiement réel.</string>
 </resources>

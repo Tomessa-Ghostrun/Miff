@@ -60,12 +60,14 @@ data class PeriodicPaywallSituation(
     val lovedOneAlertUnseen: Boolean,
     /** False only when the purchase is on in this build and the phone is offline (the offer would have no price): then nothing is shown by surprise. */
     val offerReachable: Boolean = true,
+    /** PREM-FIN: the end of the subscription is being read (the banner may come): the offer waits, so that it never comes in a session where the banner is shown (ticket prem-fin-v2.md, 9.12). */
+    val premFinReading: Boolean = false,
 ) {
     /** One of the situations where the offer never comes ([PeriodicPaywallRules.evaluate] leaves the counter alone in all of them). */
     val forbidden: Boolean
         get() =
             !tabsInFront || updateScreenOpen || keyboardOpen || messageOpen ||
-                ownAlertInProgress || lovedOneAlertUnseen || !offerReachable
+                ownAlertInProgress || lovedOneAlertUnseen || !offerReachable || premFinReading
 }
 
 /** What the rules decide at one moment. */
@@ -104,6 +106,7 @@ class PeriodicPaywallRules(
     private var shellVisible = false
     private var tapped = false
     private var shownThisSession = false
+    private var bannerShownThisSession = false
     private var excluded = false
     private var excludeRequestedAt: Long? = null
     private var lastTouchAt: Long? = null
@@ -251,7 +254,7 @@ class PeriodicPaywallRules(
                     Unit
                 }
             }
-            if (excluded || shownThisSession || !tapped) return PeriodicPaywallDecision.No
+            if (excluded || shownThisSession || bannerShownThisSession || !tapped) return PeriodicPaywallDecision.No
             if (store.read() < openingsBetween) return PeriodicPaywallDecision.No
             if (situation.forbidden) return PeriodicPaywallDecision.No
             // A dialog, a sheet, a menu or the full-screen photo is open over the tabs (its touches never reach the root).
@@ -286,12 +289,23 @@ class PeriodicPaywallRules(
         }
     }
 
+    /**
+     * PREM-FIN: the banner of the end of the subscription is on view (Feed or Profile): the offer does not come in THIS session (ticket prem-fin-v2.md, 9.12; the end-of-subscription
+     * message wins, paywall-periodique.md section 5). The counter is left alone: the offer is only postponed to the next session.
+     */
+    fun onBannerShown() {
+        if (!isOn) return
+        synchronized(lock) { bannerShownThisSession = true }
+        bump()
+    }
+
     /** Sign-out or deletion of the account: the counter and the session go (the next person starts from zero). */
     fun clear() {
         synchronized(lock) {
             store.clear()
             tapped = false
             shownThisSession = false
+            bannerShownThisSession = false
         }
         bump()
     }
@@ -326,6 +340,7 @@ class PeriodicPaywallRules(
         openingPending = true
         tapped = false
         shownThisSession = false
+        bannerShownThisSession = false
         lastTouchAt = null
         fingerDown = false
         excluded = excludeRequestedAt?.let { now - it < EXCLUDE_WINDOW_MILLIS } == true
