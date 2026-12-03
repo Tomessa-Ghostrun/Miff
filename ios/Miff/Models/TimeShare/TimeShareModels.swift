@@ -75,37 +75,48 @@ struct TimeShareResult: Equatable, CustomStringConvertible {
     /// Au centre de l'anneau : la somme des lieux de confiance SEULEMENT (ni zone de danger ni « Ailleurs »).
     let trustedPercent: Int
 
-    /// Les parts montrées dans la légende : 4 au plus, les plus longues, dans l'ordre de l'anneau (égalité de durée : l'ordre de l'anneau).
-    /// La ligne « Zone de danger » est TOUJOURS montrée quand sa part arrondie est d'au moins 1 % : si elle n'est pas déjà parmi les plus
-    /// longues, elle prend la place de la 4e (décision du PM : le détail de la zone doit pouvoir s'ouvrir). En dessous de 1 % (« < 1 % », part
-    /// qui compte 0), elle n'a PAS de ligne dans la légende, et sa place revient à la part suivante. L'anneau garde TOUTES les tranches ;
-    /// « Hors-zone » suit la règle commune (aucun détail à ouvrir) ; la description du lecteur d'écran dit les parts que la légende ne montre pas.
-    static let legendLimit = 4
+    /// Combien de lieux de confiance la légende montre au plus : 3, ou 2 quand la ligne « Zone de danger » est présente (Révision 6, ticket
+    /// `profil-repartition-temps` §5.2 point 3 ; mêmes valeurs qu'Android).
+    static let legendPlaceLimit = 3
+    static let legendPlaceLimitWithDanger = 2
 
+    /// Les lignes de la légende (indices dans `rows`, dans l'ordre de l'anneau), Révision 6, décision du PM du 2026-12-03 :
+    /// - les lieux de confiance qui ont du temps (part réelle > 0, même « < 1 % »), les 3 plus longs (égalité de durée : le plus tôt dans
+    ///   l'anneau), les 2 plus longs seulement quand la ligne « Zone de danger » est présente ; un lieu sans temps n'a pas de ligne ;
+    /// - la ligne « Zone de danger » si et seulement si sa part arrondie est d'au moins 1 % ;
+    /// - la ligne « Hors-zone » si et seulement si sa part réelle est > 0 (jamais « 0 % ») : elle n'est plus évincée ;
+    /// - jamais de ligne « {n} autres lieux » (elle reste dans l'anneau et dans la description du lecteur d'écran).
+    /// L'anneau garde TOUTES ses tranches ; les lignes de la légende ne totalisent donc pas toujours 100 %.
     var legendIndices: [Int] {
-        let candidates = rows.indices.filter { !isTinyDanger(rows[$0]) }
-        let ranked = candidates.sorted { left, right in
-            rows[left].millis != rows[right].millis ? rows[left].millis > rows[right].millis : left < right
-        }
-        var shown = Array(ranked.prefix(Self.legendLimit))
-        let forced = candidates.first { index in
+        let danger = rows.indices.first { index in
             if case .danger = rows[index].kind {
-                return rows[index].percent >= 1
+                return rows[index].millis > 0 && rows[index].percent >= 1
             }
             return false
         }
-        if let forced, !shown.contains(forced), !shown.isEmpty {
-            shown[shown.count - 1] = forced
+        let limit = danger == nil ? Self.legendPlaceLimit : Self.legendPlaceLimitWithDanger
+        let places = rows.indices.filter { index in
+            if case .place = rows[index].kind {
+                return rows[index].millis > 0
+            }
+            return false
         }
-        return shown.sorted()
+        let longest = places.sorted { left, right in
+            rows[left].millis != rows[right].millis ? rows[left].millis > rows[right].millis : left < right
+        }.prefix(limit)
+        let elsewhere = rows.indices.filter { index in
+            if case .elsewhere = rows[index].kind {
+                return rows[index].millis > 0
+            }
+            return false
+        }
+        return (Array(longest) + [danger].compactMap { $0 } + elsewhere).sorted()
     }
 
-    /// Une zone de danger dont la part arrondie est 0 (« < 1 % », ou rien) : jamais de ligne dans la légende.
-    private func isTinyDanger(_ row: TimeShareRow) -> Bool {
-        if case .danger = row.kind {
-            return row.percent < 1
-        }
-        return false
+    /// L'encart « Tu as passé x % de ton temps dans tes zones de confiance » : MASQUÉ quand x (le pourcentage du centre) vaut 0 %, sans
+    /// phrase de remplacement ni espace vide (Révision 6, ticket §5.4). Le centre de l'anneau, lui, reste affiché dans tous les cas.
+    var showsSummary: Bool {
+        trustedPercent >= 1
     }
 
     var description: String {
