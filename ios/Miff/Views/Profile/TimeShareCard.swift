@@ -1,8 +1,8 @@
 import SwiftUI
 
 // La carte « Répartition du temps » de l'onglet Profil (ticket « Profil, répartition du temps », TIME-4), sous le carrousel de Miffs, mise en
-// page d'après la maquette du PM (retour du 2026-11-17) : carte blanche très arrondie ; en-tête (pastille verte, titre, sélecteur déroulant à droite) ; anneau plus petit à GAUCHE (toutes les tranches) et légende à DROITE (les 4 parts les plus
-// longues : pastille, emoji, nom, % à droite), avec au centre le pourcentage en zone de confiance ; encart vert très léger « Tu as passé x % de ton temps
+// page d'après la maquette du PM (retour du 2026-11-17) : carte blanche très arrondie ; en-tête (pastille verte, titre, sélecteur déroulant à droite) ; anneau plus petit à GAUCHE (toutes les tranches) et légende à DROITE (les lieux réellement fréquentés : 3 au plus, 2 avec la zone de danger, « Hors-zone » jamais évincée ; plus de ligne « {n} autres lieux » :
+// pastille, emoji, nom, % à droite), avec au centre le pourcentage en zone de confiance ; encart vert très léger (masqué à 0 %) « Tu as passé x % de ton temps
 // dans tes zones de confiance » avec la coche et 🎉. Tout est calculé sur le téléphone ; rien n'est
 // envoyé. Accessibilité : l'anneau est décoratif, UNE description liste TOUTES les parts (le NOM de la catégorie, jamais l'emoji), le sélecteur est
 // annoncé « Période, 7 jours » (le choix actuel « choisi »), la ligne de la zone de danger est un bouton qui ouvre le détail ; aux grandes tailles de

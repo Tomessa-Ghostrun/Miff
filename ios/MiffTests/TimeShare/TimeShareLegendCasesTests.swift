@@ -233,6 +233,7 @@ final class TimeShareLegendCasesTests: XCTestCase {
 
         XCTAssertEqual(kinds[5], .otherPlaces(2), "l'anneau garde « 2 autres lieux »")
         XCTAssertEqual(result.legendIndices.map { kinds[$0] }, [.place("p1"), .place("p2"), .place("p3"), .elsewhere])
+        XCTAssertEqual(result.rows.map { $0.percent }.reduce(0, +), 100)
     }
 
     func testT14NeverInAPlaceHasHorsZoneAloneAndNoSummary() throws {
@@ -252,6 +253,7 @@ final class TimeShareLegendCasesTests: XCTestCase {
         let result = try XCTUnwrap(Scn.ready(Scn.compute(facts, places: [Scn.home])))
 
         XCTAssertEqual(result.legendIndices, [0, 1])
+        XCTAssertEqual(result.rows.map { $0.percent }, [30, 70])
         XCTAssertEqual(result.trustedPercent, 30)
         XCTAssertTrue(result.showsSummary)
     }
@@ -265,5 +267,6 @@ final class TimeShareLegendCasesTests: XCTestCase {
         let result = try XCTUnwrap(Scn.ready(Scn.compute(Scn.timeline(segments), places: places, days: 14)))
 
         XCTAssertEqual(result.legendIndices.map { result.rows[$0].kind }, [.place("p1"), .danger(2), .elsewhere])
+        XCTAssertEqual(result.rows.map { $0.percent }, [50, 12, 38])
     }
 }
