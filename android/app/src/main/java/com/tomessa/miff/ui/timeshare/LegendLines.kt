@@ -3,36 +3,48 @@ package com.tomessa.miff.ui.timeshare
 import com.tomessa.miff.domain.timeshare.SliceKind
 
 /*
- * Which lines the legend of "Répartition du temps" draws (decision of the PM, 2026-11-18; ticket docs/tickets/profil-repartition-temps.md section 5.2). PURE: nothing here reads the phone.
+ * Which lines the legend of "Répartition du temps" draws, and whether the band of the summary is shown (Révision 6, decision of the PM, 2026-12-03; ticket
+ * docs/tickets/profil-repartition-temps.md sections 4 "Révision 6", 5.2 point 3 and 5.4). PURE: nothing here reads the phone. The same rule and the same cases (T24 to T39) as iOS.
  */
 object LegendLines {
-    /** The legend has four lines at most; the ring keeps every slice. */
-    const val MAX_LINES = 4
+    /** The legend names at most this many trusted places (the longest ones). */
+    const val MAX_PLACES = 3
+
+    /** ... and at most this many when the line "Zone de danger" is there (it takes the room of the third place). */
+    const val MAX_PLACES_WITH_DANGER = 2
+
+    /** A danger line needs a share that rounds to this percentage or more (rule of the revision 4, unchanged). */
+    private const val MIN_DANGER_PERCENT = 1
 
     /**
-     * The four biggest shares (an equal share: the earlier one in the ring), EXCEPT that the line "Zone de danger" is ALWAYS there when its share rounds to 1 % or more: if it is
-     * not already among the four biggest, it takes the place of the fourth (the smallest of them). Under 1 % (a share that rounds to 0, "< 1 %") it NEVER has a line, whatever the number of shares: it is left out of the candidates BEFORE the four biggest are chosen, so a small danger zone does not show up just because there are few lines. The
-     * lines are kept in the order of the ring. "Hors-zone" and every place follow the plain rule.
+     * The lines of the legend, in the order of the ring:
+     * - the trusted places that were REALLY visited (a real share above 0, "< 1 %" counts): the [MAX_PLACES] longest, or the [MAX_PLACES_WITH_DANGER] longest when the danger line is
+     *   there; an equal time: the one that comes first in the ring. A place without time has no line. The line "{n} autres lieux" is never in the legend (it stays in the ring and in
+     *   the sentence for the screen reader);
+     * - the line "Zone de danger" if and only if its share ROUNDS to 1 % or more (under 1 %: no line, and the places go back to [MAX_PLACES]);
+     * - the line "Hors-zone" if and only if its real share is above 0 (never a "0 %" line, and it is never pushed out by a place or by the danger line).
+     * The ring keeps every slice: [items] is the whole ring.
      */
     fun select(items: List<LegendItem>): List<LegendItem> {
-        // A danger zone under 1 % is not a candidate at all (no line, even with 2 or 3 shares).
-        val candidates = items.filterNot { it.kind == SliceKind.DANGER && it.percent < 1 }
-        val ranked =
-            candidates
+        val hasDanger = items.any { it.kind == SliceKind.DANGER && it.share > 0f && it.percent >= MIN_DANGER_PERCENT }
+        val placeLimit = if (hasDanger) MAX_PLACES_WITH_DANGER else MAX_PLACES
+        val places =
+            items
                 .withIndex()
-                .sortedWith(
-                    compareByDescending<IndexedValue<LegendItem>> {
-                        it.value.share
-                    }.thenBy { it.index },
-                ).map { it.value }
-        val biggest = ranked.take(MAX_LINES)
-        val danger = candidates.firstOrNull { it.kind == SliceKind.DANGER }
-        val chosen =
-            if (danger != null && danger !in biggest) {
-                biggest.dropLast(1) + danger
-            } else {
-                biggest
+                .filter { it.value.kind == SliceKind.PLACE && it.value.share > 0f }
+                .sortedWith(compareByDescending<IndexedValue<LegendItem>> { it.value.share }.thenBy { it.index })
+                .take(placeLimit)
+                .map { it.value }
+        return items.filter { item ->
+            when (item.kind) {
+                SliceKind.PLACE -> item in places
+                SliceKind.OTHER_PLACES -> false
+                SliceKind.DANGER -> hasDanger && item.percent >= MIN_DANGER_PERCENT
+                SliceKind.ELSEWHERE -> item.share > 0f
             }
-        return items.filter { it in chosen }
+        }
     }
+
+    /** The band "Tu as passé x % de ton temps dans tes zones de confiance" is hidden when x (the rounded centre of the ring) is 0 %: no time in a trusted place. */
+    fun showsSummary(centerPercent: Int): Boolean = centerPercent >= 1
 }

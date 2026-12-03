@@ -3,12 +3,14 @@ package com.tomessa.miff.ui.timeshare
 import com.tomessa.miff.domain.place.PlaceCategory
 import com.tomessa.miff.domain.timeshare.SliceKind
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The lines of the legend (decision of the PM, 2026-11-18): the four biggest shares, and ALWAYS the danger zone when its share is 1 % or more (it takes the place of the fourth);
- * under 1 % it has no line. Same rule as iOS.
+ * The lines of the legend, Révision 6 (decision of the PM, 2026-12-03; ticket docs/tickets/profil-repartition-temps.md section 5.2 point 3): the trusted places really visited (3
+ * at most, the 2 longest when the line "Zone de danger" is there), the danger line from 1 %, "Hors-zone" whenever it has time, never a line "{n} autres lieux" or a line without time.
+ * Same rule as iOS. The cases T24 to T39 of the ticket, from the figures up, are in [LegendRevision6CasesTest].
  */
 class LegendLinesTest {
     private fun place(
@@ -16,6 +18,12 @@ class LegendLinesTest {
         percent: Int,
         rank: Int,
     ) = LegendItem(SliceKind.PLACE, name, PlaceCategory.HOME, 0, percent, false, rank, emptyList(), percent / 100f)
+
+    /** A place visited for less than 1 % of the time: it rounds to 0 ("< 1 %") but it WAS visited. */
+    private fun tinyPlace(
+        name: String,
+        rank: Int,
+    ) = LegendItem(SliceKind.PLACE, name, PlaceCategory.HOME, 0, 0, true, rank, emptyList(), 0.004f)
 
     private fun danger(
         percent: Int,
@@ -32,18 +40,15 @@ class LegendLinesTest {
         share,
     )
 
-    private fun elsewhere(percent: Int) =
-        LegendItem(
-            SliceKind.ELSEWHERE,
-            null,
-            null,
-            0,
-            percent,
-            false,
-            0,
-            emptyList(),
-            percent / 100f,
-        )
+    private fun elsewhere(
+        percent: Int,
+        share: Float = percent / 100f,
+    ) = LegendItem(SliceKind.ELSEWHERE, null, null, 0, percent, false, 0, emptyList(), share)
+
+    private fun others(
+        count: Int,
+        percent: Int,
+    ) = LegendItem(SliceKind.OTHER_PLACES, null, null, count, percent, false, 0, emptyList(), percent / 100f)
 
     private fun names(lines: List<LegendItem>) =
         lines.map {
@@ -55,141 +60,125 @@ class LegendLinesTest {
             }
         }
 
+    private fun legend(vararg items: LegendItem) = names(LegendLines.select(items.toList()))
+
     @Test
-    fun withFourLinesOrFewer_everythingIsThere_inTheOrderOfTheRing() {
-        val items = listOf(place("A", 50, 0), danger(10), elsewhere(40))
-        assertEquals(listOf("A", "danger", "hors"), names(LegendLines.select(items)))
-        assertEquals(listOf("A"), names(LegendLines.select(listOf(place("A", 100, 0)))))
-        assertEquals(listOf("A", "danger"), names(LegendLines.select(listOf(place("A", 90, 0), danger(10)))))
+    fun withFewShares_everythingThatHasTimeIsThere_inTheOrderOfTheRing() {
+        assertEquals(listOf("A", "danger", "hors"), legend(place("A", 50, 0), danger(10), elsewhere(40)))
+        assertEquals(listOf("A"), legend(place("A", 100, 0)))
+        assertEquals(listOf("A", "danger"), legend(place("A", 90, 0), danger(10)))
+        assertEquals(listOf("A", "B", "hors"), legend(place("A", 55, 0), place("B", 25, 1), elsewhere(20)))
     }
 
     @Test
-    fun theFourBiggest_whenThereAreMore_andTheDangerZoneIsAlreadyAmongThem() {
-        val items =
-            listOf(place("A", 30, 0), place("B", 20, 1), danger(18), place("C", 15, 2), place("D", 10, 3), elsewhere(7))
-        // Danger (18 %) is the third biggest: nothing changes, "D" (10) and "hors" (7) are left out.
-        assertEquals(listOf("A", "B", "danger", "C"), names(LegendLines.select(items)))
-    }
-
-    @Test
-    fun aDangerZoneOfOnePercentOrMore_takesThePlaceOfTheFourth() {
-        val items =
-            listOf(
-                place("A", 40, 0),
+    fun threePlacesAtMost_theLongestOnes_andHorsZoneIsNeverPushedOut() {
+        val ring = arrayOf(place("A", 40, 0), place("B", 25, 1), place("C", 15, 2), place("D", 5, 3), elsewhere(15))
+        assertEquals(listOf("A", "B", "C", "hors"), legend(*ring))
+        // Even "Hors-zone" smaller than the places left out is kept.
+        assertEquals(
+            listOf("A", "B", "C", "hors"),
+            legend(
+                place("A", 30, 0),
                 place("B", 25, 1),
-                place("C", 15, 2),
-                place("D", 12, 3),
-                place("E", 5, 4),
-                danger(3),
-            )
-        // The four biggest are A, B, C, D; the danger zone (3 %) is not among them: it replaces the fourth, D. The order of the ring is kept (danger last here).
-        assertEquals(listOf("A", "B", "C", "danger"), names(LegendLines.select(items)))
-    }
-
-    @Test
-    fun theFourthThatGivesWayCanBeElsewhere() {
-        val items =
-            listOf(place("A", 30, 0), place("B", 25, 1), place("C", 20, 2), elsewhere(15), place("D", 8, 3), danger(2))
-        assertEquals(listOf("A", "B", "C", "danger"), names(LegendLines.select(items)))
-    }
-
-    @Test
-    fun justUnderOnePercent_noLine_exactlyOnePercent_aLine() {
-        val base = listOf(place("A", 40, 0), place("B", 25, 1), place("C", 15, 2), place("D", 10, 3), place("E", 9, 4))
-        // A share that rounds to 0 ("< 1 %") has no line.
-        assertEquals(listOf("A", "B", "C", "D"), names(LegendLines.select(base + danger(0, share = 0.0095f))))
-        // 1 % (rounded) is enough.
-        assertEquals(listOf("A", "B", "C", "danger"), names(LegendLines.select(base + danger(1))))
-    }
-
-    @Test
-    fun aNullShare_isNeverAddedToTheLegend() {
-        val items =
-            listOf(place("A", 40, 0), place("B", 30, 1), place("C", 20, 2), place("D", 10, 3), danger(0, share = 0f))
-        assertEquals(listOf("A", "B", "C", "D"), names(LegendLines.select(items)))
-    }
-
-    @Test
-    fun equalShares_theEarlierInTheRingWins_andTheDangerZoneStillTakesTheFourthPlace() {
-        val items =
-            listOf(
-                place("A", 20, 0),
-                place("B", 20, 1),
                 place("C", 20, 2),
-                place("D", 20, 3),
-                place("E", 19, 4),
-                danger(1),
-            )
-        assertEquals(listOf("A", "B", "C", "danger"), names(LegendLines.select(items)))
-        // With no danger zone, an equal share keeps the earlier one.
-        val tie = listOf(place("A", 20, 0), place("B", 20, 1), place("C", 20, 2), place("D", 20, 3), place("E", 20, 4))
-        assertEquals(listOf("A", "B", "C", "D"), names(LegendLines.select(tie)))
+                place("D", 15, 3),
+                place("E", 9, 4),
+                elsewhere(1),
+            ),
+        )
     }
 
     @Test
-    fun aDangerZoneEqualToTheFourth_isShown_whichever_theRankingDecides() {
-        // Danger 15 % ties with C (15 %): the earlier in the ring ranks first, so the danger zone (later) is outside the four biggest, and still takes the fourth place.
-        val items = listOf(place("A", 30, 0), place("B", 25, 1), place("C", 15, 2), place("D", 15, 3), danger(15))
-        val lines = names(LegendLines.select(items))
-        assertEquals(4, lines.size)
-        assertTrue("danger" in lines)
+    fun withTheDangerLine_twoPlacesAtMost_andHorsZoneStaysToo() {
+        assertEquals(
+            listOf("A", "B", "danger", "hors"),
+            legend(place("A", 35, 0), place("B", 25, 1), place("C", 15, 2), danger(10), elsewhere(15)),
+        )
+        // Only two places visited: no one is left out.
+        assertEquals(
+            listOf("A", "B", "danger", "hors"),
+            legend(place("A", 40, 0), place("B", 30, 1), danger(10), elsewhere(20)),
+        )
     }
 
     @Test
-    fun otherPlacesAndTheLineLimit() {
-        val items =
+    fun theDangerLineNeedsOnePercentRounded_underIt_noLine_andThreePlacesAgain() {
+        val ring = arrayOf(place("A", 40, 0), place("B", 30, 1), place("C", 20, 2))
+        // 0.4 %: rounds to 0 ("< 1 %"): no line, three places.
+        assertEquals(
+            listOf("A", "B", "C", "hors"),
+            legend(*ring, danger(0, share = 0.004f), elsewhere(10)),
+        )
+        // 1 % rounded: the line, two places.
+        assertEquals(listOf("A", "B", "danger", "hors"), legend(*ring, danger(1), elsewhere(9)))
+    }
+
+    @Test
+    fun aShareWithoutTime_neverHasALine() {
+        assertEquals(
+            listOf("A", "B"),
+            legend(place("A", 60, 0), place("B", 40, 1), danger(0, share = 0f), elsewhere(0, share = 0f)),
+        )
+        assertEquals(listOf("A", "hors"), legend(place("A", 35, 0), idle("C", 1), elsewhere(65)))
+    }
+
+    /** A place that exists but where nobody went: no time at all. */
+    private fun idle(
+        name: String,
+        rank: Int,
+    ) = LegendItem(SliceKind.PLACE, name, PlaceCategory.HOME, 0, 0, false, rank, emptyList(), 0f)
+
+    @Test
+    fun aPlaceVisitedUnderOnePercent_counts_asVisited_andHasItsLineIfItIsAmongTheLongest() {
+        assertEquals(listOf("A", "A2"), legend(place("A", 100, 0), tinyPlace("A2", 1)))
+        // With three places already longer than it, it is left out like any other.
+        assertEquals(
+            listOf("A", "B", "C", "hors"),
+            legend(place("A", 50, 0), place("B", 30, 1), place("C", 19, 2), tinyPlace("D", 3), elsewhere(1)),
+        )
+    }
+
+    @Test
+    fun equalTimes_theEarlierInTheRingWins() {
+        assertEquals(
+            listOf("A", "B", "C"),
+            legend(place("A", 25, 0), place("B", 25, 1), place("C", 25, 2), place("D", 25, 3)),
+        )
+        // The second rank: B, C and D are equal, only one of them has room beside A when the danger line is there.
+        assertEquals(
+            listOf("A", "B", "danger", "hors"),
+            legend(place("A", 30, 0), place("B", 20, 1), place("C", 20, 2), danger(10), elsewhere(20)),
+        )
+    }
+
+    @Test
+    fun theLineOtherPlaces_isNeverInTheLegend_theRingKeepsIt() {
+        val ring =
             listOf(
-                place("A", 40, 0),
+                place("A", 30, 0),
                 place("B", 20, 1),
-                LegendItem(SliceKind.OTHER_PLACES, null, null, 2, 15, false, 0, emptyList(), 0.15f),
+                place("C", 15, 2),
+                place("D", 10, 3),
+                place("E", 8, 4),
+                others(2, 7),
                 elsewhere(10),
-                danger(5),
-                place("C", 10, 2),
             )
-        val lines = names(LegendLines.select(items))
-        assertEquals(4, lines.size)
-        assertTrue("danger" in lines && "A" in lines && "B" in lines && "autres" in lines)
+        assertEquals(listOf("A", "B", "C", "hors"), names(LegendLines.select(ring)))
+        // The ring itself is untouched by the choice.
+        assertEquals(7, ring.size)
     }
 
     @Test
-    fun aDangerZoneUnderOnePercent_hasNoLine_whateverTheNumberOfShares() {
-        // Two shares + a danger zone of 0.4 % (rounds to 0): two lines, not three.
-        assertEquals(
-            listOf("A", "hors"),
-            names(LegendLines.select(listOf(place("A", 60, 0), danger(0, share = 0.004f), elsewhere(40)))),
-        )
-        // Three shares: three lines, not four.
-        assertEquals(
-            listOf("A", "B", "hors"),
-            names(
-                LegendLines.select(
-                    listOf(place("A", 50, 0), place("B", 30, 1), danger(0, share = 0.004f), elsewhere(20)),
-                ),
-            ),
-        )
-        // Four shares without the danger zone, plus one under 1 %: still the four.
-        assertEquals(
-            listOf("A", "B", "C", "D"),
-            names(
-                LegendLines.select(
-                    listOf(
-                        place("A", 40, 0),
-                        place("B", 30, 1),
-                        place("C", 20, 2),
-                        place("D", 10, 3),
-                        danger(0, share = 0.004f),
-                    ),
-                ),
-            ),
-        )
+    fun theDangerZoneAlone_orWithHorsZone() {
+        assertEquals(listOf("danger"), legend(danger(100)))
+        assertEquals(listOf("danger", "hors"), legend(danger(20), elsewhere(80)))
+        assertEquals(listOf("hors"), legend(elsewhere(100)))
     }
 
     @Test
-    fun aDangerZoneJustAboveOnePercent_hasALine_withFewShares_too() {
-        assertEquals(
-            listOf("A", "danger", "hors"),
-            names(LegendLines.select(listOf(place("A", 60, 0), danger(1, share = 0.0104f), elsewhere(39)))),
-        )
-        assertEquals(listOf("A", "danger"), names(LegendLines.select(listOf(place("A", 99, 0), danger(1)))))
+    fun theSummaryBand_isHiddenAtZeroPercent_shownFromOne() {
+        assertFalse(LegendLines.showsSummary(0))
+        assertTrue(LegendLines.showsSummary(1))
+        assertTrue(LegendLines.showsSummary(100))
     }
 }

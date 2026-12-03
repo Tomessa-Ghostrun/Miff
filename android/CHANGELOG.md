@@ -2,6 +2,24 @@
 
 Format : une entrée par fonctionnalité livrée, la plus récente en haut. Les choix "économiques" (contournements pour rester gratuit) y sont documentés avec leur limite et le signal de bascule.
 
+## [0.62.1] - 2026-12-03 : légende du graphique « Répartition du temps » limitée aux lieux fréquentés, encart masqué à 0 % (TIME-5, révision 6 du ticket, PR `android/profil-legende`)
+
+**Numéro de version provisoire** (au-dessus de la 0.62.0 de la PR `android/prem-fin` ; le PM renumérote à la fusion). Android seulement (TIME-6 = iOS, PR `ios/profil-legende`). **Aucune nouvelle clé de texte, aucun événement Analytics, aucune lecture ni écriture serveur, aucune permission, aucune dépendance, coût ajouté : 0 €.** Aucun changement visuel autre que des lignes en moins dans la légende et un encart qui disparaît sans laisser de vide. Demande du PM du 2026-12-03 ; spec : `docs/tickets/profil-repartition-temps.md` révision 6 (PR docs #340, pas encore fusionnée).
+
+### Changé
+- **Légende** (`ui/timeshare/LegendLines.kt`, règle pure, remplace « les 4 plus grandes parts ») : elle ne nomme que les **lieux de confiance réellement fréquentés** sur la période (part réelle > 0, « < 1 % » compte) : **les 3 plus longs** (égalité : celui qui est le plus tôt dans l'anneau), **les 2 plus longs quand la ligne « Zone de danger » est présente** (part arrondie ≥ 1 %, règle de la révision 4 inchangée ; sous 1 %, pas de ligne et les lieux redeviennent 3). **« Hors-zone » est toujours présente si sa part est > 0** (même « < 1 % »), elle n'est plus jamais évincée par un lieu ni par la zone de danger. **Plus de ligne « {n} autres lieux »** dans la légende ; **jamais de ligne à 0 %** ni pour un lieu sans temps. L'ordre reste celui de l'anneau ; les lignes n'ont pas à totaliser 100 % quand un lieu fréquenté n'y figure pas.
+- **Encart** « Tu as passé x % de ton temps dans tes zones de confiance » (`LegendLines.showsSummary`) : **masqué quand x arrondi vaut 0 %**, sans phrase de remplacement ni espace vide. **Centre de l'anneau inchangé** (« 0 % » + « en zone de confiance »).
+- **Lecteur d'écran** : la description unique liste **toutes** les tranches de l'anneau (y compris les lieux et « {n} autres lieux » que la légende ne montre plus) ; la zone de danger reste citée une seule fois (sa ligne est un bouton). Cas nouveau : zone de danger seule (T33), la phrase se réduit au titre « Répartition du temps » au lieu de « Répartition du temps : . » (aucune nouvelle clé, la clé du titre existe).
+- `TimeShareViewModel` : la construction du graphique (`buildChart`) devient une fonction de niveau supérieur (`internal`), sans changement de comportement, pour tester la règle depuis les durées jusqu'aux lignes de la légende.
+
+### Tests
+- `LegendRevision6CasesTest` (nouveau) : **T24 à T39** du ticket chiffrés de bout en bout (durées du journal, calcul réel, construction du graphique, légende, encart, centre, somme de l'anneau = 100), plus T10, T14, T15 et T19 tels que la révision 6 les change. **Calqués un pour un sur le tableau du ticket pour que l'agent iOS fasse exactement les mêmes** ; le dépôt n'a pas encore de vecteurs de test partagés pour ce graphique.
+- `LegendLinesTest` (réécrit pour la nouvelle règle, aucun cas supprimé sans équivalent) : plafond de 3, 2 avec la zone de danger, sous / à 1 %, part nulle, lieu à moins de 1 %, égalités, « autres lieux » jamais en légende, zone de danger seule, `showsSummary`.
+- `TimeShareCardTest` : légende à 3 lieux + « Hors-zone », zone de danger avec 2 lieux, absence de ligne « 2 autres lieux » mais présence dans la description, encart absent à 0 % (centre « 0 % » conservé), zone de danger seule (bouton lu une fois, phrase réduite au titre). Parité des clés de texte : inchangée (aucune clé ajoutée ni retirée).
+
+### Écart de documentation signalé (ticket partagé non modifié, hors périmètre)
+- T33 (zone de danger seule) dit « la phrase globale ne dit rien » : côté Android, la description du lecteur d'écran se réduit au titre « Répartition du temps » (la ligne « Zone de danger » est un bouton qui se lit lui-même). iOS peut faire de même ; à préciser dans le ticket si le PM le souhaite.
+
 ## [0.61.4] - 2026-11-28 : nettoyage commun Android + iOS des clés de texte du paywall devenues inutilisées (PR iOS `ios/nettoyage-paywall`)
 
 **Numéro de version provisoire** (au-dessus de la 0.61.3 ; le PM renumérote à la fusion). **Aucun changement visible, aucun nouveau texte, coût ajouté : 0 €.** Recette PM non requise. La PR porte la branche iOS parce que le contrôle de parité exige de retirer ces clés des deux plateformes en même temps (suite de la section « Non fait » de la 0.61.3).

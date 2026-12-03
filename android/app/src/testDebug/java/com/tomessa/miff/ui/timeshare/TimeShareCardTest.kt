@@ -52,7 +52,7 @@ import java.util.Locale
 
 /**
  * The card "Répartition du temps" on the JVM (Robolectric, no phone; docs/tickets/profil-repartition-temps.md sections 5, 7 and 9, layout of the PM of 2026-11-17): the header, the legend
- * on the left with its four lines, the exact texts in French, the green band with the party emoji, the states without a chart (with the number of days left), the selector, the detail of
+ * on the left with its lines (Révision 6: the places really visited, 3 at most, 2 with the danger line), the exact texts in French, the green band with the party emoji, the states without a chart (with the number of days left), the selector, the detail of
  * the danger zone, the way it is read by a screen reader and the largest font. The figures are those of the mockup (Maison 48, Sport 24, Zone de danger 12, Hors-zone 16).
  * Pictures: `build/screenshots/timeshare-*.png`.
  */
@@ -78,7 +78,7 @@ class TimeShareCardTest {
         count: Int = 0,
         details: List<DetailItem> = emptyList(),
         tiny: Boolean = false,
-    ) = LegendItem(kind, name, category, count, percent, tiny, rank, details, percent / 100f)
+    ) = LegendItem(kind, name, category, count, percent, tiny, rank, details, if (tiny) 0.004f else percent / 100f)
 
     private val mockup =
         TimeShareBody.Chart(
@@ -182,7 +182,7 @@ class TimeShareCardTest {
     }
 
     @Test
-    fun theLegendHasTheFourBiggestShares_theRingKeepsAll_theDescriptionListsAll() {
+    fun theLegendHasTheThreeLongestPlaces_andHorsZone_theRingKeepsAll_theDescriptionListsAll() {
         val six =
             TimeShareBody.Chart(
                 items =
@@ -197,18 +197,92 @@ class TimeShareCardTest {
                 centerPercent = 90,
             )
         show(shown(six))
-        listOf("Maison", "Sport", "Bureau", "Chez Léa").forEach { node(it).assertExists() }
-        // "Hors-zone" (10 %) and "Club" (8 %) are the smallest shares: not in the four lines, but in the full description for the screen reader.
+        // Revision 6: the three longest places and "Hors-zone" (never pushed out). "Chez Léa" (14 %) and "Club" (8 %) are only in the ring and in the full description.
+        listOf("Maison", "Sport", "Bureau", "Hors-zone").forEach { node(it).assertExists() }
+        nodes("Chez Léa").assertCountEquals(0)
         nodes("Club").assertCountEquals(0)
-        nodes("Hors-zone").assertCountEquals(0)
         val described =
             composeRule
                 .onAllNodes(
-                    hasContentDescription("Club ${pct(8)}, Hors-zone ${pct(10)}", substring = true),
+                    hasContentDescription(
+                        "Chez Léa ${pct(14)}, Club ${pct(8)}, Hors-zone ${pct(10)}",
+                        substring = true,
+                    ),
                 ).fetchSemanticsNodes()
                 .size
         assertEquals(1, described)
         shoot("six-parts")
+    }
+
+    @Test
+    fun theLineOtherPlaces_isNeverInTheLegend_butTheDescriptionSaysIt() {
+        val seven =
+            TimeShareBody.Chart(
+                items =
+                    listOf(
+                        item(SliceKind.PLACE, "Maison", PlaceCategory.HOME, 30, rank = 0),
+                        item(SliceKind.PLACE, "Sport", PlaceCategory.SPORT, 20, rank = 1),
+                        item(SliceKind.PLACE, "Bureau", PlaceCategory.WORK, 15, rank = 2),
+                        item(SliceKind.PLACE, "Chez Léa", PlaceCategory.RELATIVE, 10, rank = 3),
+                        item(SliceKind.PLACE, "Club", PlaceCategory.LEISURE, 8, rank = 4),
+                        item(SliceKind.OTHER_PLACES, null, null, 7, count = 2),
+                        item(SliceKind.ELSEWHERE, null, null, 10),
+                    ),
+                centerPercent = 90,
+            )
+        show(shown(seven))
+        nodes("2 autres lieux").assertCountEquals(0)
+        val described =
+            composeRule
+                .onAllNodes(hasContentDescription("2 autres lieux ${pct(7)}", substring = true))
+                .fetchSemanticsNodes()
+                .size
+        assertEquals(1, described)
+    }
+
+    @Test
+    fun withNoTimeInATrustedPlace_theBandIsGone_theCentreStillSaysZero_andHorsZoneIsAlone() {
+        show(shown(TimeShareBody.Chart(listOf(item(SliceKind.ELSEWHERE, null, null, 100)), centerPercent = 0)))
+        nodes("🎉").assertCountEquals(0)
+        composeRule.onAllNodesWithText("Tu as passé", substring = true, useUnmergedTree = true).assertCountEquals(0)
+        // The centre keeps its words, and the legend its single line (the band is not replaced by anything).
+        nodes(pct(0)).assertCountEquals(1)
+        node("en zone de confiance").assertIsDisplayed()
+        node("Hors-zone").assertIsDisplayed()
+        nodes(pct(100)).assertCountEquals(1)
+        // Nothing is announced in place of the band: the description of the chart is the only sentence.
+        val described =
+            composeRule
+                .onAllNodes(hasContentDescription("Répartition du temps : Hors-zone ${pct(100)}."))
+                .fetchSemanticsNodes()
+                .size
+        assertEquals(1, described)
+    }
+
+    @Test
+    fun aDangerZoneAlone_isItsOwnButton_andTheSentenceIsJustTheTitle_noBand() {
+        val danger =
+            item(
+                SliceKind.DANGER,
+                null,
+                null,
+                100,
+                count = 1,
+                details = listOf(DetailItem("Le parc", null, 100, false)),
+            )
+        show(shown(TimeShareBody.Chart(listOf(danger), centerPercent = 0)))
+        node("Zone de danger").assertIsDisplayed()
+        nodes("Hors-zone").assertCountEquals(0)
+        nodes("🎉").assertCountEquals(0)
+        val button =
+            composeRule
+                .onAllNodes(hasContentDescription("Zone de danger, ${pct(100)}, afficher le détail"))
+                .fetchSemanticsNodes()
+                .size
+        assertEquals(1, button)
+        val sentence =
+            composeRule.onAllNodes(hasContentDescription("Répartition du temps")).fetchSemanticsNodes().size
+        assertEquals(1, sentence)
     }
 
     @Test
@@ -315,8 +389,8 @@ class TimeShareCardTest {
     }
 
     @Test
-    fun aDangerLineOfOnePercentOrMore_isAlwaysInTheLegend_replacingTheFourth_andReadOnceAsAButton() {
-        // Danger 4 % is not among the four biggest (Maison, Sport, Bureau, Club): it takes the place of the fourth, "Club".
+    fun aDangerLineOfOnePercentOrMore_isInTheLegend_withTwoPlacesOnly_andReadOnceAsAButton() {
+        // Revision 6: with the danger line (4 %) the legend names the two longest places only (Maison, Sport), then the danger line and "Hors-zone"; "Bureau" and "Club" stay in the ring.
         show(
             shown(
                 TimeShareBody.Chart(
@@ -341,7 +415,11 @@ class TimeShareCardTest {
                 ),
             ),
         )
+        node("Maison").assertIsDisplayed()
+        node("Sport").assertIsDisplayed()
+        nodes("Bureau").assertCountEquals(0)
         nodes("Club").assertCountEquals(0)
+        node("Hors-zone").assertIsDisplayed()
         node("Zone de danger").assertIsDisplayed()
         val asButton =
             composeRule
@@ -386,7 +464,10 @@ class TimeShareCardTest {
             ),
         )
         nodes("Zone de danger").assertCountEquals(0)
-        node("Club").assertIsDisplayed()
+        // No danger line: three places again (Maison, Sport, Bureau), "Club" is only in the ring.
+        node("Bureau").assertIsDisplayed()
+        nodes("Club").assertCountEquals(0)
+        node("Hors-zone").assertIsDisplayed()
         val inSentence =
             composeRule
                 .onAllNodes(

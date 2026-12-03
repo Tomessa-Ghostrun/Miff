@@ -200,72 +200,73 @@ class TimeShareViewModel(
         val body =
             when (result) {
                 is TimeShareResult.NotEnoughData -> TimeShareBody.NotEnough(result.daysLeft, result.historyReached)
-                is TimeShareResult.Ready -> chart(result, places)
+                is TimeShareResult.Ready -> buildChart(result, places)
             }
         return TimeShareUiState.Shown(miffId, days, body, status)
     }
+}
 
-    private fun chart(
-        result: TimeShareResult.Ready,
-        places: List<Place>,
-    ): TimeShareBody.Chart {
-        val byId = places.associateBy { it.id }
-        var rank = 0
-        val items =
-            result.slices.mapNotNull { slice ->
-                val share = slice.millis.toFloat() / result.measuredMillis.toFloat()
-                when (slice.kind) {
-                    SliceKind.PLACE -> {
-                        val place = byId[slice.placeId] ?: return@mapNotNull null
-                        LegendItem(
-                            slice.kind,
-                            place.name,
-                            place.category,
-                            0,
-                            slice.percent,
-                            slice.tiny,
-                            rank++,
-                            emptyList(),
-                            share,
-                        )
-                    }
+/** The chart of a result: the slices with the names and categories of the CURRENT places (a slice of a place that is gone is dropped). Top level and internal so that the rules of the legend are tested from the figures up (T24 to T39). */
+internal fun buildChart(
+    result: TimeShareResult.Ready,
+    places: List<Place>,
+): TimeShareBody.Chart {
+    val byId = places.associateBy { it.id }
+    var rank = 0
+    val items =
+        result.slices.mapNotNull { slice ->
+            val share = slice.millis.toFloat() / result.measuredMillis.toFloat()
+            when (slice.kind) {
+                SliceKind.PLACE -> {
+                    val place = byId[slice.placeId] ?: return@mapNotNull null
+                    LegendItem(
+                        slice.kind,
+                        place.name,
+                        place.category,
+                        0,
+                        slice.percent,
+                        slice.tiny,
+                        rank++,
+                        emptyList(),
+                        share,
+                    )
+                }
 
-                    SliceKind.OTHER_PLACES -> {
-                        LegendItem(
-                            slice.kind,
-                            null,
-                            null,
-                            slice.count,
-                            slice.percent,
-                            slice.tiny,
-                            0,
-                            emptyList(),
-                            share,
-                        )
-                    }
+                SliceKind.OTHER_PLACES -> {
+                    LegendItem(
+                        slice.kind,
+                        null,
+                        null,
+                        slice.count,
+                        slice.percent,
+                        slice.tiny,
+                        0,
+                        emptyList(),
+                        share,
+                    )
+                }
 
-                    SliceKind.DANGER -> {
-                        val details =
-                            slice.details.mapNotNull { detail ->
-                                byId[detail.placeId]?.let {
-                                    DetailItem(
-                                        it.name,
-                                        it.category,
-                                        detail.percent,
-                                        detail.tiny,
-                                    )
-                                }
+                SliceKind.DANGER -> {
+                    val details =
+                        slice.details.mapNotNull { detail ->
+                            byId[detail.placeId]?.let {
+                                DetailItem(
+                                    it.name,
+                                    it.category,
+                                    detail.percent,
+                                    detail.tiny,
+                                )
                             }
-                        LegendItem(slice.kind, null, null, slice.count, slice.percent, slice.tiny, 0, details, share)
-                    }
+                        }
+                    LegendItem(slice.kind, null, null, slice.count, slice.percent, slice.tiny, 0, details, share)
+                }
 
-                    SliceKind.ELSEWHERE -> {
-                        LegendItem(slice.kind, null, null, 0, slice.percent, slice.tiny, 0, emptyList(), share)
-                    }
+                SliceKind.ELSEWHERE -> {
+                    LegendItem(slice.kind, null, null, 0, slice.percent, slice.tiny, 0, emptyList(), share)
                 }
             }
-        return TimeShareBody.Chart(items, result.centerPercent)
-    }
+        }
+    return TimeShareBody.Chart(items, result.centerPercent)
 }
 
 /** The kinds of "not enough data" text, in the order of precedence of section 7 (the state of the tracking decides which words are true). */
