@@ -25,8 +25,9 @@ final class MiffPlusBannerViewModel: ObservableObject {
     }
 
     /// Appelé à l'affichage de la liste : la lecture part UNE fois, même si la liste réapparaît (retour d'un écran empilé).
-    func start() async {
-        guard purchaseOn, !started, let subscriptions else {
+    /// `restricted` : les Réglages restreints (compte sans Miff) n'ont jamais de carte, donc rien n'est lu (SB21).
+    func start(restricted: Bool = false) async {
+        guard purchaseOn, !restricted, !started, let subscriptions else {
             return
         }
         started = true

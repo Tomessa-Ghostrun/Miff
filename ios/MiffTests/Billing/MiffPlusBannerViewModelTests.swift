@@ -118,5 +118,47 @@ final class MiffPlusBannerViewModelTests: XCTestCase {
         XCTAssertEqual(first.status, .free)
         XCTAssertEqual(second.status, .manual(expiresAtMillis: now + 1_000))
     }
+
+    func testInTheRestrictedSettingsNothingIsReadEvenWithThePurchaseOn() async {
+        let model = MiffPlusBannerViewModel(subscriptions: repository(), purchaseOn: true)
+
+        await model.start(restricted: true)
+
+        XCTAssertEqual(store.reads, 0, "SB21 : un compte sans Miff n'a jamais de carte, donc aucune lecture")
+        XCTAssertNil(model.status)
+    }
+
+    func testAReadCancelledByLeavingTheScreenIsNotKeptAndRunsAgainOnTheNextAppearance() async {
+        let slow = FirstReadSlowStore()
+        let model = MiffPlusBannerViewModel(
+            subscriptions: SubscriptionRepository(store: slow, currentUid: { "uid-1" }, nowMillis: { [moment = now] in moment }),
+            purchaseOn: true
+        )
+
+        let first = Task { await model.start() }
+        first.cancel()
+        await first.value
+        XCTAssertNil(model.status, "la lecture annulée ne laisse aucun état")
+        slow.slow = false
+
+        await model.start()
+
+        XCTAssertEqual(model.status, .free, "la lecture repart à la prochaine apparition")
+        XCTAssertGreaterThanOrEqual(slow.reads, 1)
+    }
+}
+
+/// Un magasin qui attend longtemps tant que `slow` est vrai (donc annulable), puis répond tout de suite : pas de document.
+private final class FirstReadSlowStore: SubscriptionStore {
+    var slow = true
+    private(set) var reads = 0
+
+    func read(uid: String) async throws -> EntitlementDocument? {
+        reads += 1
+        if slow {
+            try await Task.sleep(nanoseconds: 30_000_000_000)
+        }
+        return nil
+    }
 }
 // swiftlint:enable line_length

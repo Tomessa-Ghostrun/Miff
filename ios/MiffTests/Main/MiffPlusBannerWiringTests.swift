@@ -87,7 +87,8 @@ final class MiffPlusBannerWiringTests: XCTestCase {
 
         XCTAssertTrue(destination.contains("purchaseOn: environment.premium.coordinator != nil"))
         XCTAssertTrue(destination.contains("subscriptions: environment.premium.subscriptions"))
-        XCTAssertTrue(model.contains("guard purchaseOn, !started, let subscriptions else"))
+        XCTAssertTrue(model.contains("guard purchaseOn, !restricted, !started, let subscriptions else"))
+        XCTAssertTrue(destination.contains("await banner.start(restricted: restricted)"))
     }
 
     func testThePeriodicOfferStillOnlyOpensOverTheTabsSoNeverOverTheSettings() throws {

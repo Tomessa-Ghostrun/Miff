@@ -41,7 +41,7 @@ struct MiffPlusBannerCard: View {
     var body: some View {
         Button(action: onOpen) {
             HStack(spacing: Spacing.md) {
-                // « + » provisoire (le même que la ligne « Abonnement ») : l'icône est à fournir par le PM (fiche, §7). Aux plus grandes tailles de texte la pastille (décorative)
+                // « + » provisoire (le même symbole que la ligne « Abonnement », mais dans la pastille de 33 pt de la fiche, pas celle de 40 pt des lignes) : l'icône est à fournir par le PM (fiche, §7). Aux plus grandes tailles de texte la pastille (décorative)
                 // s'efface pour laisser sa largeur au texte : un mot long (allemand) ne se coupe pas en deux.
                 if !typeSize.isAccessibilitySize {
                     Image(systemName: "plus")

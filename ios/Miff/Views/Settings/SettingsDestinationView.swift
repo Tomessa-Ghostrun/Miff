@@ -181,7 +181,7 @@ private struct SettingsListHost: View {
     var body: some View {
         SettingsListView(actions: actions, restricted: restricted, banner: entry)
             .task {
-                await banner.start()
+                await banner.start(restricted: restricted)
             }
     }
 }
