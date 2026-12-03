@@ -228,3 +228,4 @@ final class MiffPlusBannerWiringTests: XCTestCase {
         XCTAssertGreaterThan(largest, normal * 1.5, "le texte passe à la ligne : la carte est plus haute, rien n'est coupé")
     }
 }
+// swiftlint:enable line_length

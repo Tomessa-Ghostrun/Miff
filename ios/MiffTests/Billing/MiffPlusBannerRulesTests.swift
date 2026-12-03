@@ -235,3 +235,4 @@ final class MiffPlusBannerRulesTests: XCTestCase {
         XCTAssertNil(bridge(directory.state))
     }
 }
+// swiftlint:enable line_length

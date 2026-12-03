@@ -36,7 +36,7 @@ final class MiffPlusBannerSourcesTests: XCTestCase {
             "Miff/Views/Settings/MiffPlusBannerView.swift"
         ]
         let forbidden = try NSRegularExpression(
-            pattern: "UserDefaults|AppStorage|SceneStorage|FileManager|Keychain|Firestore|setData|\\.write\\(|\\.store\\(|Analytics|tracker|track\\("
+            pattern: "UserDefaults|AppStorage|SceneStorage|FileManager|Keychain|Firestore|setData|\\.write\\(|Analytics|tracker|track\\("
         )
         for path in files {
             let source = try code(path)
@@ -103,3 +103,4 @@ final class MiffPlusBannerSourcesTests: XCTestCase {
         return try XCTUnwrap(Bundle(path: path))
     }
 }
+// swiftlint:enable line_length

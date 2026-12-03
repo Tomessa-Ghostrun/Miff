@@ -119,3 +119,4 @@ final class MiffPlusBannerViewModelTests: XCTestCase {
         XCTAssertEqual(second.status, .manual(expiresAtMillis: now + 1_000))
     }
 }
+// swiftlint:enable line_length
