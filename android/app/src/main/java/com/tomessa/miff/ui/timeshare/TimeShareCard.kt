@@ -116,12 +116,12 @@ import java.text.NumberFormat
 
 /*
  * "Répartition du temps", the card of the Profile (docs/tickets/profil-repartition-temps.md, TIME-2; mockup 19.webp of the PM, gaps listed in the PR). Layout of the PM (2026-11-17):
- * header (green badge, title, selector), the small RING on the left and the LEGEND on the right (the four biggest shares), then the green band with the
- * tick, the sentence and the party emoji. No chart before 3 days of history: the words only, without selector. No subtitle and no line about the data staying on the phone (PM).
+ * header (green badge, title, selector), the small RING on the left and the LEGEND on the right (the places really visited, 3 at most, 2 with the danger line: see LegendLines), then the
+ * green band with the tick, the sentence and the party emoji (hidden when the centre says 0 %). No chart before 3 days of history: the words only, without selector. No subtitle and no line about the data staying on the phone (PM).
  * Everything is drawn by Compose itself (a ring on a Canvas): no chart library. No colour is written here, only tokens (ui/theme/ChartColor.kt). Nothing is logged.
  *
- * Accessibility (section 9.2): the ring is decorative (hidden), the legend carries the same words as the ring (emoji + name + percentage, in the order of the slices), ONE
- * sentence describes the whole chart, the line "Zone de danger" is the only one that can be touched (it opens its detail), the selector is announced "Période, 7 jours",
+ * Accessibility (section 9.2): the ring is decorative (hidden), the legend carries the same words as the ring for the lines it shows (emoji + name + percentage, in the order of the slices), ONE
+ * sentence describes the WHOLE chart (every slice of the ring, also those the legend leaves out), the line "Zone de danger" is the only one that can be touched (it opens its detail), the selector is announced "Période, 7 jours",
  * the emoji is never read (the name is), targets are 48 dp, and with a large font the legend goes UNDER the ring and the text of the centre moves out of it (no truncation).
  */
 
@@ -393,7 +393,7 @@ private fun ChartBody(
         // A large font (or a narrow screen): the ring goes ABOVE the legend and the caption leaves its centre, so that nothing is cut.
         val stacked = LocalDensity.current.fontScale >= LARGE_FONT_SCALE || maxWidth < NARROW_WIDTH
         Column(
-            modifier = Modifier.fillMaxWidth().semantics { contentDescription = description },
+            modifier = Modifier.fillMaxWidth().semantics { description?.let { contentDescription = it } },
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
             if (stacked) {
@@ -453,20 +453,23 @@ private fun ChartBody(
             color = colorTextDescription,
         )
     }
-    SummaryBand(body)
+    // Revision 6: no time in a trusted place (the centre says 0 %): no band, no replacement sentence, no empty room (the card just ends under the ring and the legend).
+    if (LegendLines.showsSummary(body.centerPercent)) SummaryBand(body)
     if (detailOpen && danger != null) DangerDetailSheet(danger, onDismiss = { detailOpen = false })
 }
 
-/** The lines of the legend (see [LegendLines]): the four biggest shares, and always the danger zone when it is 1 % or more. */
+/** The lines of the legend (see [LegendLines]): the places really visited (3 at most, 2 with the danger line), the danger line from 1 %, "Hors-zone" when it has time. */
 private fun legendItems(items: List<LegendItem>): List<LegendItem> = LegendLines.select(items)
 
 @Composable
-private fun describe(body: TimeShareBody.Chart): String {
+private fun describe(body: TimeShareBody.Chart): String? {
     // The danger line, when it is drawn in the legend, is a button that reads itself ("Zones de danger, 12 %, afficher le détail"): the sentence does not say it a second
     // time. When it is NOT among the lines (under 1 %, no button), the sentence still lists it.
     val shown = legendItems(body.items)
     val spoken = body.items.filterNot { it.kind == SliceKind.DANGER && it in shown }
     val parts = spoken.map { "${labelOf(it)} ${percentText(it.percent, it.tiny)}" }
+    // The danger zone alone (T33): nothing is left to list (its line is the button that reads itself): NO global sentence at all (same as iOS), never "Répartition du temps : .".
+    if (parts.isEmpty()) return null
     return stringResource(R.string.profile_timeshare_a11y_card, parts.joinToString(", "))
 }
 
@@ -697,7 +700,7 @@ private fun DrawScope.drawHatch(
 
 /**
  * The band under the chart, as the mockup of the PM: a very light green, a tick on the left, "Tu as passé 72 % de ton temps dans tes zones de confiance" (the figure in bold) and
- * the party emoji on the right. Shown whenever the chart is. It never names the danger zone.
+ * the party emoji on the right. Shown with the chart, except at 0 % (see [LegendLines.showsSummary]). It never names the danger zone.
  */
 @Composable
 private fun SummaryBand(body: TimeShareBody.Chart) {

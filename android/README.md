@@ -723,13 +723,13 @@ Avant tout lancement de Gradle, l'étape `gradle/actions/wrapper-validation` (é
 
 ## Répartition de ton temps (tickets TIME-1 et TIME-2, `docs/tickets/profil-repartition-temps.md`)
 
-La carte du Profil qui montre, en anneau, comment la personne a réparti son temps entre les lieux de la Miff affichée, ses zones de danger et « Ailleurs » sur 7, 14 ou 30 jours. **Tout est local : aucune lecture ni écriture Firestore, aucun événement Analytics, aucune bibliothèque de graphique.**
+La carte du Profil qui montre, en anneau, comment la personne a réparti son temps entre les lieux de la Miff affichée, ses zones de danger et « Hors-zone » sur 7, 14 ou 30 jours. **Légende (révision 6, TIME-5)** : elle ne nomme que les lieux réellement fréquentés (3 au plus, 2 avec la ligne « Zone de danger »), « Hors-zone » dès qu'elle a du temps, jamais de ligne « autres lieux » ni à 0 % ; l'encart « Tu as passé x % » est masqué à 0 % (règle pure `ui/timeshare/LegendLines.kt`, cas T24 à T39 dans `LegendRevision6CasesTest`). **Tout est local : aucune lecture ni écriture Firestore, aucun événement Analytics, aucune bibliothèque de graphique.**
 
 | Quoi | Où |
 |---|---|
 | Journal local (interface, fait, aucune donnée personnelle) | `domain/timeshare/PresenceLog.kt`, implémentation `data/timeshare/StoredPresenceLog.kt` (préférences privées `miff_presence_log`, exclues des sauvegardes, 35 jours) |
 | Branchement sur le moteur (un seul point d'entrée, l'instant est celui du statut) | `TrackingEngine.logPresence` / `logUnknown` |
-| Calcul pur (T1 à T23 du ticket, mêmes règles que sur iOS) | `domain/timeshare/TimeShare.kt`, états du suivi : `TimeShareHealth.kt` |
+| Calcul pur (T1 à T23 du ticket, légende et encart T24 à T39, mêmes règles que sur iOS) | `domain/timeshare/TimeShare.kt`, états du suivi : `TimeShareHealth.kt` |
 | Carte, anneau (`Canvas`), légende, états, feuille de la zone de danger | `ui/timeshare/TimeShareCard.kt`, `TimeShareViewModel.kt` ; jetons de couleur `ui/theme/ChartColor.kt` |
 | Effacement | déconnexion / suppression de compte / session perdue (`TrackingEngine.stop`, démontage de la session, `accountLocalDataErasers`), sortie d'une Miff (`AppContainer.onMiffLeft`, liste du serveur), 35 jours, bouton de Réglages > Confidentialité |
 
