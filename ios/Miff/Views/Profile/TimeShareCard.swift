@@ -214,7 +214,10 @@ struct TimeShareCard: View {
     @ViewBuilder
     private func nominal(_ result: TimeShareResult, pause: Bool) -> some View {
         chart(result)
-        summary(result)
+        // Masqué à 0 % : ni phrase de remplacement ni espace vide, rien d'annoncé à sa place (Révision 6).
+        if result.showsSummary {
+            summary(result)
+        }
         if pause {
             note("profile_timeshare_paused")
         }
@@ -223,7 +226,7 @@ struct TimeShareCard: View {
         }
     }
 
-    /// L'anneau à gauche et la légende à droite (4 parts au plus) ; sous les très grandes tailles de texte, l'anneau passe au-dessus. Pour le
+    /// L'anneau à gauche et la légende à droite (de 1 à 4 lignes : 3 lieux fréquentés au plus, 2 avec la zone de danger, Révision 6) ; sous les très grandes tailles de texte, l'anneau passe au-dessus. Pour le
     /// lecteur d'écran : l'anneau (caché, décoratif) est remplacé par UNE description qui liste TOUTES les parts ; les lignes de la légende ne
     /// sont pas relues (pas de doublon), sauf celle de la zone de danger, un bouton qui ouvre le détail.
     private func chart(_ result: TimeShareResult) -> some View {
@@ -313,8 +316,8 @@ struct TimeShareCard: View {
 
 extension TimeShareCard {
     /// L'encart de synthèse de la maquette : fond vert très léger, coche, « Tu as passé x % de ton temps dans tes zones de confiance » et 🎉 à
-    /// droite. Affiché dans tous les cas où le graphique l'est (décision du PM : le ton est assumé, y compris pour un très petit pourcentage) ;
-    /// ne nomme jamais la zone de danger.
+    /// droite. Affiché quand le graphique l'est et que le pourcentage est d'au moins 1 % (décision du PM : le ton est assumé, y compris pour un
+    /// très petit pourcentage ; masqué à 0 %, voir `TimeShareResult.showsSummary`, Révision 6) ; ne nomme jamais la zone de danger.
     private func summary(_ result: TimeShareResult) -> some View {
         HStack(alignment: .center, spacing: Spacing.sm) {
             Image(systemName: "checkmark.circle.fill")
