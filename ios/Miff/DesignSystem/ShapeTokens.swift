@@ -61,6 +61,10 @@ let gradientAuthBackground = LinearGradient(
     endPoint: .bottom
 )
 
+/// Le fond de l'ecran d'offre (Paywall) ET de la carte Miff+ en haut des Reglages (decision du PM du 2026-12-02 : « le meme degrade que le paywall ») : sur iOS,
+/// c'est le degrade `gradient/auth-background` (l'offre n'en a jamais eu d'autre). UNE seule definition, lue par les deux ecrans, pour qu'ils ne divergent jamais.
+let gradientPaywallBackground = gradientAuthBackground
+
 /// Espacements de mise en page. PAS des tokens Figma : design-system.md (section 6) indique que les espacements
 /// ne sont pas encore tokenises. Ces constantes evitent seulement de disperser des nombres bruts.
 enum Spacing {

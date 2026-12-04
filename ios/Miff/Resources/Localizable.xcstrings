@@ -39818,7 +39818,7 @@
     },
     "settings_banner_title": {
       "extractionState": "manual",
-      "comment": "SET-BANNER : bannière Miff+ en bas de Réglages (achat ouvert). Mêmes valeurs qu'Android ; es, it, pt, de non relus par un natif.",
+      "comment": "SET-BANNER : bannière Miff+ en première position de Réglages (achat ouvert). Mêmes valeurs qu'Android ; es, it, pt, de non relus par un natif.",
       "localizations": {
         "de": {
           "stringUnit": {
