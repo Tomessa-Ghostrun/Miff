@@ -1,11 +1,15 @@
 import XCTest
 @testable import Miff
 
-/// La légende de la carte « Répartition du temps » : 4 lignes au plus, les parts les plus longues ; la ligne « Zone de danger » est toujours
-/// montrée dès que sa part arrondie est d'au moins 1 % (elle remplace alors la 4e), jamais en dessous ; la description VoiceOver la cite une seule
-/// fois (décision du PM, 2026-11-18).
+/// La légende de la carte « Répartition du temps » et son encart de synthèse, Révision 6 (décision du PM, 2026-12-03 ; ticket
+/// `docs/tickets/profil-repartition-temps.md` §5.2 point 3, §5.4, §6.3 T24 à T39) : la légende ne montre que les lieux de confiance
+/// réellement fréquentés (3 au plus, 2 quand la ligne « Zone de danger » est présente, égalité de durée : le plus tôt dans l'anneau), la ligne
+/// « Zone de danger » dès 1 %, « Hors-zone » si sa part est > 0, jamais de ligne « {n} autres lieux » ; l'encart est masqué à 0 %. Mêmes cas
+/// chiffrés qu'Android. La description VoiceOver liste tout et cite la zone de danger une seule fois.
 final class TimeShareLegendTests: XCTestCase {
     private typealias Scn = TimeShareFixtures
+
+    // MARK: - Les lignes construites à la main (la règle pure)
 
     /// Une ligne : `percent` est la part arrondie (0 : « < 1 % » ou rien).
     private func row(
@@ -20,10 +24,10 @@ final class TimeShareLegendTests: XCTestCase {
         )
     }
 
-    private func result(_ rows: [TimeShareRow]) -> TimeShareResult {
+    private func result(_ rows: [TimeShareRow], trustedPercent: Int = 0) -> TimeShareResult {
         TimeShareResult(
             windowDays: 7, measuredMillis: rows.reduce(0) { $0 + $1.millis }, rows: rows, dangerDetails: [],
-            trustedPercent: 0
+            trustedPercent: trustedPercent
         )
     }
 
@@ -31,54 +35,66 @@ final class TimeShareLegendTests: XCTestCase {
         row(.place(id), hours, name: id)
     }
 
-    func testALegendOfFourPartsOrLessShowsEverything() {
+    func testALegendOfFourLinesOrLessShowsEverything() {
         XCTAssertEqual(result([place("a", 10)]).legendIndices, [0], "un seul lieu")
         XCTAssertEqual(result([place("a", 10), row(.elsewhere, 5)]).legendIndices, [0, 1])
         let four = [place("a", 40), place("b", 30), row(.danger(1), 20), row(.elsewhere, 10)]
-        XCTAssertEqual(result(four).legendIndices, [0, 1, 2, 3])
+        XCTAssertEqual(result(four).legendIndices, [0, 1, 2, 3], "2 lieux + zone de danger + Hors-zone")
     }
 
-    func testTheFourLongestPartsAreShownInTheOrderOfTheRing() {
+    func testTheThreeLongestPlacesAreShownInTheOrderOfTheRingAndHorsZoneIsNeverEvicted() {
         let rows = [
             place("a", 50), place("b", 40), place("c", 5), place("d", 30), place("e", 20), row(.elsewhere, 10)
         ]
 
-        XCTAssertEqual(result(rows).legendIndices, [0, 1, 3, 4], "c et Hors-zone sont dans l'anneau seulement")
+        XCTAssertEqual(result(rows).legendIndices, [0, 1, 3, 5], "c et e : anneau seulement")
     }
 
-    func testASmallDangerZoneOfAtLeastOnePercentTakesTheFourthPlaceOfTheBiggerPlaces() {
-        // 4 plus gros, puis une zone de danger à 1 % : elle prend la place du 4e plus gros.
+    func testTheOtherPlacesLineIsNeverInTheLegend() {
+        let rows = [
+            place("a", 50), place("b", 40), place("c", 30), row(.otherPlaces(2), 20), row(.elsewhere, 10)
+        ]
+
+        XCTAssertEqual(result(rows).legendIndices, [0, 1, 2, 4])
+    }
+
+    func testADangerZoneOfAtLeastOnePercentLimitsThePlacesToTwoAndKeepsHorsZone() {
         let rows = [
             place("a", 50), place("b", 40), place("c", 30), place("d", 20), row(.danger(1), 2, percent: 1),
             row(.elsewhere, 25)
         ]
 
-        XCTAssertEqual(result(rows).legendIndices, [0, 1, 2, 4], "le 4e (Hors-zone, 25 h) cède sa place")
+        XCTAssertEqual(result(rows).legendIndices, [0, 1, 4, 5], "c et d : anneau seulement")
     }
 
-    func testADangerZoneJustUnderOnePercentHasNoLineAndItsPlaceGoesToTheNextPart() {
+    func testADangerZoneJustUnderOnePercentHasNoLineAndThePlaceLimitStaysThree() {
         let rows = [
             place("a", 50), place("b", 40), place("c", 30), row(.danger(1), 1, percent: 0), place("d", 20),
             place("e", 10)
         ]
 
-        XCTAssertEqual(result(rows).legendIndices, [0, 1, 2, 4], "pas de ligne « < 1 % » : d (20 h) garde sa place")
+        XCTAssertEqual(result(rows).legendIndices, [0, 1, 2], "pas de ligne « < 1 % », 3 lieux")
     }
 
-    func testADangerZoneAlreadyInTheTopFourChangesNothing() {
+    func testADangerZoneThatIsTheBiggestPartStillLimitsThePlacesToTwo() {
         let rows = [place("a", 50), row(.danger(2), 40, percent: 30), place("b", 30), place("c", 20), place("d", 5)]
 
-        XCTAssertEqual(result(rows).legendIndices, [0, 1, 2, 3])
+        XCTAssertEqual(result(rows).legendIndices, [0, 1, 2])
     }
 
     func testSingleNullAndTinyParts() {
         XCTAssertEqual(result([place("a", 10)]).legendIndices, [0], "un seul lieu")
         XCTAssertEqual(result([]).legendIndices, [])
-        // Part nulle ou « < 1 % » alors qu'il y a peu de parts : jamais de ligne de zone de danger.
         let few = [place("a", 50), row(.danger(1), 1, percent: 0), row(.elsewhere, 5)]
         XCTAssertEqual(result(few).legendIndices, [0, 2])
         let zero = [place("a", 50), place("b", 40), place("c", 30), place("d", 20), row(.danger(1), 0, percent: 0)]
-        XCTAssertEqual(result(zero).legendIndices, [0, 1, 2, 3])
+        XCTAssertEqual(result(zero).legendIndices, [0, 1, 2], "3 lieux au plus ; aucune ligne à 0 %")
+    }
+
+    func testAPartWithoutTimeNeverHasALine() {
+        let rows = [place("a", 50), place("b", 0), place("c", 0), row(.elsewhere, 0), row(.danger(1), 0, percent: 0)]
+
+        XCTAssertEqual(result(rows).legendIndices, [0])
     }
 
     func testTiesKeepTheOrderOfTheRingAndTheDangerZoneStillWins() {
@@ -87,9 +103,24 @@ final class TimeShareLegendTests: XCTestCase {
             row(.danger(1), 10, percent: 15)
         ]
 
-        // Égalité parfaite : les 4 premiers de l'anneau ; la zone de danger (dernière) prend la place du 4e.
-        XCTAssertEqual(result(rows).legendIndices, [0, 1, 2, 5])
+        // Égalité parfaite : les 2 premiers lieux de l'anneau, puis la zone de danger.
+        XCTAssertEqual(result(rows).legendIndices, [0, 1, 5])
+        XCTAssertEqual(result(Array(rows.prefix(5))).legendIndices, [0, 1, 2], "sans zone de danger : les 3 premiers")
     }
+
+    func testTheLongestPlacesAreChosenByDurationEvenIfTheRowsAreNotSorted() {
+        let rows = [place("a", 10), place("b", 40), place("c", 30), place("d", 20), row(.elsewhere, 5)]
+
+        XCTAssertEqual(result(rows).legendIndices, [1, 2, 3, 4])
+    }
+
+    func testTheSummaryIsHiddenAtZeroPercentAndShownFromOnePercent() {
+        XCTAssertFalse(result([place("a", 10)], trustedPercent: 0).showsSummary)
+        XCTAssertTrue(result([place("a", 10)], trustedPercent: 1).showsSummary)
+        XCTAssertTrue(result([place("a", 10)], trustedPercent: 100).showsSummary)
+    }
+
+    // MARK: - Les résultats réels (VoiceOver)
 
     func testTheDangerLineOfARealResultIsInTheLegendFromOnePercentAndCitedOnceByVoiceOver() throws {
         // 4 lieux et Hors-zone plus longs ; une zone de danger de 4 h (1,7 %) : elle est dans la légende, pas dans la description.
@@ -104,9 +135,10 @@ final class TimeShareLegendTests: XCTestCase {
         let kinds = real.legendIndices.map { real.rows[$0].kind }
         let spoken = try XCTUnwrap(TimeShareTexts.spokenSummary(real, locale: Locale(identifier: "en_US")))
 
-        XCTAssertEqual(kinds.count, 4)
-        XCTAssertTrue(kinds.contains(.danger(1)))
+        XCTAssertEqual(kinds, [.place("p1"), .place("p2"), .danger(1), .elsewhere])
         XCTAssertFalse(spoken.contains(TimeShareTexts.dangerZones(1)), spoken)
+        XCTAssertTrue(spoken.contains("Bureau"), "un lieu que la légende ne montre pas est dit : \(spoken)")
+        XCTAssertTrue(spoken.contains("Gym"), spoken)
     }
 
     func testAUnderOnePercentDangerOfARealResultHasNoLineAndIsSpokenOnce() throws {
@@ -122,7 +154,7 @@ final class TimeShareLegendTests: XCTestCase {
         let kinds = real.legendIndices.map { real.rows[$0].kind }
         let spoken = try XCTUnwrap(TimeShareTexts.spokenSummary(real, locale: Locale(identifier: "en_US")))
 
-        XCTAssertFalse(kinds.contains(.danger(1)))
+        XCTAssertEqual(kinds, [.place("p1"), .place("p2"), .place("p3"), .elsewhere])
         XCTAssertEqual(spoken.components(separatedBy: TimeShareTexts.dangerZones(1)).count - 1, 1, spoken)
     }
 
@@ -131,6 +163,27 @@ final class TimeShareLegendTests: XCTestCase {
 
         XCTAssertEqual(only.legendIndices, [0], "sa ligne est dans la légende")
         XCTAssertNil(TimeShareTexts.spokenSummary(only), "déjà dite par sa ligne : l'anneau est simplement caché")
+    }
+
+    func testTheDescriptionListsEveryPartOfTheRingIncludingTheOnesTheLegendHides() throws {
+        // T10 : 7 lieux. Légende : les 3 plus longs + Hors-zone ; description : les 5 nommés, « 2 autres lieux », Hors-zone.
+        let places = (1...7).map { TimeSharePlace(id: "p\($0)", name: "Lieu \($0)", type: .trusted, category: nil) }
+        var segments: [TimeShareFixtures.Segment] = []
+        for index in 1...7 {
+            segments.append((.trusted, "p\(index)", Double(15 - index)))
+            segments.append((.out, nil, 1))
+        }
+        let real = try XCTUnwrap(Scn.ready(Scn.compute(Scn.timeline(segments), places: places)))
+
+        let spoken = try XCTUnwrap(TimeShareTexts.spokenSummary(real, locale: Locale(identifier: "en_US")))
+
+        XCTAssertEqual(real.legendIndices, [0, 1, 2, 6])
+        for index in 1...5 {
+            XCTAssertTrue(spoken.contains("Lieu \(index) "), "« Lieu \(index) » est dit : \(spoken)")
+        }
+        let others = TimeShareTexts.name(of: real.rows[5])
+        XCTAssertTrue(spoken.contains(others), "« {n} autres lieux » est dit : \(spoken)")
+        XCTAssertTrue(spoken.contains(TimeShareTexts.name(of: real.rows[6])), spoken)
     }
 
     func testTwoPlacesOfExactlyTheSameDurationAreRankedByPlaceIdentifierWhateverTheListOrder() throws {

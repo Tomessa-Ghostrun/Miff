@@ -31,6 +31,23 @@ Réserve de contraste (demandée par le PM, livrée telle quelle) : le dégradé
 
 Tests (nouveaux) : `MiffPlusBannerRulesTests` (table complète état par état, interrupteur, formule de la liste confirmée ou non, Réglages restreints, achat confirmé qui fait disparaître la carte), `MiffPlusBannerViewModelTests` (0 lecture achat éteint, 1 lecture achat allumé, jamais en boucle, lecture ratée, suspendu et remboursé masqués, expiré visible), `MiffPlusBannerSourcesTests` (rien n'est stocké, écrit ni suivi ; aucun événement ; aucun chiffre ni prix dans les textes des six langues), `MiffPlusBannerWiringTests` (seuls les Réglages complets donnent une carte, un toucher ouvre l'offre existante, jamais d'offre périodique sur Réglages, compteur à zéro et session marquée, carte première et « À propos et aide » dernière, jetons de l'offre sans valeur copiée, un seul bouton VoiceOver, mesures de rendu : 72 pt, 24 pt dessous, la carte grandit à la plus grande taille de texte).
 
+### TIME-6 : « Répartition du temps », légende limitée aux lieux fréquentés et encart masqué à 0 % (Révision 6, parité avec Android) [numéro provisoire : à renuméroter à la fusion]
+
+Branche `ios/profil-legende`. Ticket `docs/tickets/profil-repartition-temps.md` (Révision 6, §4 « Révision 6 » défauts R6-a à R6-g, §5.2 point 3, §5.4, cas T24 à T39, critères TS-26 à TS-30), demande du PM du 2026-12-03. Parité stricte avec Android (TIME-5) : même règle, mêmes cas chiffrés. **Rien n'est compilé en local** (poste Windows : la CI fait foi). **Coût ajouté : 0 €**. **Aucune nouvelle clé de texte, aucun événement Analytics, rien d'envoyé** (calcul local) ; l'anneau, le centre, les pourcentages et les calculs ne changent pas.
+
+Ce que le PM voit : la légende ne montre plus que les lieux de confiance **réellement fréquentés** sur la période, **3 au plus** (les plus longs ; à durée égale, le plus tôt dans l'anneau), **2 au plus quand la ligne « Zone de danger » est présente** (part arrondie d'au moins 1 %) ; « Hors-zone » est **toujours là si elle a du temps** (plus jamais évincée par un 4e lieu ni par la zone de danger) ; **plus de ligne « {n} autres lieux »** (ces lieux restent dans l'anneau et dans la description VoiceOver) ; un lieu sans temps n'a pas de ligne ; jamais de ligne à « 0 % ». L'encart « Tu as passé x % de ton temps dans tes zones de confiance » est **masqué quand x vaut 0 %** (aucune phrase de remplacement, aucun espace vide) ; le centre de l'anneau reste « 0 % » + « en zone de confiance ». Aucun autre changement visuel : des lignes en moins, et un encart qui disparaît.
+
+Modifié :
+- `TimeShareResult.legendIndices` (`Models/TimeShare/TimeShareModels.swift`) : règle pure remplacée (plafonds `legendPlaceLimit = 3` et `legendPlaceLimitWithDanger = 2`, qui remplacent `legendLimit = 4`). Nouvelle propriété pure `showsSummary` (`trustedPercent >= 1`).
+- `TimeShareCard` : l'encart n'est construit que si `result.showsSummary`.
+- VoiceOver : `TimeShareTexts.spokenSummary` est inchangé (il liste déjà toutes les tranches de l'anneau, dont « {n} autres lieux », et cite la zone de danger une seule fois : sa ligne est un bouton quand la légende la montre, la phrase globale la dit sinon) ; vérifié par tests. Rien n'est annoncé à la place d'un encart masqué.
+- Documentation : `ios/README.md` (description de la carte).
+
+Tests : `TimeShareLegendTests` réécrit (règle pure adaptée : lieux jamais plus de 3, 2 avec la zone de danger, « {n} autres lieux » jamais montrée, lignes sans temps absentes, égalités, encart masqué à 0 %, description VoiceOver) et **nouveau fichier `TimeShareLegendCasesTests`** : **les 16 cas T24 à T39** chiffrés de bout en bout (journal de faits, calcul, anneau, légende, centre, encart, VoiceOver) et T10, T14, T15, T19 ajustés (légende et encart). Les durées de la spec (100 h mesurées) sont ramenées à 40 % dans les tests pour rester sous le plafond de 48 h par fait : toutes les parts sont proportionnelles, donc pourcentages et arrondis identiques à la spec. `TimeShareCalculatorTests` est inchangé (deux fichiers de test séparés : la règle SwiftLint `type_body_length` limite une classe à 300 lignes).
+
+À vérifier sur l'iPhone 11 Pro (TestFlight) : légende à 1, 2, 3 et 4 lignes (avec la zone de danger), « Hors-zone » seule sans encart, carte qui se termine sous la légende sans vide, grande taille de texte, VoiceOver.
+
+
 ### Nettoyage de l'offre Miff+ : retrait des clés de texte du paywall devenues inutilisées, des deux côtés (numéro provisoire : à renuméroter à la fusion)
 
 Branche `ios/nettoyage-paywall`. Aucun changement visible, aucun nouveau texte : rien de ce que voit la personne ne change. Suite de la ligne « **Aucune clé retirée** » de l'entrée SRV-8I (« leur retrait est une PR de nettoyage commune »).
